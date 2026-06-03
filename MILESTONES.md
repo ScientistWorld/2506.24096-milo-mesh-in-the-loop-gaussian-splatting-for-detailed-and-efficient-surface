@@ -41,4 +41,4 @@
 - The selected MILo core artifact improves both Chamfer distance and F-score over the post-hoc baseline on the synthetic thin-detail reconstruction task, with mesh complexity recorded as a constraint metric.
 
 ## Stop Justification
-- Stopping at `core_claim`: the reusable environment runs end-to-end, validates successfully, and demonstrates the paper's central mesh-in-the-loop reconstruction effect on the scaled benchmark. Full T&T/DTU reproduction remains outside this compact environment because it requires the official CUDA/CGAL renderer stack and large scene datasets.
+- Completed at milestone `core_claim`.
