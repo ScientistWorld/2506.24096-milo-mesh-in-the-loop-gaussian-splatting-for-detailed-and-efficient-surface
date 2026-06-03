@@ -2,4 +2,4 @@ action: submit
 gpus: 0
 test: true
 milestone: method_runs
-notes: "Rerun the scaled MILo core benchmark after shared-edge marching tetrahedra and surface-sampled evaluation, at the default 160-step CPU scale."
+notes: "Rerun the scaled MILo core benchmark after large-edge face filtering and mesh compaction to test whether corrected surface metrics support core_claim."
