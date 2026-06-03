@@ -64,13 +64,14 @@ def sample_mesh_surface(vertices: np.ndarray, faces: np.ndarray, n: int = 2400) 
     return np.concatenate(samples, axis=0)
 
 
-def metrics(vertices: np.ndarray, faces: np.ndarray, target: np.ndarray) -> dict:
+def metrics(vertices: np.ndarray, faces: np.ndarray, target: np.ndarray, gaussian_count: int) -> dict:
     surface = sample_mesh_surface(vertices, faces)
     return {
         "chamfer_distance": chamfer(surface, target),
         "f_score_tau_0_05": f_score(surface, target, 0.05),
         "vertex_count": int(vertices.shape[0]),
         "face_count": int(faces.shape[0]),
+        "gaussian_count": int(gaussian_count),
     }
 
 
@@ -89,13 +90,14 @@ def main() -> None:
     artifact = Path(args.artifact)
     data = np.load(artifact, allow_pickle=True)
     target = data["target_points"]
+    gaussian_count = int(data["gaussian_centers"].shape[0]) if "gaussian_centers" in data else 0
     experiment_scores = {
         "results": {
             "posthoc_sdf_baseline": metrics(
-                data["baseline_vertices"], data["baseline_faces"], target
+                data["baseline_vertices"], data["baseline_faces"], target, gaussian_count
             ),
             "milo_core": metrics(
-                data["method_vertices"], data["method_faces"], target
+                data["method_vertices"], data["method_faces"], target, gaussian_count
             ),
         }
     }

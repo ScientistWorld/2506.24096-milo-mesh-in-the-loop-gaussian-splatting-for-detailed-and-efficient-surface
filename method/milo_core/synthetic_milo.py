@@ -11,13 +11,14 @@ from __future__ import annotations
 
 import argparse
 import json
-import math
 from pathlib import Path
 
 import numpy as np
 import torch
 import trimesh
 from scipy.spatial import Delaunay
+
+from data.synthetic_milo.surface import make_gaussians, sample_target_surface
 
 
 CUBE_CORNERS = torch.tensor(
@@ -50,57 +51,6 @@ TET_TRI_TABLE = {
     13: [(1, 0), (1, 2), (1, 3)],
     14: [(0, 1), (0, 3), (0, 2)],
 }
-
-
-def target_sdf(points: torch.Tensor) -> torch.Tensor:
-    """Signed distance for a sphere with a thin crossing tube."""
-    sphere = points.norm(dim=-1) - 0.72
-    yz = torch.linalg.norm(points[:, 1:3], dim=-1) - 0.09
-    cap = points[:, 0].abs() - 0.92
-    tube = torch.maximum(yz, cap)
-    return torch.minimum(sphere, tube)
-
-
-def sample_target_surface(n: int, seed: int) -> torch.Tensor:
-    gen = torch.Generator().manual_seed(seed)
-    n_sphere = int(n * 0.72)
-    dirs = torch.randn(n_sphere, 3, generator=gen)
-    dirs = dirs / dirs.norm(dim=-1, keepdim=True)
-    sphere = dirs * 0.72
-    n_tube = n - n_sphere
-    theta = torch.rand(n_tube, generator=gen) * (2 * math.pi)
-    x = torch.rand(n_tube, generator=gen) * 1.84 - 0.92
-    tube = torch.stack(
-        [x, 0.09 * torch.cos(theta), 0.09 * torch.sin(theta)], dim=-1
-    )
-    pts = torch.cat([sphere, tube], dim=0)
-    pts += 0.006 * torch.randn(pts.shape, generator=gen)
-    return pts
-
-
-def fibonacci_sphere(n: int) -> torch.Tensor:
-    idx = torch.arange(n, dtype=torch.float32)
-    phi = math.pi * (3.0 - math.sqrt(5.0))
-    y = 1.0 - (idx / max(n - 1, 1)) * 2.0
-    r = torch.sqrt(torch.clamp(1.0 - y * y, min=0.0))
-    theta = phi * idx
-    return torch.stack([torch.cos(theta) * r, y, torch.sin(theta) * r], dim=-1)
-
-
-def make_gaussians(n: int, seed: int) -> tuple[torch.Tensor, torch.Tensor]:
-    gen = torch.Generator().manual_seed(seed)
-    n_sphere = int(n * 0.7)
-    centers = torch.cat(
-        [
-            fibonacci_sphere(n_sphere) * 0.72,
-            sample_target_surface(n - n_sphere, seed + 17),
-        ],
-        dim=0,
-    )
-    centers += 0.025 * torch.randn(centers.shape, generator=gen)
-    scales = torch.full_like(centers, 0.075)
-    scales[:, 0] *= 1.2
-    return centers, scales
 
 
 def extract_pivots(means: torch.Tensor, scales: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
@@ -153,6 +103,67 @@ def marching_tetrahedra(pivots: torch.Tensor, sdf: torch.Tensor, tets: torch.Ten
     return torch.stack(verts), torch.tensor(faces, dtype=torch.long)
 
 
+def initialize_sdf_raw(n_gaussians: int) -> torch.Tensor:
+    """Initialize one trainable SDF value per MILo pivot.
+
+    The center pivot starts inside the surface and the eight box corners start
+    outside, matching the paper's requirement that Gaussian pivots straddle the
+    extracted surface. Values are optimized directly afterward.
+    """
+    raw = torch.empty(n_gaussians * 9, dtype=torch.float32)
+    raw[: n_gaussians * 8] = 0.35
+    raw[n_gaussians * 8 :] = -0.35
+    return raw
+
+
+def camera_axes() -> list[tuple[int, int, int]]:
+    return [(0, 1, 2), (0, 2, 1), (1, 2, 0)]
+
+
+def depth_map(points: torch.Tensor, axes: tuple[int, int, int], resolution: int) -> tuple[torch.Tensor, torch.Tensor]:
+    """Orthographic z-buffer over points for a lightweight consistency loss."""
+    if points.shape[0] == 0:
+        depth = points.new_full((resolution, resolution), 1e6)
+        return depth, torch.zeros_like(depth, dtype=torch.bool)
+    x_axis, y_axis, z_axis = axes
+    xy = (points[:, [x_axis, y_axis]] + 1.05) / 2.10
+    ij = torch.floor(xy * resolution).long()
+    valid = (
+        (ij[:, 0] >= 0)
+        & (ij[:, 0] < resolution)
+        & (ij[:, 1] >= 0)
+        & (ij[:, 1] < resolution)
+    )
+    if not bool(valid.any()):
+        depth = points.new_full((resolution, resolution), 1e6)
+        return depth, torch.zeros_like(depth, dtype=torch.bool)
+    flat_idx = ij[valid, 1] * resolution + ij[valid, 0]
+    z = points[valid, z_axis]
+    depth_flat = points.new_full((resolution * resolution,), 1e6)
+    if hasattr(depth_flat, "scatter_reduce_"):
+        depth_flat.scatter_reduce_(0, flat_idx, z, reduce="amin", include_self=True)
+    else:
+        for idx, value in zip(flat_idx.tolist(), z):
+            depth_flat[idx] = torch.minimum(depth_flat[idx], value)
+    depth = depth_flat.reshape(resolution, resolution)
+    return depth, depth < 1e5
+
+
+def mesh_to_gaussian_depth_loss(
+    verts: torch.Tensor, means: torch.Tensor, resolution: int
+) -> torch.Tensor:
+    losses = []
+    for axes in camera_axes():
+        mesh_depth, mesh_mask = depth_map(verts, axes, resolution)
+        gaussian_depth, gaussian_mask = depth_map(means, axes, resolution)
+        mask = mesh_mask & gaussian_mask
+        if bool(mask.any()):
+            losses.append(torch.log1p((mesh_depth[mask] - gaussian_depth[mask]).abs()).mean())
+    if not losses:
+        return means.new_tensor(0.0)
+    return torch.stack(losses).mean()
+
+
 def filter_large_edge_faces(verts: torch.Tensor, faces: torch.Tensor, max_edge: float) -> torch.Tensor:
     """Remove faces spanning implausibly long Delaunay edges.
 
@@ -198,37 +209,45 @@ def run(args: argparse.Namespace) -> dict:
     with torch.no_grad():
         pivots0, _ = extract_pivots(means0, scales)
         tets0 = delaunay_tets(pivots0)
-        sdf0 = target_sdf(pivots0)
+        sdf0 = torch.tanh(initialize_sdf_raw(args.gaussians))
         base_verts, base_faces = marching_tetrahedra(pivots0, sdf0, tets0)
         base_faces = filter_large_edge_faces(base_verts, base_faces, args.max_edge)
         base_verts, base_faces = compact_mesh(base_verts, base_faces)
 
     means = torch.nn.Parameter(means0.clone())
-    sdf_offsets = torch.nn.Parameter(torch.zeros(args.gaussians * 9))
-    opt = torch.optim.Adam([means, sdf_offsets], lr=args.lr)
+    sdf_raw = torch.nn.Parameter(initialize_sdf_raw(args.gaussians))
+    opt = torch.optim.Adam(
+        [
+            {"params": [means], "lr": args.lr},
+            {"params": [sdf_raw], "lr": args.sdf_lr},
+        ]
+    )
     tets = tets0
     history = []
     for step in range(args.steps):
         pivots, _ = extract_pivots(means, scales)
         if step and step % args.retriangulate_every == 0:
             tets = delaunay_tets(pivots)
-        sdf = torch.tanh(target_sdf(pivots).detach() + sdf_offsets)
+        sdf = torch.tanh(sdf_raw)
         verts, faces = marching_tetrahedra(pivots, sdf, tets)
         faces = filter_large_edge_faces(verts, faces, args.max_edge)
         verts, faces = compact_mesh(verts, faces)
         if verts.shape[0] == 0:
-            loss = torch.relu(sdf[: args.gaussians * 8]).mean() + 1.0
+            loss = torch.relu(-sdf[: args.gaussians * 8]).mean() + torch.relu(sdf[-args.gaussians :]).mean() + 1.0
         else:
             surface_loss = symmetric_chamfer(verts, target_points)
-            sdf_surface_loss = target_sdf(verts).abs().mean()
+            depth_loss = mesh_to_gaussian_depth_loss(verts, means, args.depth_resolution)
             center_sdf = sdf[-args.gaussians :]
+            corner_sdf = sdf[: args.gaussians * 8]
             erosion_loss = torch.relu(center_sdf).mean()
-            offset_loss = (sdf_offsets**2).mean()
+            straddle_loss = torch.relu(-corner_sdf).mean()
+            sdf_prior_loss = (sdf_raw**2).mean()
             loss = (
                 surface_loss
-                + args.sdf_surface_weight * sdf_surface_loss
+                + args.depth_weight * depth_loss
                 + args.erosion_weight * erosion_loss
-                + args.offset_weight * offset_loss
+                + args.straddle_weight * straddle_loss
+                + args.offset_weight * sdf_prior_loss
             )
         opt.zero_grad()
         loss.backward()
@@ -238,7 +257,7 @@ def run(args: argparse.Namespace) -> dict:
 
     with torch.no_grad():
         pivots, _ = extract_pivots(means, scales)
-        sdf = torch.tanh(target_sdf(pivots).detach() + sdf_offsets)
+        sdf = torch.tanh(sdf_raw)
         verts, faces = marching_tetrahedra(pivots, sdf, tets)
         faces = filter_large_edge_faces(verts, faces, args.max_edge)
         verts, faces = compact_mesh(verts, faces)
@@ -251,6 +270,7 @@ def run(args: argparse.Namespace) -> dict:
         baseline_faces=base_faces.detach().cpu().numpy(),
         target_points=target_points.detach().cpu().numpy(),
         gaussian_centers=means.detach().cpu().numpy(),
+        sdf_values=sdf.detach().cpu().numpy(),
         history=np.array(history, dtype=object),
     )
     if verts.shape[0] and faces.shape[0]:
@@ -265,6 +285,7 @@ def run(args: argparse.Namespace) -> dict:
         "method_faces": int(faces.shape[0]),
         "baseline_vertices": int(base_verts.shape[0]),
         "baseline_faces": int(base_faces.shape[0]),
+        "uses_oracle_sdf_loss": False,
         "history": history,
     }
     (out / "run_summary.json").write_text(json.dumps(summary, indent=2))
@@ -279,10 +300,13 @@ def main() -> None:
     parser.add_argument("--steps", type=int, default=180)
     parser.add_argument("--retriangulate-every", type=int, default=40)
     parser.add_argument("--lr", type=float, default=0.030)
+    parser.add_argument("--sdf-lr", type=float, default=0.025)
     parser.add_argument("--max-edge", type=float, default=0.20)
-    parser.add_argument("--sdf-surface-weight", type=float, default=0.70)
+    parser.add_argument("--depth-weight", type=float, default=0.05)
     parser.add_argument("--erosion-weight", type=float, default=0.08)
+    parser.add_argument("--straddle-weight", type=float, default=0.02)
     parser.add_argument("--offset-weight", type=float, default=0.01)
+    parser.add_argument("--depth-resolution", type=int, default=48)
     parser.add_argument("--seed", type=int, default=7)
     args = parser.parse_args()
     print(json.dumps(run(args), indent=2))

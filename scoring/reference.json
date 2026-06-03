@@ -8,7 +8,8 @@
         "chamfer_distance": {"higher_is_better": false, "coefficient": 1.0},
         "f_score_tau_0_05": {"higher_is_better": true, "coefficient": 0.8},
         "vertex_count": {"higher_is_better": false, "coefficient": -0.25},
-        "face_count": {"higher_is_better": false, "coefficient": -0.15}
+        "face_count": {"higher_is_better": false, "coefficient": -0.15},
+        "gaussian_count": {"higher_is_better": false, "coefficient": -0.10}
       },
       "results": {
         "posthoc_sdf_baseline": {
@@ -16,14 +17,16 @@
           "chamfer_distance": 0.08,
           "f_score_tau_0_05": 0.35,
           "vertex_count": 2500,
-          "face_count": 4500
+          "face_count": 4500,
+          "gaussian_count": 72
         },
         "milo_core": {
           "type": "proposed",
           "chamfer_distance": 0.05,
           "f_score_tau_0_05": 0.55,
           "vertex_count": 2500,
-          "face_count": 4500
+          "face_count": 4500,
+          "gaussian_count": 72
         }
       }
     },
@@ -35,7 +38,8 @@
         "chamfer_distance": {"higher_is_better": false, "coefficient": 1.0},
         "f_score_tau_0_05": {"higher_is_better": true, "coefficient": 0.8},
         "vertex_count": {"higher_is_better": false, "coefficient": -0.25},
-        "face_count": {"higher_is_better": false, "coefficient": -0.15}
+        "face_count": {"higher_is_better": false, "coefficient": -0.15},
+        "gaussian_count": {"higher_is_better": false, "coefficient": -0.10}
       },
       "results": {
         "posthoc_sdf_baseline": {
@@ -43,14 +47,16 @@
           "chamfer_distance": 0.08,
           "f_score_tau_0_05": 0.35,
           "vertex_count": 3000,
-          "face_count": 5400
+          "face_count": 5400,
+          "gaussian_count": 84
         },
         "milo_core": {
           "type": "proposed",
           "chamfer_distance": 0.05,
           "f_score_tau_0_05": 0.55,
           "vertex_count": 3000,
-          "face_count": 5400
+          "face_count": 5400,
+          "gaussian_count": 84
         }
       }
     }

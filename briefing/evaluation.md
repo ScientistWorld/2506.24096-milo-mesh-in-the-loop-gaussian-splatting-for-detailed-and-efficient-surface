@@ -30,6 +30,8 @@ Metrics:
   better.
 - `vertex_count` and `face_count`: mesh complexity constraints. Lower is
   better when geometry quality is preserved.
+- `gaussian_count`: compactness/resource constraint for the underlying
+  Gaussian representation. Lower is better when geometry quality is preserved.
 
 The evaluator writes `scoring/scores.json` with the same experiment and method
 names as `scoring/reference.json`.

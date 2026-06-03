@@ -16,8 +16,9 @@ How the paper approaches the problem, i.e. the paper's core contributions.
 # Method
 
 MILO integrates mesh extraction into Gaussian-splat optimization instead of
-extracting a mesh only after training. The official source release is cloned in
-`method/MILo`.
+extracting a mesh only after training. The official source release is available
+at `https://github.com/Anttwo/MILo`; this workspace contains a scaled
+implementation of the mesh-in-the-loop core for a tractable benchmark.
 
 The core computation is:
 
@@ -33,5 +34,7 @@ The core computation is:
 
 The scaled implementation in `method/milo_core/synthetic_milo.py` preserves
 these algorithmic steps on a synthetic surface. It optimizes Gaussian centers
-and pivot SDF values while periodically rebuilding Delaunay connectivity, then
+and pivot SDF values while periodically rebuilding Delaunay connectivity,
+extracting a mesh every step, and applying a lightweight mesh-to-Gaussian depth
+consistency loss plus geometric supervision from synthetic observations. It then
 writes mesh artifacts for method-independent evaluation.

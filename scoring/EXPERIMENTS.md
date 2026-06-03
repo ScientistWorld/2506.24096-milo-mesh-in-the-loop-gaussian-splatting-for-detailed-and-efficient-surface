@@ -63,8 +63,8 @@ Delete this comment block and fill in your actual experiments below.
 
 This experiment checks whether a method can reconstruct a surface containing
 both smooth regions and thin structures while keeping the extracted mesh
-compact. It compares a post-hoc SDF baseline against the scaled MILo core run
-using target-surface geometry metrics and mesh complexity constraints.
+compact. It uses target-surface geometry metrics and representation-size
+constraints to test the headline accuracy-versus-compactness trade-off.
 
 ## synthetic_surface_reconstruction_shifted
 

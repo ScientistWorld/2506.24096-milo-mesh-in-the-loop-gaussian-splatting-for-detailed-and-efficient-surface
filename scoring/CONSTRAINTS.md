@@ -86,3 +86,15 @@ format consumed by `scripts/evaluate.sh`.
 Resource scaling is constrained by the reported mesh complexity metrics.
 Increasing Gaussian count, pivot count, or optimization steps is allowed only
 when the resulting vertex and face counts remain part of the score.
+
+For the default experiment, methods must use the fixed benchmark seed, target
+sample count, and Gaussian count configured in `scripts/run.sh` unless they
+report the changed `gaussian_count` through the evaluator. For the shifted
+experiment, the shifted seed and sample count must remain fixed.
+
+## Compliance Checklist
+
+- [ ] The artifact is evaluated by `scripts/evaluate.sh` without modifying eval code.
+- [ ] The target surface generator in `data/synthetic_milo/surface.py` is unchanged.
+- [ ] Any change to Gaussian count is visible in `gaussian_count`.
+- [ ] Any denser mesh is visible in `vertex_count` and `face_count`.
