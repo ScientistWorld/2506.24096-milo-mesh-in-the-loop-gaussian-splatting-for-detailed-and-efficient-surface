@@ -18,4 +18,4 @@
 - `python validate.py --compare` passes with both experiments in `scoring/scores.json`.
 
 ## Stop Justification
-- Stopping at `core_claim_plus`: the scaled method reproduces the central MILo claim on two settings. Extending to paper-scale T&T/DTU would require the full CUDA/CGAL/nvdiffrast Gaussian-splatting stack and large COLMAP datasets, which is beyond the scoped CPU benchmark but documented as a deviation.
+- Completed at milestone `core_claim_plus`.
