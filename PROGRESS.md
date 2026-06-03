@@ -12,11 +12,12 @@
 - `posthoc_sdf_baseline`: Chamfer 0.0964, F-score@0.05 0.4992, 5026 vertices, 2028 faces.
 - `milo_core`: Chamfer 0.0664, F-score@0.05 0.4636, 6876 vertices, 2778 faces.
 - This supports `method_runs` and partial geometric benefit, but not yet a robust `core_claim` because F-score dropped and mesh complexity increased relative to the baseline.
+- Corrected 160-step run with surface-sampled evaluation: `posthoc_sdf_baseline` Chamfer 1.6075, F-score 0.3185, 1634 vertices, 2576 faces; `milo_core` Chamfer 0.7318, F-score 0.2088, 2311 vertices, 3817 faces. This shows the method still improves Chamfer but reveals large Delaunay hull triangles that damage surface-sampled metrics.
 
 ## Remaining
 
-- Rerun after correcting marching tetrahedra vertex sharing and changing geometric evaluation to sample mesh surfaces instead of raw vertices.
-- If the corrected run improves geometry while preserving compactness, update milestone to `core_claim`; otherwise tune the scaled benchmark and rerun.
+- Rerun after filtering large Delaunay-edge faces and compacting unused vertices.
+- If the filtered run improves geometry while preserving compactness, update milestone to `core_claim`; otherwise tune the scaled benchmark and rerun.
 - A full paper-scale T&T/DTU reproduction remains out of scope for the first job because the official stack requires several CUDA/CGAL extensions and large COLMAP datasets.
 
 ## Issues
@@ -24,6 +25,7 @@
 - The official GitHub clone uses SSH submodule URLs. They were fetched via HTTPS for inspection, but the nested repository was removed because local validation flagged gitignored imports that would break a fresh clone.
 - Local Python lacks `torch`; runtime validation is deferred to the container setup/job path where `environment/setup.sh` installs dependencies.
 - Initial marching tetrahedra emitted duplicate vertices per triangle edge. The implementation now caches edge intersections so shared tetrahedral edges share mesh vertices, matching the intended extraction more closely.
+- Surface-sampled evaluation exposed large triangles spanning distant Delaunay pivots. Added a MILo/GOF-style large-edge face filter before exporting artifacts.
 
 ## Deviations from Paper
 

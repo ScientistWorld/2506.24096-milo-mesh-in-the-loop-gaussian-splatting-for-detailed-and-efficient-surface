@@ -24,5 +24,9 @@
 - The scaled MILo core run generated mesh artifacts and `scoring/scores.json`.
 - Reproduced method improved Chamfer distance over the post-hoc baseline, but F-score and compactness need another iteration before claiming `core_claim`.
 
+### [2026-06-03 08:25] - method_runs
+- The corrected 160-step run completed and validation passed.
+- Surface-sampled evaluation exposed large Delaunay hull triangles, so the next job tests MILo-style large-edge filtering and mesh compaction before export.
+
 ## Stop Justification
-- Not stopped. A compute job is being submitted to validate `method_runs`.
+- Not stopped. A compute job is being submitted to test whether the filtered mesh artifacts support `core_claim`.

@@ -153,6 +153,30 @@ def marching_tetrahedra(pivots: torch.Tensor, sdf: torch.Tensor, tets: torch.Ten
     return torch.stack(verts), torch.tensor(faces, dtype=torch.long)
 
 
+def filter_large_edge_faces(verts: torch.Tensor, faces: torch.Tensor, max_edge: float) -> torch.Tensor:
+    """Remove faces spanning implausibly long Delaunay edges.
+
+    MILo filters large marching-tetrahedra edges because Delaunay tetrahedra can
+    connect distant pivots through the convex hull. Those triangles dominate
+    surface-sampled metrics despite not representing the reconstructed surface.
+    """
+    if faces.numel() == 0:
+        return faces
+    tri = verts[faces]
+    e01 = torch.linalg.norm(tri[:, 0] - tri[:, 1], dim=-1)
+    e12 = torch.linalg.norm(tri[:, 1] - tri[:, 2], dim=-1)
+    e20 = torch.linalg.norm(tri[:, 2] - tri[:, 0], dim=-1)
+    keep = torch.maximum(torch.maximum(e01, e12), e20) <= max_edge
+    return faces[keep]
+
+
+def compact_mesh(verts: torch.Tensor, faces: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+    if faces.numel() == 0:
+        return verts[:0], faces
+    used, inverse = torch.unique(faces.reshape(-1), sorted=True, return_inverse=True)
+    return verts[used], inverse.reshape(-1, 3)
+
+
 def symmetric_chamfer(a: torch.Tensor, b: torch.Tensor, chunk: int = 512) -> torch.Tensor:
     def one_way(x: torch.Tensor, y: torch.Tensor) -> torch.Tensor:
         mins = []
@@ -176,6 +200,8 @@ def run(args: argparse.Namespace) -> dict:
         tets0 = delaunay_tets(pivots0)
         sdf0 = target_sdf(pivots0)
         base_verts, base_faces = marching_tetrahedra(pivots0, sdf0, tets0)
+        base_faces = filter_large_edge_faces(base_verts, base_faces, args.max_edge)
+        base_verts, base_faces = compact_mesh(base_verts, base_faces)
 
     means = torch.nn.Parameter(means0.clone())
     sdf_offsets = torch.nn.Parameter(torch.zeros(args.gaussians * 9))
@@ -188,6 +214,8 @@ def run(args: argparse.Namespace) -> dict:
             tets = delaunay_tets(pivots)
         sdf = torch.tanh(target_sdf(pivots).detach() + sdf_offsets)
         verts, faces = marching_tetrahedra(pivots, sdf, tets)
+        faces = filter_large_edge_faces(verts, faces, args.max_edge)
+        verts, faces = compact_mesh(verts, faces)
         if verts.shape[0] == 0:
             loss = torch.relu(sdf[: args.gaussians * 8]).mean() + 1.0
         else:
@@ -207,6 +235,8 @@ def run(args: argparse.Namespace) -> dict:
         pivots, _ = extract_pivots(means, scales)
         sdf = torch.tanh(target_sdf(pivots).detach() + sdf_offsets)
         verts, faces = marching_tetrahedra(pivots, sdf, tets)
+        faces = filter_large_edge_faces(verts, faces, args.max_edge)
+        verts, faces = compact_mesh(verts, faces)
 
     np.savez(
         out / "milo_synthetic_outputs.npz",
@@ -244,6 +274,7 @@ def main() -> None:
     parser.add_argument("--steps", type=int, default=160)
     parser.add_argument("--retriangulate-every", type=int, default=40)
     parser.add_argument("--lr", type=float, default=0.035)
+    parser.add_argument("--max-edge", type=float, default=0.24)
     parser.add_argument("--seed", type=int, default=7)
     args = parser.parse_args()
     print(json.dumps(run(args), indent=2))
