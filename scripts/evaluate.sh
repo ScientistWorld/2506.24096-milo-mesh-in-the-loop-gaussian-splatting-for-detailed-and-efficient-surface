@@ -26,5 +26,5 @@ cd /home/user
 
 mkdir -p scoring
 
-# TODO: implement evaluation using code in eval/
-# Must write scoring/scores.json at the end
+ARTIFACT="${1:-outputs/milo_synthetic/milo_synthetic_outputs.npz}"
+python eval/evaluate_synthetic.py --artifact "$ARTIFACT" --scores scoring/scores.json

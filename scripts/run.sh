@@ -1,20 +1,14 @@
 #!/bin/bash
-# Example job script submitted via the end-of-turn YAML block.
-#
-# This runs inside the compute container with:
-#   - Your workspace mounted at /home/user
-#   - GPU(s) available
-#   - No internet access
-#
-# Make sure all data, code, and dependencies are already in the
-# workspace or baked into the container before submitting.
+# Compute-node smoke reproduction for the scaled MILo core benchmark.
 
 set -e
 
 cd /home/user
 
-# Example: train a model
-python method/train.py --epochs 10 --lr 0.001
+export MILO_STEPS="${MILO_STEPS:-80}"
+export MILO_GAUSSIANS="${MILO_GAUSSIANS:-56}"
+export MILO_TARGET_POINTS="${MILO_TARGET_POINTS:-900}"
 
-# Example: evaluate
-bash scripts/evaluate.sh checkpoints/best.pt
+bash scripts/method.sh
+bash scripts/evaluate.sh outputs/milo_synthetic/milo_synthetic_outputs.npz
+python validate.py --compare

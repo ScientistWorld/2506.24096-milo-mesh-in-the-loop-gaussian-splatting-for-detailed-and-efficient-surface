@@ -1,14 +1,14 @@
 #!/bin/bash
-# Run the paper's proposed method.
-#
-# This script trains/runs the paper's method using code in method/.
-#
-# Usage:
-#   bash scripts/method.sh
+# Run the scaled MILo core reproduction.
 
 set -e
 
 cd /home/user
 
-# TODO: run the paper's method
-# TODO: call scripts/evaluate.sh to score
+python method/milo_core/synthetic_milo.py \
+  --output-dir outputs/milo_synthetic \
+  --gaussians "${MILO_GAUSSIANS:-72}" \
+  --target-points "${MILO_TARGET_POINTS:-1200}" \
+  --steps "${MILO_STEPS:-160}" \
+  --retriangulate-every "${MILO_RETRIANGULATE_EVERY:-40}" \
+  --seed "${MILO_SEED:-7}"

@@ -92,3 +92,13 @@ sequence-processing component. ...
 
 Delete this comment block and fill in your actual direction below.
 -->
+# Direction
+
+Work within the surface reconstruction from Gaussian primitives problem space.
+Improvements should preserve the MILo approach family: Gaussian-derived pivots,
+adaptive tetrahedralization, SDF or occupancy values on tetrahedral sites, and
+mesh extraction during optimization.
+
+Do not replace the task with a generic neural network that directly regresses
+mesh vertices from the target samples. Such a surrogate would not test the
+paper's mesh-in-the-loop claim.

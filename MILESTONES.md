@@ -15,7 +15,9 @@
 
 ## Progress Log
 
-<!-- Write your progress here -->
+### [2026-06-03 07:55] - none
+- Read the MILo paper and identified the core algorithmic pieces: Gaussian pivots, Delaunay tetrahedralization, learnable SDF values, differentiable marching tetrahedra, and mesh-volume/regularization losses.
+- Added a scaled synthetic benchmark that preserves those core computational steps and is ready for a CPU smoke job.
 
 ## Stop Justification
-- Completed at milestone `none`.
+- Not stopped. A compute job is being submitted to validate `method_runs`.

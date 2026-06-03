@@ -76,3 +76,13 @@ Example checklist (for the sentiment analysis example above):
 ONLY WRITE ABOUT WHAT TO RESTRICT. NEVER WRITE ABOUT WHAT REMAINS OPEN.
 
 -->
+# Constraints
+
+Future methods must use the same synthetic target generation, target sample
+count, and evaluation script when reporting `synthetic_surface_reconstruction`.
+They may change the method implementation, but must write the same artifact
+format consumed by `scripts/evaluate.sh`.
+
+Resource scaling is constrained by the reported mesh complexity metrics.
+Increasing Gaussian count, pivot count, or optimization steps is allowed only
+when the resulting vertex and face counts remain part of the score.

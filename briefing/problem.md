@@ -15,3 +15,15 @@ Do NOT describe the paper's method or solution here — only the problem itself.
 ## Success Criteria
 
 <!-- What would a successful solution look like? What properties should it have? This is about the goal, not the paper's specific approach. Make it short -->
+# Problem
+
+Reconstruct a compact, accurate triangle mesh for a 3D scene represented by a
+set of anisotropic Gaussian primitives. The benchmark focuses on geometry:
+the output must contain mesh vertices and faces that approximate the target
+surface while keeping mesh complexity low enough for downstream use.
+
+The runnable scaled task uses a deterministic synthetic surface with both a
+smooth body and a thin tubular detail. A method receives only the benchmark
+configuration and must write mesh artifacts in the expected output format.
+Success is measured by geometric agreement with held-out target surface
+samples and by mesh size.

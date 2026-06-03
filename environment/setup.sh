@@ -16,4 +16,10 @@
 
 set -e
 
-# uv pip install --system <packages>
+uv pip install --system \
+  torch==2.3.1 \
+  numpy==1.26.4 \
+  scipy==1.13.1 \
+  trimesh==4.6.8 \
+  plyfile==1.1 \
+  tqdm==4.67.1

@@ -57,3 +57,11 @@ Delete this comment block and fill in your actual experiments below.
 <!-- This is high-level only. Explain WHAT the experiment is trying to show, NOT HOW the method works. -->
 
 <!-- The experiment headings here should EXACTLY match the experiment-name keys in your scores.json. -->
+# Experiments
+
+## synthetic_surface_reconstruction
+
+This experiment checks whether a method can reconstruct a surface containing
+both smooth regions and thin structures while keeping the extracted mesh
+compact. It compares a post-hoc SDF baseline against the scaled MILo core run
+using target-surface geometry metrics and mesh complexity constraints.
