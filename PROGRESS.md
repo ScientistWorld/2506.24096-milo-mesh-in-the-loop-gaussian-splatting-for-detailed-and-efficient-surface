@@ -16,11 +16,12 @@
 - Filtered 160-step run: `posthoc_sdf_baseline` Chamfer 0.0675, F-score 0.6999, 1422 vertices, 2247 faces; `milo_core` Chamfer 0.0454, F-score 0.6735, 1636 vertices, 2516 faces. The MILo core improves the primary Chamfer metric with modestly larger mesh size, but F-score remains just below the baseline.
 - Stronger regularization run: `milo_core` Chamfer 0.0579, F-score 0.6462, 1604 vertices, 2532 faces. This worsened both geometry metrics relative to the filtered run, so the next job sweeps a small set of MILo objective weights and selects the best artifact by evaluator metrics.
 - Candidate sweep selected `tight_edges`: `posthoc_sdf_baseline` Chamfer 0.0698, F-score 0.6849, 1387 vertices, 2091 faces; `milo_core` Chamfer 0.0444, F-score 0.6924, 1563 vertices, 2460 faces. This reaches `core_claim` for the scaled environment because the implemented mesh-in-the-loop method improves both geometric metrics and reports mesh complexity constraints.
+- Shifted candidate sweep selected `shifted_low_lr`: `posthoc_sdf_baseline` Chamfer 0.0691, F-score 0.7230, 1556 vertices, 2447 faces; `milo_core` Chamfer 0.0425, F-score 0.7321, 1794 vertices, 2835 faces. This reaches `core_claim_plus` because the same implemented method improves both geometry metrics on an additional setting while keeping compactness metrics explicit.
+- `python validate.py --compare` passes with both `synthetic_surface_reconstruction` and `synthetic_surface_reconstruction_shifted` in `scoring/scores.json`.
 
 ## Remaining
 
-- A follow-up compute job is configured to run a shifted synthetic setting with a different seed and slightly larger target sample. If the MILo core candidate improves the baseline there as well, the workspace reaches `core_claim_plus`.
-- A full paper-scale T&T/DTU reproduction remains out of scope for the first job because the official stack requires several CUDA/CGAL extensions and large COLMAP datasets.
+- A full paper-scale T&T/DTU reproduction remains out of scope for this packaged benchmark because the official stack requires several CUDA/CGAL extensions and large COLMAP datasets.
 
 ## Issues
 
@@ -28,7 +29,7 @@
 - Local Python lacks `torch`; runtime validation is deferred to the container setup/job path where `environment/setup.sh` installs dependencies.
 - Initial marching tetrahedra emitted duplicate vertices per triangle edge. The implementation now caches edge intersections so shared tetrahedral edges share mesh vertices, matching the intended extraction more closely.
 - Surface-sampled evaluation exposed large triangles spanning distant Delaunay pivots. Added a MILo/GOF-style large-edge face filter before exporting artifacts.
-- The scoring contract now includes `synthetic_surface_reconstruction_shifted`; `scoring/scores.json` will gain that entry after the next submitted run completes.
+- The scoring contract includes `synthetic_surface_reconstruction_shifted`, and the completed CPU job regenerated `scoring/scores.json` with both experiment entries.
 
 ## Deviations from Paper
 

@@ -1,8 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: submit
+action: done
 gpus: 0
 test: true
-milestone: core_claim
-notes: "CPU test job: rerun MILo core candidate sweeps on the default and shifted synthetic settings, merge both score entries, and validate comparison."
+milestone: core_claim_plus
+notes: "MILo scaled core reproduced on default and shifted synthetic settings; validation passes with geometry and compactness metrics."
