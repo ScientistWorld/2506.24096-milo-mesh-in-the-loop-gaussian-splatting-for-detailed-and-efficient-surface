@@ -2,4 +2,4 @@ action: submit
 gpus: 0
 test: true
 milestone: method_runs
-notes: "Rerun the scaled MILo core benchmark after large-edge face filtering and mesh compaction to test whether corrected surface metrics support core_claim."
+notes: "Rerun the scaled MILo core benchmark with stronger surface-consistency and SDF-offset regularization to improve F-score while preserving the Chamfer gain."
