@@ -5,4 +5,6 @@ set -e
 
 cd /home/user
 
+export PYTHONPATH="/home/user${PYTHONPATH:+:${PYTHONPATH}}"
+
 bash scripts/run.sh

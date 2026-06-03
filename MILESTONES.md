@@ -13,3 +13,8 @@
 - Continuation audit starts from the required `core_claim` reset.
 - Audited the scaled MILo implementation: the method code contains the paper-identifiable mesh-in-the-loop computation rather than a surrogate model, and `eval/` reads saved artifacts without importing from `method/`.
 - Found a packaging issue: `scoring/scores.json` is absent in the live workspace even though a prior job log showed a successful evaluation. Submitting a fresh current-code CPU job to regenerate scores and verify whether `core_claim_plus` can be restored.
+
+### [2026-06-03 09:13] - core_claim
+- CPU verification job `41472cfc-022` failed before running the method because Python could not resolve the tracked `data/` package from the script path.
+- Fixed all reusable shell entry points to export `/home/user` on `PYTHONPATH`, preserving the separation between method, data, and evaluation code.
+- Resubmitting the same current-code CPU verification sweep.

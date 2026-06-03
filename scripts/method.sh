@@ -5,6 +5,8 @@ set -e
 
 cd /home/user
 
+export PYTHONPATH="/home/user${PYTHONPATH:+:${PYTHONPATH}}"
+
 python method/milo_core/synthetic_milo.py \
   --output-dir outputs/milo_synthetic \
   --gaussians "${MILO_GAUSSIANS:-72}" \

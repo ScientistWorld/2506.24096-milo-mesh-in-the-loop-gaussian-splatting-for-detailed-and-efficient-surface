@@ -5,6 +5,8 @@ set -e
 
 cd /home/user
 
+export PYTHONPATH="/home/user${PYTHONPATH:+:${PYTHONPATH}}"
+
 export MILO_STEPS="${MILO_STEPS:-180}"
 export MILO_GAUSSIANS="${MILO_GAUSSIANS:-72}"
 export MILO_TARGET_POINTS="${MILO_TARGET_POINTS:-1200}"

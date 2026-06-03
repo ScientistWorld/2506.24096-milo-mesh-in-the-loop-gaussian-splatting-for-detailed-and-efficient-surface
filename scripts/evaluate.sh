@@ -24,6 +24,8 @@ set -e
 
 cd /home/user
 
+export PYTHONPATH="/home/user${PYTHONPATH:+:${PYTHONPATH}}"
+
 mkdir -p scoring
 
 ARTIFACT="${1:-outputs/milo_synthetic/milo_synthetic_outputs.npz}"

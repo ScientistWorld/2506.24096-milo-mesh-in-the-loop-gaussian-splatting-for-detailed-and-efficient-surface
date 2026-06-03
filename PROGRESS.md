@@ -24,7 +24,11 @@
   `scoring/scores.json`, even though a prior job log showed the revised sweep
   completed with plausible MILo improvements over the posthoc baseline on two
   scaled settings.
-- A fresh CPU test job is being submitted with the current `scripts/run.sh` to
+- CPU verification job `41472cfc-022` failed before running the benchmark:
+  `python method/milo_core/synthetic_milo.py` could not import the tracked
+  `data/` package from the script directory.
+- The reusable shell entry points now export `/home/user` on `PYTHONPATH`. A
+  fresh CPU test job is being submitted with the current `scripts/run.sh` to
   regenerate `scoring/scores.json`, include all current metrics, and validate
   comparison output.
 
@@ -43,6 +47,8 @@
 - Local Python on the login node lacks NumPy/Torch, so runtime checks must run
   through the container job. The existing setup log shows the container
   successfully installs NumPy, SciPy, Torch, and Trimesh.
+- The first continuation job exposed an import packaging issue. This is fixed
+  in `scripts/*.sh` by exporting the workspace root before invoking Python.
 - The scaled benchmark substitutes synthetic surface observations for the
   paper's full multi-view image datasets.
 
