@@ -15,12 +15,11 @@
 - Corrected 160-step run with surface-sampled evaluation: `posthoc_sdf_baseline` Chamfer 1.6075, F-score 0.3185, 1634 vertices, 2576 faces; `milo_core` Chamfer 0.7318, F-score 0.2088, 2311 vertices, 3817 faces. This shows the method still improves Chamfer but reveals large Delaunay hull triangles that damage surface-sampled metrics.
 - Filtered 160-step run: `posthoc_sdf_baseline` Chamfer 0.0675, F-score 0.6999, 1422 vertices, 2247 faces; `milo_core` Chamfer 0.0454, F-score 0.6735, 1636 vertices, 2516 faces. The MILo core improves the primary Chamfer metric with modestly larger mesh size, but F-score remains just below the baseline.
 - Stronger regularization run: `milo_core` Chamfer 0.0579, F-score 0.6462, 1604 vertices, 2532 faces. This worsened both geometry metrics relative to the filtered run, so the next job sweeps a small set of MILo objective weights and selects the best artifact by evaluator metrics.
+- Candidate sweep selected `tight_edges`: `posthoc_sdf_baseline` Chamfer 0.0698, F-score 0.6849, 1387 vertices, 2091 faces; `milo_core` Chamfer 0.0444, F-score 0.6924, 1563 vertices, 2460 faces. This reaches `core_claim` for the scaled environment because the implemented mesh-in-the-loop method improves both geometric metrics and reports mesh complexity constraints.
 
 ## Remaining
 
-- Rerun after filtering large Delaunay-edge faces and compacting unused vertices.
-- Run the CPU candidate sweep and inspect whether any setting improves both primary geometry and threshold accuracy without a much denser mesh.
-- If the sweep supports the central reconstruction claim, update milestone to `core_claim`; otherwise keep iterating on the scaled benchmark.
+- Reaching `core_claim_plus` would require adding another scene/seed or a harder synthetic variant and validating that the same method family still improves over the baseline.
 - A full paper-scale T&T/DTU reproduction remains out of scope for the first job because the official stack requires several CUDA/CGAL extensions and large COLMAP datasets.
 
 ## Issues

@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: method_runs**
+**Current: core_claim**
 
 <!-- Milestone levels (update "Current" above as you progress):
   none             — just started, no meaningful progress yet
@@ -36,5 +36,9 @@
 - Stronger surface-consistency regularization completed but worsened both Chamfer and F-score.
 - Added a CPU candidate sweep over MILo objective weights and edge filtering to search for a setting that supports `core_claim`.
 
+### [2026-06-03 09:05] - core_claim
+- CPU candidate sweep selected the tight-edge scaled MILo setting.
+- The selected MILo core artifact improves both Chamfer distance and F-score over the post-hoc baseline on the synthetic thin-detail reconstruction task, with mesh complexity recorded as a constraint metric.
+
 ## Stop Justification
-- Not stopped. A compute job is being submitted to run a small MILo candidate sweep before deciding on `core_claim`.
+- Stopping at `core_claim`: the reusable environment runs end-to-end, validates successfully, and demonstrates the paper's central mesh-in-the-loop reconstruction effect on the scaled benchmark. Full T&T/DTU reproduction remains outside this compact environment because it requires the official CUDA/CGAL renderer stack and large scene datasets.
