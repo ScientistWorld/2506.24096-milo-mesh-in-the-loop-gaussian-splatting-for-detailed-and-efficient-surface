@@ -27,4 +27,18 @@ cd /home/user
 mkdir -p scoring
 
 ARTIFACT="${1:-outputs/milo_synthetic/milo_synthetic_outputs.npz}"
-python eval/evaluate_synthetic.py --artifact "$ARTIFACT" --scores scoring/scores.json
+EXPERIMENT="${2:-synthetic_surface_reconstruction}"
+MERGE_FLAG="${3:-}"
+
+if [ "$MERGE_FLAG" = "--merge" ]; then
+  python eval/evaluate_synthetic.py \
+    --artifact "$ARTIFACT" \
+    --scores scoring/scores.json \
+    --experiment "$EXPERIMENT" \
+    --merge
+else
+  python eval/evaluate_synthetic.py \
+    --artifact "$ARTIFACT" \
+    --scores scoring/scores.json \
+    --experiment "$EXPERIMENT"
+fi

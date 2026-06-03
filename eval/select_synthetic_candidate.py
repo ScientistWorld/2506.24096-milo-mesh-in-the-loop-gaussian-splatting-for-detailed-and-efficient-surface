@@ -23,6 +23,7 @@ def main() -> None:
     parser.add_argument("--candidate-root", default="outputs/milo_synthetic_candidates")
     parser.add_argument("--output-dir", default="outputs/milo_synthetic")
     parser.add_argument("--summary", default="outputs/milo_synthetic/selection_summary.json")
+    parser.add_argument("--experiment", default="synthetic_surface_reconstruction")
     args = parser.parse_args()
 
     candidate_root = Path(args.candidate_root)
@@ -30,7 +31,7 @@ def main() -> None:
     candidates = []
     for score_path in sorted(candidate_root.glob("*/scores.json")):
         scores = json.loads(score_path.read_text())
-        results = scores["experiments"]["synthetic_surface_reconstruction"]["results"]
+        results = scores["experiments"][args.experiment]["results"]
         baseline = results["posthoc_sdf_baseline"]
         method = results["milo_core"]
         candidates.append(

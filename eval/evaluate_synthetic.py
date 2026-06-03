@@ -78,27 +78,34 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--artifact", default="outputs/milo_synthetic/milo_synthetic_outputs.npz")
     parser.add_argument("--scores", default="scoring/scores.json")
+    parser.add_argument("--experiment", default="synthetic_surface_reconstruction")
+    parser.add_argument(
+        "--merge",
+        action="store_true",
+        help="Merge this experiment into an existing scores file instead of replacing it.",
+    )
     args = parser.parse_args()
 
     artifact = Path(args.artifact)
     data = np.load(artifact, allow_pickle=True)
     target = data["target_points"]
-    scores = {
-        "experiments": {
-            "synthetic_surface_reconstruction": {
-                "results": {
-                    "posthoc_sdf_baseline": metrics(
-                        data["baseline_vertices"], data["baseline_faces"], target
-                    ),
-                    "milo_core": metrics(
-                        data["method_vertices"], data["method_faces"], target
-                    ),
-                }
-            }
+    experiment_scores = {
+        "results": {
+            "posthoc_sdf_baseline": metrics(
+                data["baseline_vertices"], data["baseline_faces"], target
+            ),
+            "milo_core": metrics(
+                data["method_vertices"], data["method_faces"], target
+            ),
         }
     }
     scores_path = Path(args.scores)
     scores_path.parent.mkdir(parents=True, exist_ok=True)
+    if args.merge and scores_path.exists():
+        scores = json.loads(scores_path.read_text())
+        scores.setdefault("experiments", {})[args.experiment] = experiment_scores
+    else:
+        scores = {"experiments": {args.experiment: experiment_scores}}
     scores_path.write_text(json.dumps(scores, indent=2))
     print(json.dumps(scores, indent=2))
 

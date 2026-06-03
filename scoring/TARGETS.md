@@ -59,3 +59,13 @@ Optimize geometric reconstruction of the scaled thin-detail surface.
 - Constraints: keep `vertex_count` and `face_count` low while improving
   geometry. A method that only improves accuracy by emitting a much denser mesh
   is not satisfying the paper's compactness claim.
+
+## synthetic_surface_reconstruction_shifted
+
+Optimize geometric reconstruction under a shifted random seed and slightly
+larger target sample.
+
+- Primary benefit: reduce `chamfer_distance`.
+- Secondary benefit: increase `f_score_tau_0_05`.
+- Constraints: keep `vertex_count` and `face_count` low while improving
+  geometry, so the result still reflects compact reconstruction.

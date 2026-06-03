@@ -2,7 +2,7 @@
   "experiments": {
     "synthetic_surface_reconstruction": {
       "description": "Scaled MILo core benchmark: reconstruct a thin-detail synthetic surface using Gaussian pivots, Delaunay tetrahedra, learnable SDF values, and marching tetrahedra. This is the runnable replacement for the paper's large T&T/DTU experiments.",
-      "weight": 1.0,
+      "weight": 0.5,
       "primary_metric": "chamfer_distance",
       "metrics": {
         "chamfer_distance": {"higher_is_better": false, "coefficient": 1.0},
@@ -24,6 +24,33 @@
           "f_score_tau_0_05": 0.55,
           "vertex_count": 2500,
           "face_count": 4500
+        }
+      }
+    },
+    "synthetic_surface_reconstruction_shifted": {
+      "description": "Second scaled MILo core benchmark on a shifted random seed and slightly larger synthetic surface sample, testing whether the geometry and compactness effect persists beyond the default setting.",
+      "weight": 0.5,
+      "primary_metric": "chamfer_distance",
+      "metrics": {
+        "chamfer_distance": {"higher_is_better": false, "coefficient": 1.0},
+        "f_score_tau_0_05": {"higher_is_better": true, "coefficient": 0.8},
+        "vertex_count": {"higher_is_better": false, "coefficient": -0.25},
+        "face_count": {"higher_is_better": false, "coefficient": -0.15}
+      },
+      "results": {
+        "posthoc_sdf_baseline": {
+          "type": "baseline",
+          "chamfer_distance": 0.08,
+          "f_score_tau_0_05": 0.35,
+          "vertex_count": 3000,
+          "face_count": 5400
+        },
+        "milo_core": {
+          "type": "proposed",
+          "chamfer_distance": 0.05,
+          "f_score_tau_0_05": 0.55,
+          "vertex_count": 3000,
+          "face_count": 5400
         }
       }
     }

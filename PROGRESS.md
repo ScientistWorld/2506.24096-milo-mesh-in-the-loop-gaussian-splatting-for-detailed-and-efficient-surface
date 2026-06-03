@@ -19,7 +19,7 @@
 
 ## Remaining
 
-- Reaching `core_claim_plus` would require adding another scene/seed or a harder synthetic variant and validating that the same method family still improves over the baseline.
+- A follow-up compute job is configured to run a shifted synthetic setting with a different seed and slightly larger target sample. If the MILo core candidate improves the baseline there as well, the workspace reaches `core_claim_plus`.
 - A full paper-scale T&T/DTU reproduction remains out of scope for the first job because the official stack requires several CUDA/CGAL extensions and large COLMAP datasets.
 
 ## Issues
@@ -28,6 +28,7 @@
 - Local Python lacks `torch`; runtime validation is deferred to the container setup/job path where `environment/setup.sh` installs dependencies.
 - Initial marching tetrahedra emitted duplicate vertices per triangle edge. The implementation now caches edge intersections so shared tetrahedral edges share mesh vertices, matching the intended extraction more closely.
 - Surface-sampled evaluation exposed large triangles spanning distant Delaunay pivots. Added a MILo/GOF-style large-edge face filter before exporting artifacts.
+- The scoring contract now includes `synthetic_surface_reconstruction_shifted`; `scoring/scores.json` will gain that entry after the next submitted run completes.
 
 ## Deviations from Paper
 
