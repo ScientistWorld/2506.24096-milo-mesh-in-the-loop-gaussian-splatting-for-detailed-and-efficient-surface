@@ -1,0 +1,175 @@
+#!/usr/bin/env python3
+"""Visible train-slice evaluator for the synthetic MILo gym.
+
+This code intentionally reads method artifacts only. It does not import or run
+the paper method, so future methods can satisfy the same artifact contract.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+
+import numpy as np
+from scipy.spatial import cKDTree
+
+SLICE_NAME = "train"
+SPLIT_SEED = 250624096
+DEFAULT_RUNS = {
+    "synthetic_surface_reconstruction": "outputs/milo_synthetic/milo_synthetic_outputs.npz",
+    "synthetic_surface_reconstruction_shifted": (
+        "outputs/milo_synthetic_shifted/milo_synthetic_outputs.npz"
+    ),
+}
+METHOD_NAME_ALIASES = {
+    "baseline": "posthoc_sdf_baseline",
+    "method": "milo_core",
+}
+
+
+def chamfer(a: np.ndarray, b: np.ndarray) -> float:
+    if len(a) == 0 or len(b) == 0:
+        return float("inf")
+    da = cKDTree(b).query(a, k=1)[0].mean()
+    db = cKDTree(a).query(b, k=1)[0].mean()
+    return float(0.5 * (da + db))
+
+
+def f_score(a: np.ndarray, b: np.ndarray, threshold: float) -> float:
+    if len(a) == 0 or len(b) == 0:
+        return 0.0
+    dist_ab = cKDTree(b).query(a, k=1)[0]
+    dist_ba = cKDTree(a).query(b, k=1)[0]
+    precision = float((dist_ab < threshold).mean())
+    recall = float((dist_ba < threshold).mean())
+    if precision + recall == 0.0:
+        return 0.0
+    return float(2.0 * precision * recall / (precision + recall))
+
+
+def train_target_points(target: np.ndarray) -> np.ndarray:
+    idx = np.arange(len(target), dtype=np.uint64)
+    order = np.argsort((idx * 1103515245 + SPLIT_SEED) & np.uint64(0xFFFFFFFF), kind="mergesort")
+    midpoint = len(order) // 2
+    return target[np.sort(order[:midpoint])]
+
+
+def sample_mesh_surface(vertices: np.ndarray, faces: np.ndarray, n: int = 2400) -> np.ndarray:
+    if len(vertices) == 0:
+        return vertices
+    if len(faces) == 0:
+        return vertices
+    tri = vertices[faces]
+    areas = 0.5 * np.linalg.norm(np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0]), axis=1)
+    total = areas.sum()
+    if total <= 0:
+        return vertices
+    counts = np.floor(areas / total * n).astype(int)
+    remainder = n - int(counts.sum())
+    if remainder > 0:
+        order = np.argsort(-(areas / total * n - counts))
+        counts[order[:remainder]] += 1
+    samples = []
+    golden = 0.6180339887498949
+    for face, count in zip(tri, counts):
+        if count <= 0:
+            continue
+        idx = np.arange(count, dtype=np.float64)
+        u = (idx + 0.5) / count
+        v = (idx * golden) % 1.0
+        su = np.sqrt(u)
+        b0 = 1.0 - su
+        b1 = su * (1.0 - v)
+        b2 = su * v
+        samples.append(b0[:, None] * face[0] + b1[:, None] * face[1] + b2[:, None] * face[2])
+    if not samples:
+        return vertices
+    return np.concatenate(samples, axis=0)
+
+
+def mesh_metrics(
+    vertices: np.ndarray,
+    faces: np.ndarray,
+    target: np.ndarray,
+    gaussian_count: int,
+) -> dict[str, float | int]:
+    surface = sample_mesh_surface(vertices, faces)
+    return {
+        "chamfer_distance": chamfer(surface, target),
+        "f_score_tau_0_05": f_score(surface, target, 0.05),
+        "vertex_count": int(vertices.shape[0]),
+        "face_count": int(faces.shape[0]),
+        "gaussian_count": int(gaussian_count),
+    }
+
+
+def discover_mesh_outputs(data: np.lib.npyio.NpzFile) -> list[tuple[str, np.ndarray, np.ndarray]]:
+    outputs = []
+    keys = set(data.files)
+    for vertices_key in sorted(k for k in keys if k.endswith("_vertices")):
+        prefix = vertices_key[: -len("_vertices")]
+        faces_key = f"{prefix}_faces"
+        if faces_key not in keys:
+            continue
+        method_name = METHOD_NAME_ALIASES.get(prefix, prefix)
+        outputs.append((method_name, data[vertices_key], data[faces_key]))
+    if not outputs:
+        raise ValueError("Artifact does not contain any '<name>_vertices'/'<name>_faces' mesh pairs")
+    return outputs
+
+
+def evaluate_artifact(artifact: Path) -> dict:
+    data = np.load(artifact, allow_pickle=True)
+    if "target_points" not in data:
+        raise ValueError(f"{artifact} is missing required 'target_points'")
+    target = train_target_points(data["target_points"])
+    gaussian_count = int(data["gaussian_centers"].shape[0]) if "gaussian_centers" in data else 0
+    return {
+        method_name: mesh_metrics(vertices, faces, target, gaussian_count)
+        for method_name, vertices, faces in discover_mesh_outputs(data)
+    }
+
+
+def load_existing_scores(path: Path, merge: bool) -> dict:
+    if merge and path.exists():
+        return json.loads(path.read_text())
+    return {"experiments": {}}
+
+
+def write_scores(scores_path: Path, experiments: dict[str, str], merge: bool) -> None:
+    scores = load_existing_scores(scores_path, merge)
+    scores.setdefault("experiments", {})
+    for experiment, artifact_name in experiments.items():
+        artifact = Path(artifact_name)
+        scores["experiments"][experiment] = {
+            "_slice": SLICE_NAME,
+            "_artifact": str(artifact),
+            "results": evaluate_artifact(artifact),
+        }
+    scores_path.parent.mkdir(parents=True, exist_ok=True)
+    scores_path.write_text(json.dumps(scores, indent=2))
+    print(json.dumps(scores, indent=2))
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--artifact", default=None)
+    parser.add_argument("--scores", default="scoring/scores_train.json")
+    parser.add_argument("--experiment", default="synthetic_surface_reconstruction")
+    parser.add_argument(
+        "--merge",
+        action="store_true",
+        help="Merge this experiment into an existing train scores file instead of replacing it.",
+    )
+    args = parser.parse_args()
+
+    if args.artifact:
+        experiments = {args.experiment: args.artifact}
+    else:
+        experiments = DEFAULT_RUNS
+    write_scores(Path(args.scores), experiments, merge=args.merge)
+
+
+if __name__ == "__main__":
+    main()
