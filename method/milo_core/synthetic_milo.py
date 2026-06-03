@@ -122,6 +122,7 @@ def delaunay_tets(pivots: torch.Tensor) -> torch.Tensor:
 def marching_tetrahedra(pivots: torch.Tensor, sdf: torch.Tensor, tets: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
     verts = []
     faces = []
+    edge_to_vert = {}
     for tet in tets.tolist():
         vals = sdf[tet]
         mask = 0
@@ -134,11 +135,14 @@ def marching_tetrahedra(pivots: torch.Tensor, sdf: torch.Tensor, tets: torch.Ten
         face_indices = []
         for a, b in edge_list:
             ia, ib = tet[a], tet[b]
-            fa, fb = sdf[ia], sdf[ib]
-            pa, pb = pivots[ia], pivots[ib]
-            v = (fa * pb - fb * pa) / (fa - fb + 1e-8)
-            face_indices.append(len(verts))
-            verts.append(v)
+            edge_key = tuple(sorted((ia, ib)))
+            if edge_key not in edge_to_vert:
+                fa, fb = sdf[ia], sdf[ib]
+                pa, pb = pivots[ia], pivots[ib]
+                v = (fa * pb - fb * pa) / (fa - fb + 1e-8)
+                edge_to_vert[edge_key] = len(verts)
+                verts.append(v)
+            face_indices.append(edge_to_vert[edge_key])
         if len(face_indices) == 3:
             faces.append(face_indices)
         elif len(face_indices) == 4:

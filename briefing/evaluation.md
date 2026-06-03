@@ -24,8 +24,8 @@ How success is measured. Describe only the metrics, targets, and evaluation proc
 
 Metrics:
 
-- `chamfer_distance`: symmetric nearest-neighbor distance between mesh vertices
-  and target surface samples. Lower is better.
+- `chamfer_distance`: symmetric nearest-neighbor distance between sampled mesh
+  surface points and target surface samples. Lower is better.
 - `f_score_tau_0_05`: F-score using a 0.05 distance threshold. Higher is
   better.
 - `vertex_count` and `face_count`: mesh complexity constraints. Lower is

@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: none**
+**Current: method_runs**
 
 <!-- Milestone levels (update "Current" above as you progress):
   none             — just started, no meaningful progress yet
@@ -18,6 +18,11 @@
 ### [2026-06-03 07:55] - none
 - Read the MILo paper and identified the core algorithmic pieces: Gaussian pivots, Delaunay tetrahedralization, learnable SDF values, differentiable marching tetrahedra, and mesh-volume/regularization losses.
 - Added a scaled synthetic benchmark that preserves those core computational steps and is ready for a CPU smoke job.
+
+### [2026-06-03 08:10] - method_runs
+- CPU smoke job completed with exit code 0.
+- The scaled MILo core run generated mesh artifacts and `scoring/scores.json`.
+- Reproduced method improved Chamfer distance over the post-hoc baseline, but F-score and compactness need another iteration before claiming `core_claim`.
 
 ## Stop Justification
 - Not stopped. A compute job is being submitted to validate `method_runs`.

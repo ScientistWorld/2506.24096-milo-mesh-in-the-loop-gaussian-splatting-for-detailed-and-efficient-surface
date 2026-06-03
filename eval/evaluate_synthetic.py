@@ -31,10 +31,44 @@ def f_score(a: np.ndarray, b: np.ndarray, threshold: float) -> float:
     return float(2.0 * precision * recall / (precision + recall))
 
 
+def sample_mesh_surface(vertices: np.ndarray, faces: np.ndarray, n: int = 2400) -> np.ndarray:
+    if len(vertices) == 0:
+        return vertices
+    if len(faces) == 0:
+        return vertices
+    tri = vertices[faces]
+    areas = 0.5 * np.linalg.norm(np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0]), axis=1)
+    total = areas.sum()
+    if total <= 0:
+        return vertices
+    counts = np.floor(areas / total * n).astype(int)
+    remainder = n - int(counts.sum())
+    if remainder > 0:
+        order = np.argsort(-(areas / total * n - counts))
+        counts[order[:remainder]] += 1
+    samples = []
+    golden = 0.6180339887498949
+    for face, count in zip(tri, counts):
+        if count <= 0:
+            continue
+        idx = np.arange(count, dtype=np.float64)
+        u = (idx + 0.5) / count
+        v = (idx * golden) % 1.0
+        su = np.sqrt(u)
+        b0 = 1.0 - su
+        b1 = su * (1.0 - v)
+        b2 = su * v
+        samples.append(b0[:, None] * face[0] + b1[:, None] * face[1] + b2[:, None] * face[2])
+    if not samples:
+        return vertices
+    return np.concatenate(samples, axis=0)
+
+
 def metrics(vertices: np.ndarray, faces: np.ndarray, target: np.ndarray) -> dict:
+    surface = sample_mesh_surface(vertices, faces)
     return {
-        "chamfer_distance": chamfer(vertices, target),
-        "f_score_tau_0_05": f_score(vertices, target, 0.05),
+        "chamfer_distance": chamfer(surface, target),
+        "f_score_tau_0_05": f_score(surface, target, 0.05),
         "vertex_count": int(vertices.shape[0]),
         "face_count": int(faces.shape[0]),
     }
