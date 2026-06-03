@@ -2,4 +2,4 @@ action: submit
 gpus: 0
 test: true
 milestone: method_runs
-notes: "Rerun the scaled MILo core benchmark with stronger surface-consistency and SDF-offset regularization to improve F-score while preserving the Chamfer gain."
+notes: "Run a CPU candidate sweep over MILo objective weights, learning rate, step count, and edge filtering; select the best evaluated artifact and validate scores."
