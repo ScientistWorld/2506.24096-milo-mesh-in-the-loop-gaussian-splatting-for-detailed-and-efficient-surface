@@ -1,8 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: submit
+action: done
 gpus: 0
 test: true
-milestone: core_claim
-notes: "Retry the current scaled MILo CPU candidate sweep after fixing PYTHONPATH so data imports resolve; regenerate scores.json and validate comparison."
+milestone: core_claim_plus
+notes: "Restored core_claim_plus: current scaled MILo reproduction runs, scores two settings, validates separation, and documents results."
