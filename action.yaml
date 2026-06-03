@@ -1,5 +1,5 @@
 action: submit
 gpus: 0
 test: true
-milestone: none
-notes: "CPU smoke job for the scaled MILo core reproduction: run Gaussian pivots, Delaunay tetrahedra, learnable SDF marching tetrahedra, evaluate metrics, and validate scores."
+milestone: method_runs
+notes: "Rerun the scaled MILo core benchmark after shared-edge marching tetrahedra and surface-sampled evaluation, at the default 160-step CPU scale."
