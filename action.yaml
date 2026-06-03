@@ -1,5 +1,3 @@
-action: submit
-gpus: 0
-test: true
-milestone: method_runs
-notes: "Run a CPU candidate sweep over MILo objective weights, learning rate, step count, and edge filtering; select the best evaluated artifact and validate scores."
+action: done
+milestone: core_claim
+notes: "Reproduced the MILo core mesh-in-the-loop claim on the scaled synthetic benchmark: selected artifact improves Chamfer and F-score over the baseline with mesh complexity constraints reported; validation passes."
