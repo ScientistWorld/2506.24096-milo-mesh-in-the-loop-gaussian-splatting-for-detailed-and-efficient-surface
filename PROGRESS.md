@@ -20,14 +20,20 @@
 
 - Previous scaffold results are obsolete because the method has been revised to
   remove oracle SDF supervision.
-- A new CPU test job is being submitted to run the revised candidate sweep and
-  regenerate `scoring/scores.json`.
+- Continuation audit found that the live workspace is missing
+  `scoring/scores.json`, even though a prior job log showed the revised sweep
+  completed with plausible MILo improvements over the posthoc baseline on two
+  scaled settings.
+- A fresh CPU test job is being submitted with the current `scripts/run.sh` to
+  regenerate `scoring/scores.json`, include all current metrics, and validate
+  comparison output.
 
 ## Remaining
 
-- Confirm the revised method executes inside the container.
-- Inspect the new scores and only claim `method_runs` or `core_claim` if the
-  job result supports it.
+- Confirm the current-code run persists `scoring/scores.json` in the workspace.
+- Inspect the new scores and restore `core_claim_plus` only if both scaled
+  settings show MILo improving the primary surface metric over the baseline
+  while preserving the compactness constraints tracked by the evaluator.
 - A full paper-scale T&T/DTU reproduction remains out of scope for this first
   packaged benchmark because it requires large datasets and CUDA/CGAL/nvdiffrast
   integrations, but the official code is public at `https://github.com/Anttwo/MILo`.
