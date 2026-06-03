@@ -15,6 +15,22 @@
           "face_count": 2460
         }
       }
+    },
+    "synthetic_surface_reconstruction_shifted": {
+      "results": {
+        "posthoc_sdf_baseline": {
+          "chamfer_distance": 0.06914910597348456,
+          "f_score_tau_0_05": 0.7229870771256893,
+          "vertex_count": 1556,
+          "face_count": 2447
+        },
+        "milo_core": {
+          "chamfer_distance": 0.042462860076477274,
+          "f_score_tau_0_05": 0.7320639147802929,
+          "vertex_count": 1794,
+          "face_count": 2835
+        }
+      }
     }
   }
 }
