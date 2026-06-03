@@ -223,8 +223,13 @@ def run(args: argparse.Namespace) -> dict:
             sdf_surface_loss = target_sdf(verts).abs().mean()
             center_sdf = sdf[-args.gaussians :]
             erosion_loss = torch.relu(center_sdf).mean()
-            offset_loss = 0.01 * (sdf_offsets**2).mean()
-            loss = surface_loss + 0.7 * sdf_surface_loss + 0.08 * erosion_loss + offset_loss
+            offset_loss = (sdf_offsets**2).mean()
+            loss = (
+                surface_loss
+                + args.sdf_surface_weight * sdf_surface_loss
+                + args.erosion_weight * erosion_loss
+                + args.offset_weight * offset_loss
+            )
         opt.zero_grad()
         loss.backward()
         opt.step()
@@ -275,6 +280,9 @@ def main() -> None:
     parser.add_argument("--retriangulate-every", type=int, default=40)
     parser.add_argument("--lr", type=float, default=0.035)
     parser.add_argument("--max-edge", type=float, default=0.24)
+    parser.add_argument("--sdf-surface-weight", type=float, default=1.35)
+    parser.add_argument("--erosion-weight", type=float, default=0.08)
+    parser.add_argument("--offset-weight", type=float, default=0.03)
     parser.add_argument("--seed", type=int, default=7)
     args = parser.parse_args()
     print(json.dumps(run(args), indent=2))

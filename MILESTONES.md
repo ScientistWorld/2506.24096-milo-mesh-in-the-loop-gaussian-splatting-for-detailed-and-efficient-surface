@@ -28,5 +28,9 @@
 - The corrected 160-step run completed and validation passed.
 - Surface-sampled evaluation exposed large Delaunay hull triangles, so the next job tests MILo-style large-edge filtering and mesh compaction before export.
 
+### [2026-06-03 08:35] - method_runs
+- Large-edge filtering fixed the invalid surface-sampling artifact.
+- MILo core improved Chamfer over the post-hoc baseline, but F-score remained slightly lower; the next job increases surface-consistency regularization.
+
 ## Stop Justification
-- Not stopped. A compute job is being submitted to test whether the filtered mesh artifacts support `core_claim`.
+- Not stopped. A compute job is being submitted to test stronger surface-consistency regularization before deciding on `core_claim`.

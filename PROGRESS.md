@@ -13,11 +13,13 @@
 - `milo_core`: Chamfer 0.0664, F-score@0.05 0.4636, 6876 vertices, 2778 faces.
 - This supports `method_runs` and partial geometric benefit, but not yet a robust `core_claim` because F-score dropped and mesh complexity increased relative to the baseline.
 - Corrected 160-step run with surface-sampled evaluation: `posthoc_sdf_baseline` Chamfer 1.6075, F-score 0.3185, 1634 vertices, 2576 faces; `milo_core` Chamfer 0.7318, F-score 0.2088, 2311 vertices, 3817 faces. This shows the method still improves Chamfer but reveals large Delaunay hull triangles that damage surface-sampled metrics.
+- Filtered 160-step run: `posthoc_sdf_baseline` Chamfer 0.0675, F-score 0.6999, 1422 vertices, 2247 faces; `milo_core` Chamfer 0.0454, F-score 0.6735, 1636 vertices, 2516 faces. The MILo core improves the primary Chamfer metric with modestly larger mesh size, but F-score remains just below the baseline.
 
 ## Remaining
 
 - Rerun after filtering large Delaunay-edge faces and compacting unused vertices.
-- If the filtered run improves geometry while preserving compactness, update milestone to `core_claim`; otherwise tune the scaled benchmark and rerun.
+- Rerun with stronger surface-consistency and offset regularization to recover F-score while preserving the Chamfer gain.
+- If the regularized run improves both primary geometry and threshold accuracy without a much denser mesh, update milestone to `core_claim`; otherwise tune the scaled benchmark and rerun.
 - A full paper-scale T&T/DTU reproduction remains out of scope for the first job because the official stack requires several CUDA/CGAL extensions and large COLMAP datasets.
 
 ## Issues
