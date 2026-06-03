@@ -1,0 +1,40 @@
+{
+  "experiments": {
+    "synthetic_surface_reconstruction": {
+      "results": {
+        "posthoc_sdf_baseline": {
+          "chamfer_distance": 0.079858109300955,
+          "f_score_tau_0_05": 0.31609320107460215,
+          "vertex_count": 778,
+          "face_count": 1252,
+          "gaussian_count": 72
+        },
+        "milo_core": {
+          "chamfer_distance": 0.04239150376949058,
+          "f_score_tau_0_05": 0.7054476806903992,
+          "vertex_count": 1667,
+          "face_count": 2679,
+          "gaussian_count": 72
+        }
+      }
+    },
+    "synthetic_surface_reconstruction_shifted": {
+      "results": {
+        "posthoc_sdf_baseline": {
+          "chamfer_distance": 0.06979629671821609,
+          "f_score_tau_0_05": 0.3501662404092072,
+          "vertex_count": 927,
+          "face_count": 1526,
+          "gaussian_count": 84
+        },
+        "milo_core": {
+          "chamfer_distance": 0.04178473505156599,
+          "f_score_tau_0_05": 0.7108975699527375,
+          "vertex_count": 1976,
+          "face_count": 3047,
+          "gaussian_count": 84
+        }
+      }
+    }
+  }
+}
