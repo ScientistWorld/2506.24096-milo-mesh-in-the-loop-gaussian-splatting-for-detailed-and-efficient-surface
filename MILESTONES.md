@@ -32,5 +32,9 @@
 - Large-edge filtering fixed the invalid surface-sampling artifact.
 - MILo core improved Chamfer over the post-hoc baseline, but F-score remained slightly lower; the next job increases surface-consistency regularization.
 
+### [2026-06-03 08:45] - method_runs
+- Stronger surface-consistency regularization completed but worsened both Chamfer and F-score.
+- Added a CPU candidate sweep over MILo objective weights and edge filtering to search for a setting that supports `core_claim`.
+
 ## Stop Justification
-- Not stopped. A compute job is being submitted to test stronger surface-consistency regularization before deciding on `core_claim`.
+- Not stopped. A compute job is being submitted to run a small MILo candidate sweep before deciding on `core_claim`.

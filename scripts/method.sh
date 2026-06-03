@@ -13,7 +13,7 @@ python method/milo_core/synthetic_milo.py \
   --retriangulate-every "${MILO_RETRIANGULATE_EVERY:-40}" \
   --lr "${MILO_LR:-0.035}" \
   --max-edge "${MILO_MAX_EDGE:-0.24}" \
-  --sdf-surface-weight "${MILO_SDF_SURFACE_WEIGHT:-1.35}" \
+  --sdf-surface-weight "${MILO_SDF_SURFACE_WEIGHT:-0.70}" \
   --erosion-weight "${MILO_EROSION_WEIGHT:-0.08}" \
-  --offset-weight "${MILO_OFFSET_WEIGHT:-0.03}" \
+  --offset-weight "${MILO_OFFSET_WEIGHT:-0.01}" \
   --seed "${MILO_SEED:-7}"
