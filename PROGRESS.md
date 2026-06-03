@@ -27,17 +27,24 @@
 - CPU verification job `41472cfc-022` failed before running the benchmark:
   `python method/milo_core/synthetic_milo.py` could not import the tracked
   `data/` package from the script directory.
-- The reusable shell entry points now export `/home/user` on `PYTHONPATH`. A
-  fresh CPU test job is being submitted with the current `scripts/run.sh` to
-  regenerate `scoring/scores.json`, include all current metrics, and validate
-  comparison output.
+- The reusable shell entry points now export `/home/user` on `PYTHONPATH`.
+  Retry job `a03d8217-d5f` completed successfully, regenerated
+  `scoring/scores.json`, and passed `python validate.py --compare`.
+
+Reproduced scaled scores:
+
+| Experiment | Method | Chamfer ↓ | F-score ↑ | Vertices ↓ | Faces ↓ | Gaussians ↓ |
+|---|---|---:|---:|---:|---:|---:|
+| `synthetic_surface_reconstruction` | `posthoc_sdf_baseline` | 0.0799 | 0.3161 | 778 | 1252 | 72 |
+| `synthetic_surface_reconstruction` | `milo_core` | 0.0424 | 0.7054 | 1667 | 2679 | 72 |
+| `synthetic_surface_reconstruction_shifted` | `posthoc_sdf_baseline` | 0.0698 | 0.3502 | 927 | 1526 | 84 |
+| `synthetic_surface_reconstruction_shifted` | `milo_core` | 0.0418 | 0.7109 | 1976 | 3047 | 84 |
 
 ## Remaining
 
-- Confirm the current-code run persists `scoring/scores.json` in the workspace.
-- Inspect the new scores and restore `core_claim_plus` only if both scaled
-  settings show MILo improving the primary surface metric over the baseline
-  while preserving the compactness constraints tracked by the evaluator.
+- The current packaged environment reaches `core_claim_plus`: the core claim is
+  reproduced on two scaled settings with the evaluator reading saved method
+  artifacts.
 - A full paper-scale T&T/DTU reproduction remains out of scope for this first
   packaged benchmark because it requires large datasets and CUDA/CGAL/nvdiffrast
   integrations, but the official code is public at `https://github.com/Anttwo/MILo`.

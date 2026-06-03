@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: core_claim**
+**Current: core_claim_plus**
 
 ## Progress Log
 
@@ -18,3 +18,8 @@
 - CPU verification job `41472cfc-022` failed before running the method because Python could not resolve the tracked `data/` package from the script path.
 - Fixed all reusable shell entry points to export `/home/user` on `PYTHONPATH`, preserving the separation between method, data, and evaluation code.
 - Resubmitting the same current-code CPU verification sweep.
+
+### [2026-06-03 09:27] - core_claim_plus
+- CPU verification job `a03d8217-d5f` completed successfully.
+- Regenerated `scoring/scores.json` for the default and shifted scaled surface-reconstruction experiments.
+- MILo core improved Chamfer and F-score over the posthoc SDF baseline in both settings while keeping `gaussian_count` fixed, and `python validate.py --compare` passed all scoring and separation checks.
