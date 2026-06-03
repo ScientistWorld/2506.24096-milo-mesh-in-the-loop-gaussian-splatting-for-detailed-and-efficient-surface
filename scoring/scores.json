@@ -3,16 +3,16 @@
     "synthetic_surface_reconstruction": {
       "results": {
         "posthoc_sdf_baseline": {
-          "chamfer_distance": 0.06745571931298311,
-          "f_score_tau_0_05": 0.6998532463682182,
-          "vertex_count": 1422,
-          "face_count": 2247
+          "chamfer_distance": 0.06978112797572147,
+          "f_score_tau_0_05": 0.6849483282674772,
+          "vertex_count": 1387,
+          "face_count": 2091
         },
         "milo_core": {
-          "chamfer_distance": 0.05785091247723869,
-          "f_score_tau_0_05": 0.6462408410321758,
-          "vertex_count": 1604,
-          "face_count": 2532
+          "chamfer_distance": 0.04443335385577429,
+          "f_score_tau_0_05": 0.6924349775784754,
+          "vertex_count": 1563,
+          "face_count": 2460
         }
       }
     }
