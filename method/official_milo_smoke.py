@@ -20,14 +20,38 @@ import torch
 USING_SCIPY_DELAUNAY_FALLBACK = False
 
 
-def _add_official_paths() -> None:
+def _add_official_paths() -> Path:
     root = Path(__file__).resolve().parent / "official_milo"
     sys.path.insert(0, str(root / "milo"))
     sys.path.insert(0, str(root / "submodules" / "Depth-Anything-V2"))
+    return root
+
+
+def _install_official_namespace_stubs(root: Path) -> None:
+    """Avoid heavy official package initializers for this narrow smoke path."""
+
+    for package_name in ("functional", "scene"):
+        if package_name in sys.modules:
+            continue
+        package_mod = types.ModuleType(package_name)
+        package_mod.__path__ = [str(root / "milo" / package_name)]
+        sys.modules[package_name] = package_mod
 
 
 def _install_renderer_import_stubs() -> None:
     """Provide renderer modules imported by official files but unused here."""
+
+    if "simple_knn._C" not in sys.modules:
+        simple_mod = types.ModuleType("simple_knn")
+        simple_c_mod = types.ModuleType("simple_knn._C")
+
+        def _unused_dist_cuda2(*args, **kwargs):
+            raise RuntimeError("simple_knn is not used by the official MILo smoke test")
+
+        simple_c_mod.distCUDA2 = _unused_dist_cuda2
+        simple_mod._C = simple_c_mod
+        sys.modules["simple_knn"] = simple_mod
+        sys.modules["simple_knn._C"] = simple_c_mod
 
     if "diff_gaussian_rasterization_ms" not in sys.modules:
         diff_mod = types.ModuleType("diff_gaussian_rasterization_ms")
@@ -122,7 +146,8 @@ def main() -> None:
     if not torch.cuda.is_available():
         raise RuntimeError("official MILo smoke test requires CUDA")
 
-    _add_official_paths()
+    official_root = _add_official_paths()
+    _install_official_namespace_stubs(official_root)
     _install_renderer_import_stubs()
     _install_triangulation_import_fallback()
     from functional.delaunay import compute_delaunay_triangulation

@@ -25,6 +25,9 @@
 
 - No official MILo job has completed yet in the current integrity-corrected
   workspace, so the current milestone is `none`.
+- GPU smoke job `8c39274d-92e` reached the compute node and failed quickly during
+  Python imports, not setup. The failure came from `scene.__init__` importing
+  the training-only `simple_knn` extension before the smoke path could run.
 - Final verification repaired `scoring/scores.json` from the completed synthetic
   train-slice artifacts so it now contains every metric declared in
   `scoring/reference.json`; `python validate.py --compare` passes.
@@ -59,6 +62,11 @@
   available inside `setup.sh`. All local extension installs were removed from
   setup; the smoke script now uses import-time shims for unavailable extension
   modules, including a SciPy Delaunay fallback for the Tetra-NeRF C++ import.
+- Job `8c39274d-92e` then exposed a runtime import issue: the official
+  `scene` package initializer imports training-only dependencies. The smoke
+  script now installs namespace stubs for `functional` and `scene`, so importing
+  the specific official files needed by the smoke test does not execute heavy
+  package initializers.
 - The official Tetra-NeRF triangulation submodule assumed a manual CMake build;
   its local `setup.py` was patched, but `setup.sh` cannot install workspace-local
   paths in this infrastructure.

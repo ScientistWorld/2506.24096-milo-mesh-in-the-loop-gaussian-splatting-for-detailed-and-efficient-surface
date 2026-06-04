@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: true
 milestone: none
-notes: "Retry official MILo smoke with no workspace-local setup installs; the smoke script uses import-time shims for unavailable extension modules."
+notes: "Retry official MILo smoke after bypassing heavy official package initializers and stubbing optional training/rendering extensions."

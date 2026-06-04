@@ -43,3 +43,8 @@
 - The second setup attempt failed before job submission because workspace-local extension paths are unavailable inside `setup.sh`.
 - Removed all local extension installs from setup and added a SciPy-backed shim for the Tetra-NeRF C++ triangulation import in the smoke script.
 - Resubmitting a setup-safe smoke test; milestone remains `none` because this shimmed path is not enough to claim `method_runs`.
+
+### [2026-06-04 21:35] - none
+- GPU job `8c39274d-92e` reached the compute node but failed during import because `scene.__init__` pulled in the optional `simple_knn` training extension.
+- Updated the smoke script to bypass heavy official package initializers with namespace stubs and to stub optional training/rendering extensions that this narrow path does not execute.
+- Resubmitting the smoke test; milestone remains `none`.

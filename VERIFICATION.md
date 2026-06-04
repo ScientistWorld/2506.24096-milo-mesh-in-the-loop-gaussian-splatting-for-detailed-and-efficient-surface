@@ -28,6 +28,8 @@ After the first setup attempt failed, the environment was trimmed to the depende
 
 After the second setup attempt failed, all workspace-local extension installs were removed because `setup.sh` cannot rely on those paths being present. The pending smoke test uses import-time shims, including a SciPy-backed Delaunay fallback, so a passing job will only establish that the official Python pivot and marching-tetrahedra code paths execute, not a higher reproduction milestone.
 
+GPU job `8c39274d-92e` reached the compute node and failed on `simple_knn`, which was imported by an official package initializer outside the smoke path. The smoke script now bypasses those package initializers and stubs optional extension imports that are not executed by the smoke validation.
+
 - Milestone: none
 - Ready for gym use: partial
 - Confidence: high
