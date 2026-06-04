@@ -32,6 +32,8 @@ GPU job `8c39274d-92e` reached the compute node and failed on `simple_knn`, whic
 
 GPU job `6693d833-c41` completed the shimmed official smoke path and produced a mesh with nonzero Gaussian/SDF gradients. Because it used the SciPy Delaunay fallback, the milestone remains `none`. The container definition now copies Tetra-NeRF source into `/opt` so setup can try installing the real triangulation extension without depending on workspace-local paths.
 
+The subsequent container rebuild failed because the `%files` source path was relative and Apptainer resolved it from the host build directory. The source is now the host-visible workspace path reported in the build log; runtime paths remain under `/home/user`.
+
 - Milestone: none
 - Ready for gym use: partial
 - Confidence: high

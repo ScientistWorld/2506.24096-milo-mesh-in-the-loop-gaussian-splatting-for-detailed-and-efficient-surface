@@ -53,3 +53,8 @@
 - GPU job `6693d833-c41` completed successfully and wrote `outputs/official_milo_smoke/summary.json`.
 - The smoke verified official Gaussian pivot extraction and official differentiable marching tetrahedra with nonzero gradients, but it used the SciPy Delaunay fallback, so this is still below `method_runs`.
 - Updated the container definition to copy the Tetra-NeRF source into `/opt` and setup to install from that container-local path, then prepared another smoke run to try the real triangulation extension.
+
+### [2026-06-04 21:55] - none
+- The next container build failed before setup because Apptainer evaluated `%files` from the host build directory and could not resolve a relative `method/official_milo/...` source path.
+- Changed the `%files` source to the host-visible workspace path reported in the build log while keeping runtime code paths under `/home/user`.
+- Resubmitting the same official smoke retry; milestone remains `none`.

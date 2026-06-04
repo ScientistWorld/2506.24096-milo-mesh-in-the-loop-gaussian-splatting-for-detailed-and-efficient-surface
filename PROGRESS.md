@@ -40,6 +40,9 @@
   container at `/opt/milo_submodules/tetra_triangulation`, then rerun the same
   smoke script to see whether the real triangulation extension replaces the
   fallback.
+- The first rebuild attempt failed before setup because `%files` used a relative
+  workspace path that Apptainer resolved from the host build directory. The
+  source path now uses the host-visible workspace path from the build log.
 
 ## Remaining
 
@@ -76,6 +79,9 @@
 - To work around that setup limitation, `environment/container.def` now copies
   the Tetra-NeRF source into `/opt/milo_submodules/tetra_triangulation`, where
   `setup.sh` can install it without referring to `/home/user/method/...`.
+- Apptainer evaluates `%files` on the host, so the source path in
+  `container.def` is intentionally the scheduler's host-visible workspace path
+  rather than a runtime `/home/user` path.
 - Full paper-scale T&T/DTU reproduction likely exceeds the remaining 3 GPU-hour
   budget, so the next target is a faithful scaled image-supervised run rather
   than the full benchmark tables.
