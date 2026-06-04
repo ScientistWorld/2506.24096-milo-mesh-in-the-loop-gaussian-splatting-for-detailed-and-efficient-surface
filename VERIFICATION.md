@@ -34,6 +34,8 @@ GPU job `6693d833-c41` completed the shimmed official smoke path and produced a 
 
 The subsequent container rebuild failed because the `%files` source path was relative and Apptainer resolved it from the host build directory. The source is now the host-visible workspace path reported in the build log; runtime paths remain under `/home/user`.
 
+The following setup attempt reached the Tetra-NeRF CMake configuration, but `nvcc` failed while writing temporary files under a host scratch path. `setup.sh` now forces `TMPDIR`, `TEMP`, and `TMP` to `/tmp` before any package build.
+
 - Milestone: none
 - Ready for gym use: partial
 - Confidence: high

@@ -43,6 +43,10 @@
 - The first rebuild attempt failed before setup because `%files` used a relative
   workspace path that Apptainer resolved from the host build directory. The
   source path now uses the host-visible workspace path from the build log.
+- The next setup attempt reached CMake, but `nvcc` tried to write temporary
+  compiler files under a host scratch path that is unavailable inside the
+  container. `setup.sh` now exports `TMPDIR`, `TEMP`, and `TMP` as `/tmp` before
+  invoking package builds.
 
 ## Remaining
 
@@ -82,6 +86,9 @@
 - Apptainer evaluates `%files` on the host, so the source path in
   `container.def` is intentionally the scheduler's host-visible workspace path
   rather than a runtime `/home/user` path.
+- CUDA extension builds inherit the scheduler's temp environment unless
+  overridden; `setup.sh` now pins temp files to `/tmp` to keep `nvcc` inside the
+  container filesystem.
 - Full paper-scale T&T/DTU reproduction likely exceeds the remaining 3 GPU-hour
   budget, so the next target is a faithful scaled image-supervised run rather
   than the full benchmark tables.

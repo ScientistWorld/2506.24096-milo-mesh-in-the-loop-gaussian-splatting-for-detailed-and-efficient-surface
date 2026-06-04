@@ -58,3 +58,8 @@
 - The next container build failed before setup because Apptainer evaluated `%files` from the host build directory and could not resolve a relative `method/official_milo/...` source path.
 - Changed the `%files` source to the host-visible workspace path reported in the build log while keeping runtime code paths under `/home/user`.
 - Resubmitting the same official smoke retry; milestone remains `none`.
+
+### [2026-06-04 22:05] - none
+- Setup reached the Tetra-NeRF CMake build, but `nvcc` failed because its temporary output path pointed at a host scratch directory that is not valid inside the container.
+- Updated `environment/setup.sh` to force compiler temporary files under `/tmp` before installing Python packages or CUDA extensions.
+- Resubmitting the official smoke retry; milestone remains `none`.

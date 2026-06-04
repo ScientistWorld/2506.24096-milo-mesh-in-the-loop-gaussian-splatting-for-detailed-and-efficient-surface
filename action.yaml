@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: true
 milestone: none
-notes: "Retry official MILo smoke after fixing the Apptainer %files source path for the Tetra-NeRF triangulation extension."
+notes: "Retry official MILo smoke after forcing CUDA extension build temp files to /tmp during setup."

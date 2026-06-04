@@ -16,6 +16,11 @@
 
 set -e
 
+mkdir -p /tmp
+export TMPDIR=/tmp
+export TEMP=/tmp
+export TMP=/tmp
+
 python -m pip install --upgrade pip
 python -m pip install uv
 
