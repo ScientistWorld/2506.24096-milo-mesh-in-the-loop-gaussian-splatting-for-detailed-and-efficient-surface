@@ -1,119 +1,53 @@
 # Overview
 
-- **Paper ID:** <!-- e.g. 1706.03762 -->
-- **Title:** <!-- e.g. Attention Is All You Need -->
-- **Domain:** <!-- e.g. Computer Vision / Object Detection -->
-- **TL;DR:** <!-- One sentence: what this paper does and why it matters -->
-
-## Short Summary
-
-<!-- 3-5 sentences covering the problem, approach, and main findings -->
-
-## Key Results
-
-<!-- 2-3 bullet points: main findings or numbers in bullet points -->
-# Overview
-
 MILO is a mesh-in-the-loop Gaussian splatting method for surface
-reconstruction. It uses Gaussian parameters to generate Delaunay pivots,
-extracts a differentiable mesh with marching tetrahedra during optimization,
-and regularizes the volumetric and surface representations to agree.
+reconstruction. It derives tetrahedral surface extraction sites from Gaussian
+primitives, extracts a differentiable mesh during optimization, and regularizes
+the volumetric and surface representations to agree.
 
-This workspace packages the official MILo code and a compact synthetic
-benchmark that runs the paper's core mesh extraction loop at small scale.
+This workspace contains the official MILo source tree and a compact synthetic
+benchmark that exercises a scaled mesh-loop reconstruction task. The current
+verified scores are from the scaled synthetic benchmark; the official MILo GPU
+smoke test is prepared but has not yet completed in this verification pass.
 
 ---
 
-# Problem Definition
-
-What problem does this paper address? Write this so that someone with no knowledge of the paper can understand what needs to be solved and how success is measured.
-
-Do NOT describe the paper's method or solution here — only the problem itself. Think about if a future scientist agent try to solve this problem from scratch without knowing what approach the paper took. If you leak the solution, you compromise the benchmark.
-
-## Research Question
-
-<!-- What problem or challenge does this paper tackle? What gap in existing work does it address? -->
-
-## Why It Matters
-
-<!-- Why is this problem important? What would a good solution enable? Make it short -->
-
-## Success Criteria
-
-<!-- What would a successful solution look like? What properties should it have? This is about the goal, not the paper's specific approach. Make it short -->
 # Problem
 
 Reconstruct a compact, accurate triangle mesh for a 3D scene represented by a
-set of anisotropic Gaussian primitives. The benchmark focuses on geometry:
-the output must contain mesh vertices and faces that approximate the target
-surface while keeping mesh complexity low enough for downstream use.
+set of Gaussian primitives. The benchmark focuses on geometry: the output must
+contain mesh vertices and faces that approximate a target surface while keeping
+mesh complexity low enough for downstream use.
 
 The runnable scaled task uses a deterministic synthetic surface with both a
-smooth body and a thin tubular detail. A method receives only the benchmark
+smooth body and a thin tubular detail. A method receives the benchmark
 configuration and must write mesh artifacts in the expected output format.
-Success is measured by geometric agreement with held-out target surface
-samples and by mesh size.
+Success is measured by geometric agreement with held-out target surface samples
+and by representation size.
 
 ---
 
-# Paper's Method
-
-How the paper approaches the problem, i.e. the paper's core contributions.
-
-## Key Contribution
-
-<!-- What is the paper's main contribution? -->
-
-## Approach
-
-<!-- How does the paper solve the problem? Key ideas, architecture, algorithm. -->
-
-## Main Claims
-
-<!-- What are the paper's central claims? Which are primary vs. secondary? -->
 # Method
 
 MILO integrates mesh extraction into Gaussian-splat optimization instead of
 extracting a mesh only after training. The official source release is available
-at `https://github.com/Anttwo/MILo`; this workspace contains a scaled
-implementation of the mesh-in-the-loop core for a tractable benchmark.
+at `https://github.com/Anttwo/MILo`; this workspace includes that source under
+`method/official_milo/`.
 
-The core computation is:
+The paper's computation selects surface-relevant Gaussian primitives, creates
+localized tetrahedralization sites from their parameters, estimates per-site
+SDF values, extracts a mesh with differentiable marching tetrahedra, and feeds
+mesh-derived regularization back into the Gaussian optimization.
 
-1. Select Gaussian primitives likely to lie near the surface.
-2. Spawn nine Delaunay pivots per selected Gaussian: eight scaled/rotated box
-   corners and the Gaussian center.
-3. Compute a Delaunay tetrahedralization over those pivots.
-4. Maintain one learnable SDF value per pivot.
-5. Extract a mesh every optimization step with differentiable marching
-   tetrahedra.
-6. Backpropagate surface consistency and regularization losses through the
-   extracted mesh to the Gaussian parameters and SDF values.
-
-The scaled implementation in `method/milo_core/synthetic_milo.py` preserves
-these algorithmic steps on a synthetic surface. It optimizes Gaussian centers
-and pivot SDF values while periodically rebuilding Delaunay connectivity,
-extracting a mesh every step, and applying a lightweight mesh-to-Gaussian depth
-consistency loss plus geometric supervision from synthetic observations. It then
-writes mesh artifacts for method-independent evaluation.
+The older scaled implementation in `method/milo_core/synthetic_milo.py` runs a
+small synthetic mesh-loop benchmark. It preserves some identifiable pieces of
+the paper's surface-extraction computation, but it omits full image-based
+Gaussian-splat training and the paper's rendered mesh consistency losses. It is
+therefore useful as a lightweight benchmark scaffold, not as sufficient
+evidence for the paper's full `core_claim`.
 
 ---
 
-# Evaluation
-
-How success is measured. Describe only the metrics, targets, and evaluation procedure — do NOT describe the paper's method or how they achieved these results. Think of this as a general evaluation protocal for other scientists trying to solve the same problem, where they should not see this paper's solution.
-
-## Metrics
-
-<!-- What metrics are used? How are they computed? What does higher/lower mean? -->
-
-## Baselines and Targets
-
-<!-- What performance levels exist as reference points? Include the paper's reported numbers as targets, and any standard baselines. A scientist agent should know what "good" looks like. -->
-
-## Evaluation Protocol
-
-<!-- How should evaluation be run? What data split, what conditions? Any important details about how to compare fairly (e.g., fixed seeds, specific test sets, averaging over runs). -->
 # Evaluation
 
 `scripts/evaluate.sh` evaluates a method artifact without importing from
@@ -122,6 +56,8 @@ How success is measured. Describe only the metrics, targets, and evaluation proc
 - `method_vertices`, `method_faces`: proposed mesh.
 - `baseline_vertices`, `baseline_faces`: optional baseline mesh.
 - `target_points`: target surface samples used only by evaluation.
+- `gaussian_centers`: Gaussian primitive centers used to report primitive
+  budget.
 
 Metrics:
 
@@ -129,13 +65,17 @@ Metrics:
   surface points and target surface samples. Lower is better.
 - `f_score_tau_0_05`: F-score using a 0.05 distance threshold. Higher is
   better.
+- `f_score_tau_0_03`: F-score using a stricter 0.03 distance threshold. Higher
+  is better.
+- `hausdorff_p95`: robust worst-region nearest-neighbor distance, computed as
+  the larger 95th percentile in the two Chamfer directions. Lower is better.
 - `vertex_count` and `face_count`: mesh complexity constraints. Lower is
   better when geometry quality is preserved.
-- `gaussian_count`: compactness/resource constraint for the underlying
-  Gaussian representation. Lower is better when geometry quality is preserved.
+- `gaussian_count`: primitive-budget constraint. Lower is better when geometry
+  quality is preserved.
 
-The evaluator writes `scoring/scores.json` with the same experiment and method
-names as `scoring/reference.json`.
+The evaluator writes `scoring/scores.json` with experiment and method names
+matching `scoring/reference.json`.
 
 ---
 
@@ -349,9 +289,79 @@ names as `scoring/reference.json`.
 
 </details>
 
+### Iteration 8: gpt-5.5 (verifier)
+- **Milestone**: `none` | **Status**: error
+- **Working time**: 30m | **GPU**: 0.0h
+- **Jobs**: 11 total (9 completed, 2 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-06-03 09:08] - none
+- Reopened the prior scaled MILo scaffold because its previous scores used an oracle synthetic SDF inside `method/`.
+- Moved synthetic surface generation into `data/` and revised the method to optimize trainable per-pivot SDF values, Gaussian centers, Delaunay tetrahedra, marching tetrahedra, and mesh-to-Gaussian depth consistency without an oracle SDF loss.
+- Prepared a CPU test job to run the revised scaled benchmark and regenerate scores.
+
+### [2026-06-03 09:11] - core_claim
+- Continuation audit starts from the required `core_claim` reset.
+- Audited the scaled MILo implementation: the method code contains the paper-identifiable mesh-in-the-loop computation rather than a surrogate model, and `eval/` reads saved artifacts without importing from `method/`.
+- Found a packaging issue: `scoring/scores.json` is absent in the live workspace even though a prior job log showed a successful evaluation. Submitting a fresh current-code CPU job to regenerate scores and verify whether `core_claim_plus` can be restored.
+
+### [2026-06-03 09:13] - core_claim
+- CPU verification job `41472cfc-022` failed before running the method because Python could not resolve the tracked `data/` package from the script path.
+- Fixed all reusable shell entry points to export `/home/user` on `PYTHONPATH`, preserving the separation between method, data, and evaluation code.
+- Resubmitting the same current-code CPU verification sweep.
+
+### [2026-06-03 09:27] - core_claim_plus
+- CPU verification job `a03d8217-d5f` completed successfully.
+- Regenerated `scoring/scores.json` for the default and shifted scaled surface-reconstruction experiments.
+- MILo core improved Chamfer and F-score over the posthoc SDF baseline in both settings while keeping `gaussian_count` fixed, and `python validate.py --compare` passed all scoring and separation checks.
+
+### [2026-06-04 00:00] - none
+- Integrity audit found the scaled synthetic scaffold is MILo-inspired but does not implement the paper's full image-based 3DGS training and mesh-in-the-loop regularization pipeline.
+- Downgraded the claimed milestone because `core_claim` cannot rest on the synthetic scaffold.
+- Cloned the official MILo implementation and prepared a GPU smoke job that builds/runs the upstream Gaussian-pivot, Delaunay, and differentiable marching-tetrahedra path before any higher milestone is claimed.
+
+### [2026-06-04 20:35] - none
+- Final verification kept the downgrade: the scored synthetic benchmark validates, but it is not the paper's actual full algorithm and cannot justify `core_claim_plus`.
+- Repaired the public scoring artifact so `scoring/scores.json` contains all metrics declared in `scoring/reference.json` and passes `python validate.py --compare`.
+- Cleaned method-agnostic briefing and scoring guidance, removed generated cache artifacts, and left the official MILo GPU smoke test queued as the next required step.
+
+### [2026-06-04 21:05] - none
+- The first official smoke submission failed during environment setup before the job could run.
+- Identified that `setup.sh` was installing unused renderer CUDA extensions for the smoke test; trimmed setup to the required Tetra-NeRF triangulation extension and added import-time stubs for unused renderer modules in the smoke script.
+- Resubmitting the official MILo smoke test with the milestone still at `none`.
+
+### [2026-06-04 21:18] - none
+- The second setup attempt failed before job submission because workspace-local extension paths are unavailable inside `setup.sh`.
+- Removed all local extension installs from setup and added a SciPy-backed shim for the Tetra-NeRF C++ triangulation import in the smoke script.
+- Resubmitting a setup-safe smoke test; milestone remains `none` because this shimmed path is not enough to claim `method_runs`.
+
+### [2026-06-04 21:35] - none
+- GPU job `8c39274d-92e` reached the compute node but failed during import because `scene.__init__` pulled in the optional `simple_knn` training extension.
+- Updated the smoke script to bypass heavy official package initializers with namespace stubs and to stub optional training/rendering extensions that this narrow path does not execute.
+- Resubmitting the smoke test; milestone remains `none`.
+
+### [2026-06-04 21:50] - none
+- GPU job `6693d833-c41` completed successfully and wrote `outputs/official_milo_smoke/summary.json`.
+- The smoke verified official Gaussian pivot extraction and official differentiable marching tetrahedra with nonzero gradients, but it used the SciPy Delaunay fallback, so this is still below `method_runs`.
+- Updated the container definition to copy the Tetra-NeRF source into `/opt` and setup to install from that container-local path, then prepared another smoke run to try the real triangulation extension.
+
+### [2026-06-04 21:55] - none
+- The next container build failed before setup because Apptainer evaluated `%files` from the host build directory and could not resolve a relative `method/official_milo/...` source path.
+- Changed the `%files` source to the host-visible workspace path reported in the build log while keeping runtime code paths under `/home/user`.
+- Resubmitting the same official smoke retry; milestone remains `none`.
+
+### [2026-06-04 22:05] - none
+- Setup reached the Tetra-NeRF CMake build, but `nvcc` failed because its temporary output path pointed at a host scratch directory that is not valid inside the container.
+- Updated `environment/setup.sh` to force compiler temporary files under `/tmp` before installing Python packages or CUDA extensions.
+- Resubmitting the official smoke retry; milestone remains `none`.
+
+</details>
+
 
 ---
 
 # Reproduction Milestones
 
-**Current: core_claim_plus**
+**Current: none**
