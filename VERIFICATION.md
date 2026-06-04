@@ -30,6 +30,8 @@ After the second setup attempt failed, all workspace-local extension installs we
 
 GPU job `8c39274d-92e` reached the compute node and failed on `simple_knn`, which was imported by an official package initializer outside the smoke path. The smoke script now bypasses those package initializers and stubs optional extension imports that are not executed by the smoke validation.
 
+GPU job `6693d833-c41` completed the shimmed official smoke path and produced a mesh with nonzero Gaussian/SDF gradients. Because it used the SciPy Delaunay fallback, the milestone remains `none`. The container definition now copies Tetra-NeRF source into `/opt` so setup can try installing the real triangulation extension without depending on workspace-local paths.
+
 - Milestone: none
 - Ready for gym use: partial
 - Confidence: high

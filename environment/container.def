@@ -24,18 +24,7 @@ From: nvidia/cuda:12.1.1-devel-ubuntu22.04
 # triangulation. The CUDA devel image is required because it provides nvcc.
 
 %files
-    # Data that the agent can see (training data + test features only)
-    # data/train.csv /home/user/data/train.csv
-    # data/test_features.csv /home/user/data/test_features.csv
-
-    # Baseline for the agent to beat
-    # baseline.py /home/user/baseline.py
-
-    # Example output format
-    # sample_output.csv /home/user/sample_output.csv
-
-    # Container self-test
-    # test_initial_state.py /home/user/test_initial_state.py
+    method/official_milo/submodules/tetra_triangulation /opt/milo_submodules/tetra_triangulation
 
 %post
     apt-get update && apt-get install -y --no-install-recommends \

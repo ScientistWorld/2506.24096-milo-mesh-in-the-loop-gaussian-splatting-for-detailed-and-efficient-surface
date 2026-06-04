@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: true
 milestone: none
-notes: "Retry official MILo smoke after bypassing heavy official package initializers and stubbing optional training/rendering extensions."
+notes: "Retry official MILo smoke after copying Tetra-NeRF source into the container and installing the real triangulation extension from /opt."

@@ -14,17 +14,19 @@
   rendered mesh consistency losses.
 - The official upstream MILo repository is now present under
   `method/official_milo/`, with submodules fetched over HTTPS.
-- `method/official_milo_smoke.py` is prepared to verify the official Python
+- `method/official_milo_smoke.py` verifies the official Python
   mesh path on a GPU: Gaussian pivots, Delaunay tetrahedra, MILo's
   differentiable marching tetrahedra extraction, and gradients back to
-  Gaussian/SDF variables. Because setup cannot access workspace-local extension
-  paths, this smoke job uses a SciPy Delaunay fallback instead of the Tetra-NeRF
-  C++ extension.
+  Gaussian/SDF variables.
 
 ## Results
 
-- No official MILo job has completed yet in the current integrity-corrected
-  workspace, so the current milestone is `none`.
+- GPU smoke job `6693d833-c41` completed successfully. It generated 216 pivots,
+  1197 Delaunay tetrahedra, a 247-vertex/482-face mesh, and nonzero gradients
+  to both Gaussian centers and SDF values.
+- The smoke job used the SciPy Delaunay fallback, so the current milestone
+  remains `none`; it validates packaging of a narrow official Python path, not
+  the full paper algorithm.
 - GPU smoke job `8c39274d-92e` reached the compute node and failed quickly during
   Python imports, not setup. The failure came from `scene.__init__` importing
   the training-only `simple_knn` extension before the smoke path could run.
@@ -34,14 +36,15 @@
 - Previous synthetic scaffold scores showed a mesh-loop improvement over a
   posthoc baseline, but those numbers are not being used to claim reproduction
   progress because the implementation was not the paper's actual algorithm.
-- The next job will run `method/official_milo_smoke.py` in the packaged Python
-  environment, producing
-  `outputs/official_milo_smoke/summary.json` if the official functional path is
-  executable.
+- The next job will rebuild setup with the Tetra-NeRF source copied into the
+  container at `/opt/milo_submodules/tetra_triangulation`, then rerun the same
+  smoke script to see whether the real triangulation extension replaces the
+  fallback.
 
 ## Remaining
 
-- Run the official MILo smoke job to establish `method_runs`.
+- Rerun the smoke job with the real Tetra-NeRF triangulation extension instead
+  of the SciPy fallback.
 - After the official components build and execute, add a tiny COLMAP-style
   image dataset or a small public scene and run a scaled image-supervised MILo
   training/extraction experiment for `core_claim`.
@@ -70,6 +73,9 @@
 - The official Tetra-NeRF triangulation submodule assumed a manual CMake build;
   its local `setup.py` was patched, but `setup.sh` cannot install workspace-local
   paths in this infrastructure.
+- To work around that setup limitation, `environment/container.def` now copies
+  the Tetra-NeRF source into `/opt/milo_submodules/tetra_triangulation`, where
+  `setup.sh` can install it without referring to `/home/user/method/...`.
 - Full paper-scale T&T/DTU reproduction likely exceeds the remaining 3 GPU-hour
   budget, so the next target is a faithful scaled image-supervised run rather
   than the full benchmark tables.
@@ -84,7 +90,7 @@
   reproduction.
 - Paper: CUDA/CGAL Delaunay, nvdiffrast rendering, RGB/depth/normal losses.
 - Current official smoke path: official Gaussian pivot extraction and official
-  differentiable marching tetrahedra are being packaged first, with a SciPy
-  fallback standing in for the unavailable Tetra-NeRF C++ Delaunay extension
-  during setup-limited smoke testing. Image-supervised training, CGAL Delaunay,
-  and renderer-based losses remain to be run after the smoke job succeeds.
+  differentiable marching tetrahedra run, with a SciPy fallback standing in for
+  the unavailable Tetra-NeRF C++ Delaunay extension during setup-limited smoke
+  testing. Image-supervised training, CGAL Delaunay, and renderer-based losses
+  remain to be run after the smoke job succeeds with the real extension.

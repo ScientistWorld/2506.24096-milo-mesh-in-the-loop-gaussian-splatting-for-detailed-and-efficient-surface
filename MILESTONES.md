@@ -48,3 +48,8 @@
 - GPU job `8c39274d-92e` reached the compute node but failed during import because `scene.__init__` pulled in the optional `simple_knn` training extension.
 - Updated the smoke script to bypass heavy official package initializers with namespace stubs and to stub optional training/rendering extensions that this narrow path does not execute.
 - Resubmitting the smoke test; milestone remains `none`.
+
+### [2026-06-04 21:50] - none
+- GPU job `6693d833-c41` completed successfully and wrote `outputs/official_milo_smoke/summary.json`.
+- The smoke verified official Gaussian pivot extraction and official differentiable marching tetrahedra with nonzero gradients, but it used the SciPy Delaunay fallback, so this is still below `method_runs`.
+- Updated the container definition to copy the Tetra-NeRF source into `/opt` and setup to install from that container-local path, then prepared another smoke run to try the real triangulation extension.
