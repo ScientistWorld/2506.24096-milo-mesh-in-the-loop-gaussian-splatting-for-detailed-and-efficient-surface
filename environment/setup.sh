@@ -16,9 +16,6 @@
 
 set -e
 
-WORKSPACE=/home/user
-OFFICIAL_MILO="$WORKSPACE/method/official_milo"
-
 python -m pip install --upgrade pip
 python -m pip install uv
 
@@ -39,17 +36,7 @@ uv pip install --system \
   pillow==10.4.0 \
   tensorboard==2.19.0
 
-export TORCH_CUDA_ARCH_LIST="${TORCH_CUDA_ARCH_LIST:-7.5;8.0;8.6;8.9;9.0}"
-export FORCE_CUDA=1
-export CMAKE_PREFIX_PATH="$(python - <<'PY'
-import torch
-print(torch.utils.cmake_prefix_path)
-PY
-)"
-
-# The official smoke job exercises Gaussian pivots, Tetra-NeRF Delaunay
-# triangulation, and MILo's differentiable marching-tetrahedra extraction.
-# Renderer extensions are imported by adjacent official modules but are not
-# executed by the smoke test, so they are stubbed at import time in
-# method/official_milo_smoke.py to avoid long setup-time CUDA builds.
-uv pip install --system --no-build-isolation "$OFFICIAL_MILO/submodules/tetra_triangulation"
+# Workspace-local extension paths are not available during setup. The smoke
+# test stubs import-only renderer modules and uses a SciPy Delaunay shim for
+# the Tetra-NeRF extension import, while still executing official MILo Python
+# pivot extraction and differentiable marching tetrahedra.

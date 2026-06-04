@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: true
 milestone: none
-notes: "Retry official MILo smoke after trimming setup to the required Tetra-NeRF triangulation dependency and stubbing unused renderer imports."
+notes: "Retry official MILo smoke with no workspace-local setup installs; the smoke script uses import-time shims for unavailable extension modules."

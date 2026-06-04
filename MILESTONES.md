@@ -38,3 +38,8 @@
 - The first official smoke submission failed during environment setup before the job could run.
 - Identified that `setup.sh` was installing unused renderer CUDA extensions for the smoke test; trimmed setup to the required Tetra-NeRF triangulation extension and added import-time stubs for unused renderer modules in the smoke script.
 - Resubmitting the official MILo smoke test with the milestone still at `none`.
+
+### [2026-06-04 21:18] - none
+- The second setup attempt failed before job submission because workspace-local extension paths are unavailable inside `setup.sh`.
+- Removed all local extension installs from setup and added a SciPy-backed shim for the Tetra-NeRF C++ triangulation import in the smoke script.
+- Resubmitting a setup-safe smoke test; milestone remains `none` because this shimmed path is not enough to claim `method_runs`.

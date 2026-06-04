@@ -17,6 +17,8 @@ from pathlib import Path
 
 import torch
 
+USING_SCIPY_DELAUNAY_FALLBACK = False
+
 
 def _add_official_paths() -> None:
     root = Path(__file__).resolve().parent / "official_milo"
@@ -61,6 +63,40 @@ def _install_renderer_import_stubs() -> None:
         sys.modules["nvdiffrast.torch"] = nv_torch_mod
 
 
+def _install_triangulation_import_fallback() -> None:
+    """Install a SciPy-backed shim for the Tetra-NeRF C++ extension import."""
+
+    global USING_SCIPY_DELAUNAY_FALLBACK
+    try:
+        import tetranerf.utils.extension.cpp  # noqa: F401
+        return
+    except Exception:
+        pass
+
+    import numpy as np
+    from scipy.spatial import Delaunay
+
+    tetranerf_mod = types.ModuleType("tetranerf")
+    utils_mod = types.ModuleType("tetranerf.utils")
+    extension_mod = types.ModuleType("tetranerf.utils.extension")
+    cpp_mod = types.ModuleType("tetranerf.utils.extension.cpp")
+
+    def triangulate(points: torch.Tensor) -> torch.Tensor:
+        points_np = points.detach().cpu().numpy()
+        simplices = Delaunay(points_np).simplices.astype(np.int64, copy=False)
+        return torch.from_numpy(simplices)
+
+    cpp_mod.triangulate = triangulate
+    extension_mod.cpp = cpp_mod
+    utils_mod.extension = extension_mod
+    tetranerf_mod.utils = utils_mod
+    sys.modules["tetranerf"] = tetranerf_mod
+    sys.modules["tetranerf.utils"] = utils_mod
+    sys.modules["tetranerf.utils.extension"] = extension_mod
+    sys.modules["tetranerf.utils.extension.cpp"] = cpp_mod
+    USING_SCIPY_DELAUNAY_FALLBACK = True
+
+
 def _make_gaussians(device: torch.device, n_gaussians: int = 24) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
     generator = torch.Generator(device=device)
     generator.manual_seed(7)
@@ -88,6 +124,7 @@ def main() -> None:
 
     _add_official_paths()
     _install_renderer_import_stubs()
+    _install_triangulation_import_fallback()
     from functional.delaunay import compute_delaunay_triangulation
     from functional.mesh import extract_mesh
     from functional.pivots import extract_gaussian_pivots
@@ -143,6 +180,7 @@ def main() -> None:
 
     summary = {
         "uses_official_milo_functional_pipeline": True,
+        "uses_scipy_delaunay_fallback": USING_SCIPY_DELAUNAY_FALLBACK,
         "n_gaussians": args.n_gaussians,
         "n_pivots": int(pivots.shape[0]),
         "n_tetrahedra": int(delaunay_tets.shape[0]),

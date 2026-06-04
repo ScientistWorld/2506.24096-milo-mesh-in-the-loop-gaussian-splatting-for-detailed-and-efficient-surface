@@ -26,6 +26,8 @@ The workspace is partially useful as a scaled synthetic scaffold, but it is not 
 
 After the first setup attempt failed, the environment was trimmed to the dependencies actually needed by that smoke path. The smoke test now stubs renderer imports that official modules require at import time but do not execute during this validation.
 
+After the second setup attempt failed, all workspace-local extension installs were removed because `setup.sh` cannot rely on those paths being present. The pending smoke test uses import-time shims, including a SciPy-backed Delaunay fallback, so a passing job will only establish that the official Python pivot and marching-tetrahedra code paths execute, not a higher reproduction milestone.
+
 - Milestone: none
 - Ready for gym use: partial
 - Confidence: high

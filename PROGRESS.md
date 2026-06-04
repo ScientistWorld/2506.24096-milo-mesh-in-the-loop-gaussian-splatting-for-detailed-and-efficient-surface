@@ -14,10 +14,12 @@
   rendered mesh consistency losses.
 - The official upstream MILo repository is now present under
   `method/official_milo/`, with submodules fetched over HTTPS.
-- `method/official_milo_smoke.py` is prepared to verify the official functional
-  mesh path on a GPU: Gaussian pivots, Tetra-NeRF Delaunay triangulation,
-  MILo's differentiable marching tetrahedra extraction, and gradients back to
-  Gaussian/SDF variables.
+- `method/official_milo_smoke.py` is prepared to verify the official Python
+  mesh path on a GPU: Gaussian pivots, Delaunay tetrahedra, MILo's
+  differentiable marching tetrahedra extraction, and gradients back to
+  Gaussian/SDF variables. Because setup cannot access workspace-local extension
+  paths, this smoke job uses a SciPy Delaunay fallback instead of the Tetra-NeRF
+  C++ extension.
 
 ## Results
 
@@ -29,8 +31,8 @@
 - Previous synthetic scaffold scores showed a mesh-loop improvement over a
   posthoc baseline, but those numbers are not being used to claim reproduction
   progress because the implementation was not the paper's actual algorithm.
-- The next job will build the CUDA/CGAL Tetra-NeRF triangulation environment
-  and run `method/official_milo_smoke.py`, producing
+- The next job will run `method/official_milo_smoke.py` in the packaged Python
+  environment, producing
   `outputs/official_milo_smoke/summary.json` if the official functional path is
   executable.
 
@@ -52,11 +54,14 @@
   validated the scoring schema.
 - The first official smoke submission failed during environment setup because
   setup tried to install unused renderer CUDA extensions and timed out after a
-  missing editable-path error. The setup now installs only the Tetra-NeRF
-  triangulation extension required by the smoke test, and the smoke script
-  stubs renderer imports that are not executed by this path.
+  missing editable-path error.
+- The second setup attempt showed that workspace-local extension paths are not
+  available inside `setup.sh`. All local extension installs were removed from
+  setup; the smoke script now uses import-time shims for unavailable extension
+  modules, including a SciPy Delaunay fallback for the Tetra-NeRF C++ import.
 - The official Tetra-NeRF triangulation submodule assumed a manual CMake build;
-  `setup.py` has been patched so `setup.sh` can build it through pip.
+  its local `setup.py` was patched, but `setup.sh` cannot install workspace-local
+  paths in this infrastructure.
 - Full paper-scale T&T/DTU reproduction likely exceeds the remaining 3 GPU-hour
   budget, so the next target is a faithful scaled image-supervised run rather
   than the full benchmark tables.
@@ -70,7 +75,8 @@
   surface. It is retained as exploratory code, not as a valid `core_claim`
   reproduction.
 - Paper: CUDA/CGAL Delaunay, nvdiffrast rendering, RGB/depth/normal losses.
-- Current official smoke path: upstream CUDA/CGAL Delaunay, official Gaussian
-  pivot extraction, and official differentiable marching tetrahedra are being
-  packaged first. Image-supervised training and renderer-based losses remain to
-  be run after the smoke job succeeds.
+- Current official smoke path: official Gaussian pivot extraction and official
+  differentiable marching tetrahedra are being packaged first, with a SciPy
+  fallback standing in for the unavailable Tetra-NeRF C++ Delaunay extension
+  during setup-limited smoke testing. Image-supervised training, CGAL Delaunay,
+  and renderer-based losses remain to be run after the smoke job succeeds.
