@@ -1,5 +1,5 @@
-action: submit
+action: done
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Run split evaluation only: scripts/evaluate_train.sh and scripts/evaluate_test.sh over frozen final artifacts; populate scoring/scores_{train,test}.json."
+notes: "Independent synthetic target train/test split; 28 train metrics, 28 test metrics across 2 experiments and 2 methods. MILo improves geometry over baseline on both slices; test gap is moderate (Chamfer about +14% default/+14% shifted, F0.05 about -18%/-12%) with unchanged compactness counts. No nulls, no saturation, no paper-agreement metrics."
