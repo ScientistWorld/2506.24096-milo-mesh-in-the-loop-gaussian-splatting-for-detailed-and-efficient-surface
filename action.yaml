@@ -2,4 +2,4 @@ action: done
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Independent synthetic target train/test split; 28 train metrics, 28 test metrics across 2 experiments and 2 methods. MILo improves geometry over baseline on both slices; test gap is moderate (Chamfer about +14% default/+14% shifted, F0.05 about -18%/-12%) with unchanged compactness counts. No nulls, no saturation, no paper-agreement metrics."
+notes: "Audited fresh-clone packaging; download.sh is self-contained for the tracked synthetic benchmark and verifies the generator path."
