@@ -33,3 +33,8 @@
 - Final verification kept the downgrade: the scored synthetic benchmark validates, but it is not the paper's actual full algorithm and cannot justify `core_claim_plus`.
 - Repaired the public scoring artifact so `scoring/scores.json` contains all metrics declared in `scoring/reference.json` and passes `python validate.py --compare`.
 - Cleaned method-agnostic briefing and scoring guidance, removed generated cache artifacts, and left the official MILo GPU smoke test queued as the next required step.
+
+### [2026-06-04 21:05] - none
+- The first official smoke submission failed during environment setup before the job could run.
+- Identified that `setup.sh` was installing unused renderer CUDA extensions for the smoke test; trimmed setup to the required Tetra-NeRF triangulation extension and added import-time stubs for unused renderer modules in the smoke script.
+- Resubmitting the official MILo smoke test with the milestone still at `none`.

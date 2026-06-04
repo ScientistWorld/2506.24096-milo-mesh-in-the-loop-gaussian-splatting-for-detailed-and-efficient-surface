@@ -24,6 +24,8 @@ The workspace was not in the claimed `core_claim_plus` state when final verifica
 
 The workspace is partially useful as a scaled synthetic scaffold, but it is not ready to be accepted as a `core_claim_plus` reproduction of MILo. The next required step is the already prepared one-GPU test job that builds and runs the official MILo Gaussian-pivot, Delaunay, and differentiable marching-tetrahedra path. A milestone above `none` should wait for that job result.
 
+After the first setup attempt failed, the environment was trimmed to the dependencies actually needed by that smoke path. The smoke test now stubs renderer imports that official modules require at import time but do not execute during this validation.
+
 - Milestone: none
 - Ready for gym use: partial
 - Confidence: high

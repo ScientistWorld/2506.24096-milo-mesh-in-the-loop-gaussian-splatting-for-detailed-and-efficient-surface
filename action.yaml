@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: true
 milestone: none
-notes: "GPU smoke job builds the official MILo CUDA/CGAL/nvdiffrast environment and runs the upstream Gaussian-pivot, Delaunay, and differentiable marching-tetrahedra path."
+notes: "Retry official MILo smoke after trimming setup to the required Tetra-NeRF triangulation dependency and stubbing unused renderer imports."

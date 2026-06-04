@@ -29,8 +29,8 @@
 - Previous synthetic scaffold scores showed a mesh-loop improvement over a
   posthoc baseline, but those numbers are not being used to claim reproduction
   progress because the implementation was not the paper's actual algorithm.
-- The next job will build the CUDA/CGAL/nvdiffrast extension environment and
-  run `method/official_milo_smoke.py`, producing
+- The next job will build the CUDA/CGAL Tetra-NeRF triangulation environment
+  and run `method/official_milo_smoke.py`, producing
   `outputs/official_milo_smoke/summary.json` if the official functional path is
   executable.
 
@@ -50,6 +50,11 @@
 - Local Python also lacks NumPy, so final verification did not regenerate
   synthetic scores on the login node; it reused the completed job artifacts and
   validated the scoring schema.
+- The first official smoke submission failed during environment setup because
+  setup tried to install unused renderer CUDA extensions and timed out after a
+  missing editable-path error. The setup now installs only the Tetra-NeRF
+  triangulation extension required by the smoke test, and the smoke script
+  stubs renderer imports that are not executed by this path.
 - The official Tetra-NeRF triangulation submodule assumed a manual CMake build;
   `setup.py` has been patched so `setup.sh` can build it through pip.
 - Full paper-scale T&T/DTU reproduction likely exceeds the remaining 3 GPU-hour
@@ -65,7 +70,7 @@
   surface. It is retained as exploratory code, not as a valid `core_claim`
   reproduction.
 - Paper: CUDA/CGAL Delaunay, nvdiffrast rendering, RGB/depth/normal losses.
-- Current official path: upstream CUDA/CGAL Delaunay, nvdiffrast dependency,
-  official Gaussian pivot extraction, and official differentiable marching
-  tetrahedra are being packaged first. Image-supervised training remains to be
-  run after the smoke job succeeds.
+- Current official smoke path: upstream CUDA/CGAL Delaunay, official Gaussian
+  pivot extraction, and official differentiable marching tetrahedra are being
+  packaged first. Image-supervised training and renderer-based losses remain to
+  be run after the smoke job succeeds.

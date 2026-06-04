@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import types
 from pathlib import Path
 
 import torch
@@ -21,6 +22,43 @@ def _add_official_paths() -> None:
     root = Path(__file__).resolve().parent / "official_milo"
     sys.path.insert(0, str(root / "milo"))
     sys.path.insert(0, str(root / "submodules" / "Depth-Anything-V2"))
+
+
+def _install_renderer_import_stubs() -> None:
+    """Provide renderer modules imported by official files but unused here."""
+
+    if "diff_gaussian_rasterization_ms" not in sys.modules:
+        diff_mod = types.ModuleType("diff_gaussian_rasterization_ms")
+
+        class _UnusedRasterizationSettings:
+            def __init__(self, *args, **kwargs):
+                raise RuntimeError("diff_gaussian_rasterization_ms is not used by the official MILo smoke test")
+
+        class _UnusedRasterizer:
+            def __init__(self, *args, **kwargs):
+                raise RuntimeError("diff_gaussian_rasterization_ms is not used by the official MILo smoke test")
+
+        diff_mod.GaussianRasterizationSettings = _UnusedRasterizationSettings
+        diff_mod.GaussianRasterizer = _UnusedRasterizer
+        sys.modules["diff_gaussian_rasterization_ms"] = diff_mod
+
+    if "nvdiffrast" not in sys.modules:
+        nv_mod = types.ModuleType("nvdiffrast")
+        nv_torch_mod = types.ModuleType("nvdiffrast.torch")
+
+        class _UnusedRasterContext:
+            def __init__(self, *args, **kwargs):
+                raise RuntimeError("nvdiffrast is not used by the official MILo smoke test")
+
+        def _unused_rasterize(*args, **kwargs):
+            raise RuntimeError("nvdiffrast is not used by the official MILo smoke test")
+
+        nv_torch_mod.RasterizeGLContext = _UnusedRasterContext
+        nv_torch_mod.RasterizeCudaContext = _UnusedRasterContext
+        nv_torch_mod.rasterize = _unused_rasterize
+        nv_mod.torch = nv_torch_mod
+        sys.modules["nvdiffrast"] = nv_mod
+        sys.modules["nvdiffrast.torch"] = nv_torch_mod
 
 
 def _make_gaussians(device: torch.device, n_gaussians: int = 24) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
@@ -49,6 +87,7 @@ def main() -> None:
         raise RuntimeError("official MILo smoke test requires CUDA")
 
     _add_official_paths()
+    _install_renderer_import_stubs()
     from functional.delaunay import compute_delaunay_triangulation
     from functional.mesh import extract_mesh
     from functional.pivots import extract_gaussian_pivots
