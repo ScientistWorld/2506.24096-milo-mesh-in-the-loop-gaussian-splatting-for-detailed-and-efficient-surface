@@ -8,7 +8,7 @@ cd /home/user
 export PYTHONPATH="/home/user${PYTHONPATH:+:${PYTHONPATH}}"
 
 python method/milo_core/synthetic_milo.py \
-  --output-dir outputs/milo_synthetic \
+  --output-dir "${MILO_OUTPUT_DIR:-outputs/milo_synthetic}" \
   --gaussians "${MILO_GAUSSIANS:-72}" \
   --target-points "${MILO_TARGET_POINTS:-1200}" \
   --steps "${MILO_STEPS:-180}" \

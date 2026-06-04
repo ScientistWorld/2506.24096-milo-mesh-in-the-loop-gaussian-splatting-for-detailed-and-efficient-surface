@@ -31,6 +31,14 @@ def f_score(a: np.ndarray, b: np.ndarray, threshold: float) -> float:
     return float(2.0 * precision * recall / (precision + recall))
 
 
+def robust_hausdorff_p95(a: np.ndarray, b: np.ndarray) -> float:
+    if len(a) == 0 or len(b) == 0:
+        return float("inf")
+    dist_ab = cKDTree(b).query(a, k=1)[0]
+    dist_ba = cKDTree(a).query(b, k=1)[0]
+    return float(max(np.percentile(dist_ab, 95), np.percentile(dist_ba, 95)))
+
+
 def sample_mesh_surface(vertices: np.ndarray, faces: np.ndarray, n: int = 2400) -> np.ndarray:
     if len(vertices) == 0:
         return vertices
@@ -69,6 +77,8 @@ def metrics(vertices: np.ndarray, faces: np.ndarray, target: np.ndarray, gaussia
     return {
         "chamfer_distance": chamfer(surface, target),
         "f_score_tau_0_05": f_score(surface, target, 0.05),
+        "f_score_tau_0_03": f_score(surface, target, 0.03),
+        "hausdorff_p95": robust_hausdorff_p95(surface, target),
         "vertex_count": int(vertices.shape[0]),
         "face_count": int(faces.shape[0]),
         "gaussian_count": int(gaussian_count),

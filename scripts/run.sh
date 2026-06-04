@@ -1,11 +1,10 @@
 #!/bin/bash
-# Compute-node split evaluation for the frozen final MILo artifacts.
+# Compute-node smoke test for the official MILo implementation.
 
 set -e
 
 cd /home/user
 
-export PYTHONPATH="/home/user${PYTHONPATH:+:${PYTHONPATH}}"
+export PYTHONPATH="/home/user/method/official_milo/milo:/home/user/method/official_milo/submodules/Depth-Anything-V2:/home/user${PYTHONPATH:+:${PYTHONPATH}}"
 
-bash scripts/evaluate_train.sh
-bash scripts/evaluate_test.sh
+python method/official_milo_smoke.py --output outputs/official_milo_smoke/summary.json

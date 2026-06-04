@@ -17,13 +17,11 @@
 # Putting pip install in %post is the #1 cause of build failures.
 
 Bootstrap: docker
-From: python:3.11-slim
+From: nvidia/cuda:12.1.1-devel-ubuntu22.04
 
-# --- GPU / CUDA base (uncomment if your paper needs GPU) ---
-# Bootstrap: docker
-# From: nvidia/cuda:12.1.0-runtime-ubuntu22.04
-# Use 'runtime' (~1 GB) unless you need to compile CUDA code,
-# in which case use 'devel' (~4 GB).
+# MILo builds several CUDA/C++ extensions at setup time:
+# Gaussian rasterizers, simple-knn, fused-ssim, nvdiffrast, and Tetra-NeRF
+# triangulation. The CUDA devel image is required because it provides nvcc.
 
 %files
     # Data that the agent can see (training data + test features only)
@@ -41,17 +39,13 @@ From: python:3.11-slim
 
 %post
     apt-get update && apt-get install -y --no-install-recommends \
-        tmux nano vim-tiny less curl wget git build-essential && \
+        python3 python3-pip python3-dev python-is-python3 \
+        tmux nano vim-tiny less curl wget git \
+        build-essential cmake ninja-build pkg-config \
+        libgmp-dev libcgal-dev libgl1 libglib2.0-0 libegl1 \
+        libx11-6 libxi6 libxrender1 libsm6 libxext6 && \
     ln -sf /usr/bin/vim.tiny /usr/bin/vim && \
     rm -rf /var/lib/apt/lists/*
-
-    # If using the CUDA base image (which lacks Python), uncomment:
-    # apt-get update && apt-get install -y --no-install-recommends \
-    #     python3 python3-pip python3-dev \
-    #     libomp-dev libgl1-mesa-glx libglib2.0-0 \
-    #     tmux nano vim-tiny less curl wget git && \
-    # ln -sf /usr/bin/vim.tiny /usr/bin/vim && \
-    # rm -rf /var/lib/apt/lists/*
 
     # *** DO NOT put pip install here. Use setup.sh instead. ***
 

@@ -1,5 +1,5 @@
-action: done
-gpus: 0
-test: false
-milestone: core_claim_plus
-notes: "Audited fresh-clone packaging; download.sh is self-contained for the tracked synthetic benchmark and verifies the generator path."
+action: submit
+gpus: 1
+test: true
+milestone: none
+notes: "GPU smoke job builds the official MILo CUDA/CGAL/nvdiffrast environment and runs the upstream Gaussian-pivot, Delaunay, and differentiable marching-tetrahedra path."

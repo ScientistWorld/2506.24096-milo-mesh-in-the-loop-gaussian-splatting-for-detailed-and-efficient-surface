@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: core_claim_plus**
+**Current: none**
 
 ## Progress Log
 
@@ -23,3 +23,8 @@
 - CPU verification job `a03d8217-d5f` completed successfully.
 - Regenerated `scoring/scores.json` for the default and shifted scaled surface-reconstruction experiments.
 - MILo core improved Chamfer and F-score over the posthoc SDF baseline in both settings while keeping `gaussian_count` fixed, and `python validate.py --compare` passed all scoring and separation checks.
+
+### [2026-06-04 00:00] - none
+- Integrity audit found the scaled synthetic scaffold is MILo-inspired but does not implement the paper's full image-based 3DGS training and mesh-in-the-loop regularization pipeline.
+- Downgraded the claimed milestone because `core_claim` cannot rest on the synthetic scaffold.
+- Cloned the official MILo implementation and prepared a GPU smoke job that builds/runs the upstream Gaussian-pivot, Delaunay, and differentiable marching-tetrahedra path before any higher milestone is claimed.

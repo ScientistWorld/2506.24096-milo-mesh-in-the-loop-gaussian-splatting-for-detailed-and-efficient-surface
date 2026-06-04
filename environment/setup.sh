@@ -16,10 +16,44 @@
 
 set -e
 
-uv pip install --system \
+WORKSPACE=/home/user
+OFFICIAL_MILO="$WORKSPACE/method/official_milo"
+
+python -m pip install --upgrade pip
+python -m pip install uv
+
+uv pip install --system --index-url https://download.pytorch.org/whl/cu121 \
   torch==2.3.1 \
+  torchvision==0.18.1 \
+  torchaudio==2.3.1
+
+uv pip install --system \
   numpy==1.26.4 \
   scipy==1.13.1 \
   trimesh==4.6.8 \
   plyfile==1.1 \
-  tqdm==4.67.1
+  tqdm==4.67.1 \
+  scikit-image==0.24.0 \
+  opencv-python==4.11.0.86 \
+  open3d==0.19.0 \
+  PyYAML==6.0.2 \
+  matplotlib==3.9.4 \
+  imageio==2.37.0 \
+  pillow==10.4.0 \
+  tensorboard==2.19.0
+
+export TORCH_CUDA_ARCH_LIST="${TORCH_CUDA_ARCH_LIST:-7.5;8.0;8.6;8.9;9.0}"
+export FORCE_CUDA=1
+export CMAKE_PREFIX_PATH="$(python - <<'PY'
+import torch
+print(torch.utils.cmake_prefix_path)
+PY
+)"
+
+uv pip install --system --no-build-isolation -e "$OFFICIAL_MILO/submodules/diff-gaussian-rasterization_ms"
+uv pip install --system --no-build-isolation -e "$OFFICIAL_MILO/submodules/diff-gaussian-rasterization"
+uv pip install --system --no-build-isolation -e "$OFFICIAL_MILO/submodules/diff-gaussian-rasterization_gof"
+uv pip install --system --no-build-isolation -e "$OFFICIAL_MILO/submodules/simple-knn"
+uv pip install --system --no-build-isolation -e "$OFFICIAL_MILO/submodules/fused-ssim"
+uv pip install --system --no-build-isolation "$OFFICIAL_MILO/submodules/tetra_triangulation"
+uv pip install --system --no-build-isolation -e "$OFFICIAL_MILO/submodules/nvdiffrast"
