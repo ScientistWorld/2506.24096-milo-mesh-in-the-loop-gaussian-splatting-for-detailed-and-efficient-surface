@@ -1,40 +1,18 @@
-# Paper's Method
-
-How the paper approaches the problem, i.e. the paper's core contributions.
-
-## Key Contribution
-
-<!-- What is the paper's main contribution? -->
-
-## Approach
-
-<!-- How does the paper solve the problem? Key ideas, architecture, algorithm. -->
-
-## Main Claims
-
-<!-- What are the paper's central claims? Which are primary vs. secondary? -->
 # Method
 
 MILO integrates mesh extraction into Gaussian-splat optimization instead of
 extracting a mesh only after training. The official source release is available
-at `https://github.com/Anttwo/MILo`; this workspace contains a scaled
-implementation of the mesh-in-the-loop core for a tractable benchmark.
+at `https://github.com/Anttwo/MILo`; this workspace includes that source under
+`method/official_milo/`.
 
-The core computation is:
+The paper's computation selects surface-relevant Gaussian primitives, creates
+localized tetrahedralization sites from their parameters, estimates per-site
+SDF values, extracts a mesh with differentiable marching tetrahedra, and feeds
+mesh-derived regularization back into the Gaussian optimization.
 
-1. Select Gaussian primitives likely to lie near the surface.
-2. Spawn nine Delaunay pivots per selected Gaussian: eight scaled/rotated box
-   corners and the Gaussian center.
-3. Compute a Delaunay tetrahedralization over those pivots.
-4. Maintain one learnable SDF value per pivot.
-5. Extract a mesh every optimization step with differentiable marching
-   tetrahedra.
-6. Backpropagate surface consistency and regularization losses through the
-   extracted mesh to the Gaussian parameters and SDF values.
-
-The scaled implementation in `method/milo_core/synthetic_milo.py` preserves
-these algorithmic steps on a synthetic surface. It optimizes Gaussian centers
-and pivot SDF values while periodically rebuilding Delaunay connectivity,
-extracting a mesh every step, and applying a lightweight mesh-to-Gaussian depth
-consistency loss plus geometric supervision from synthetic observations. It then
-writes mesh artifacts for method-independent evaluation.
+The older scaled implementation in `method/milo_core/synthetic_milo.py` runs a
+small synthetic mesh-loop benchmark. It preserves some identifiable pieces of
+the paper's surface-extraction computation, but it omits full image-based
+Gaussian-splat training and the paper's rendered mesh consistency losses. It is
+therefore useful as a lightweight benchmark scaffold, not as sufficient
+evidence for the paper's full `core_claim`.

@@ -28,3 +28,8 @@
 - Integrity audit found the scaled synthetic scaffold is MILo-inspired but does not implement the paper's full image-based 3DGS training and mesh-in-the-loop regularization pipeline.
 - Downgraded the claimed milestone because `core_claim` cannot rest on the synthetic scaffold.
 - Cloned the official MILo implementation and prepared a GPU smoke job that builds/runs the upstream Gaussian-pivot, Delaunay, and differentiable marching-tetrahedra path before any higher milestone is claimed.
+
+### [2026-06-04 20:35] - none
+- Final verification kept the downgrade: the scored synthetic benchmark validates, but it is not the paper's actual full algorithm and cannot justify `core_claim_plus`.
+- Repaired the public scoring artifact so `scoring/scores.json` contains all metrics declared in `scoring/reference.json` and passes `python validate.py --compare`.
+- Cleaned method-agnostic briefing and scoring guidance, removed generated cache artifacts, and left the official MILo GPU smoke test queued as the next required step.

@@ -23,6 +23,9 @@
 
 - No official MILo job has completed yet in the current integrity-corrected
   workspace, so the current milestone is `none`.
+- Final verification repaired `scoring/scores.json` from the completed synthetic
+  train-slice artifacts so it now contains every metric declared in
+  `scoring/reference.json`; `python validate.py --compare` passes.
 - Previous synthetic scaffold scores showed a mesh-loop improvement over a
   posthoc baseline, but those numbers are not being used to claim reproduction
   progress because the implementation was not the paper's actual algorithm.
@@ -44,6 +47,9 @@
 
 - Local Python on the login node lacks the CUDA extension stack, so official
   runtime checks must run through the submitted container job.
+- Local Python also lacks NumPy, so final verification did not regenerate
+  synthetic scores on the login node; it reused the completed job artifacts and
+  validated the scoring schema.
 - The official Tetra-NeRF triangulation submodule assumed a manual CMake build;
   `setup.py` has been patched so `setup.sh` can build it through pip.
 - Full paper-scale T&T/DTU reproduction likely exceeds the remaining 3 GPU-hour
