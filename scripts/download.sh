@@ -12,4 +12,5 @@ set -e
 
 cd /home/user
 mkdir -p data/downloads
+test -f data/synthetic_milo/surface.py
 echo "No external downloads required for the scaled MILo core benchmark."
