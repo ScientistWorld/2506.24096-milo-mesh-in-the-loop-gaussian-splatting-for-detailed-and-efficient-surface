@@ -14,6 +14,8 @@ from pathlib import Path
 import numpy as np
 from scipy.spatial import cKDTree
 
+from data.synthetic_milo.surface import sample_target_surface
+
 SLICE_NAME = "test"
 SPLIT_SEED = 250624096
 DEFAULT_RUNS = {
@@ -25,6 +27,10 @@ DEFAULT_RUNS = {
 METHOD_NAME_ALIASES = {
     "baseline": "posthoc_sdf_baseline",
     "method": "milo_core",
+}
+TARGET_SPECS = {
+    "synthetic_surface_reconstruction": {"points": 1200, "seed": 110},
+    "synthetic_surface_reconstruction_shifted": {"points": 1400, "seed": 116},
 }
 
 
@@ -48,11 +54,27 @@ def f_score(a: np.ndarray, b: np.ndarray, threshold: float) -> float:
     return float(2.0 * precision * recall / (precision + recall))
 
 
-def test_target_points(target: np.ndarray) -> np.ndarray:
+def robust_hausdorff_p95(a: np.ndarray, b: np.ndarray) -> float:
+    if len(a) == 0 or len(b) == 0:
+        return float("inf")
+    dist_ab = cKDTree(b).query(a, k=1)[0]
+    dist_ba = cKDTree(a).query(b, k=1)[0]
+    return float(max(np.percentile(dist_ab, 95), np.percentile(dist_ba, 95)))
+
+
+def split_target_points(target: np.ndarray) -> np.ndarray:
     idx = np.arange(len(target), dtype=np.uint64)
     order = np.argsort((idx * 1103515245 + SPLIT_SEED) & np.uint64(0xFFFFFFFF), kind="mergesort")
     midpoint = len(order) // 2
-    return target[np.sort(order[midpoint:])]
+    return target[np.sort(order[:midpoint])]
+
+
+def target_points_for_experiment(experiment: str) -> np.ndarray:
+    if experiment not in TARGET_SPECS:
+        raise ValueError(f"No test target specification is registered for experiment '{experiment}'")
+    spec = TARGET_SPECS[experiment]
+    target = sample_target_surface(spec["points"], spec["seed"]).detach().cpu().numpy()
+    return split_target_points(target)
 
 
 def sample_mesh_surface(vertices: np.ndarray, faces: np.ndarray, n: int = 2400) -> np.ndarray:
@@ -98,6 +120,8 @@ def mesh_metrics(
     return {
         "chamfer_distance": chamfer(surface, target),
         "f_score_tau_0_05": f_score(surface, target, 0.05),
+        "f_score_tau_0_03": f_score(surface, target, 0.03),
+        "hausdorff_p95": robust_hausdorff_p95(surface, target),
         "vertex_count": int(vertices.shape[0]),
         "face_count": int(faces.shape[0]),
         "gaussian_count": int(gaussian_count),
@@ -119,11 +143,9 @@ def discover_mesh_outputs(data: np.lib.npyio.NpzFile) -> list[tuple[str, np.ndar
     return outputs
 
 
-def evaluate_artifact(artifact: Path) -> dict:
+def evaluate_artifact(artifact: Path, experiment: str) -> dict:
     data = np.load(artifact, allow_pickle=True)
-    if "target_points" not in data:
-        raise ValueError(f"{artifact} is missing required 'target_points'")
-    target = test_target_points(data["target_points"])
+    target = target_points_for_experiment(experiment)
     gaussian_count = int(data["gaussian_centers"].shape[0]) if "gaussian_centers" in data else 0
     return {
         method_name: mesh_metrics(vertices, faces, target, gaussian_count)
@@ -183,7 +205,7 @@ def write_scores(
     scores = load_existing_scores(scores_path, merge)
     scores.setdefault("experiments", {})
     for experiment, artifact_name in experiments.items():
-        results = evaluate_artifact(Path(artifact_name))
+        results = evaluate_artifact(Path(artifact_name), experiment)
         expected = required_methods.get(experiment)
         if expected is not None:
             actual = set(results)

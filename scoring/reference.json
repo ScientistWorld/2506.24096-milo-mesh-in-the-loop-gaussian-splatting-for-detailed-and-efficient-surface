@@ -5,11 +5,41 @@
       "weight": 0.5,
       "primary_metric": "chamfer_distance",
       "metrics": {
-        "chamfer_distance": {"higher_is_better": false, "coefficient": 1.0},
-        "f_score_tau_0_05": {"higher_is_better": true, "coefficient": 0.8},
-        "vertex_count": {"higher_is_better": false, "coefficient": -0.25},
-        "face_count": {"higher_is_better": false, "coefficient": -0.15},
-        "gaussian_count": {"higher_is_better": false, "coefficient": -0.10}
+        "chamfer_distance": {
+          "higher_is_better": false,
+          "coefficient": 1.0,
+          "description": "Bidirectional mean surface distance to the held-out synthetic target samples."
+        },
+        "f_score_tau_0_05": {
+          "higher_is_better": true,
+          "coefficient": 0.8,
+          "description": "Surface precision/recall at the paper-style reconstruction tolerance."
+        },
+        "f_score_tau_0_03": {
+          "higher_is_better": true,
+          "coefficient": 0.35,
+          "description": "Tighter tolerance surface precision/recall that catches coarse meshes tuned only for the headline threshold."
+        },
+        "hausdorff_p95": {
+          "higher_is_better": false,
+          "coefficient": 0.45,
+          "description": "Robust worst-region surface distance that catches localized holes or outlier geometry."
+        },
+        "vertex_count": {
+          "higher_is_better": false,
+          "coefficient": -0.25,
+          "description": "Mesh compactness constraint: fewer vertices are preferred when geometry quality is maintained."
+        },
+        "face_count": {
+          "higher_is_better": false,
+          "coefficient": -0.15,
+          "description": "Mesh compactness constraint: fewer faces are preferred when geometry quality is maintained."
+        },
+        "gaussian_count": {
+          "higher_is_better": false,
+          "coefficient": -0.10,
+          "description": "Input primitive budget constraint for Gaussian-based methods."
+        }
       },
       "results": {
         "posthoc_sdf_baseline": {
@@ -35,11 +65,41 @@
       "weight": 0.5,
       "primary_metric": "chamfer_distance",
       "metrics": {
-        "chamfer_distance": {"higher_is_better": false, "coefficient": 1.0},
-        "f_score_tau_0_05": {"higher_is_better": true, "coefficient": 0.8},
-        "vertex_count": {"higher_is_better": false, "coefficient": -0.25},
-        "face_count": {"higher_is_better": false, "coefficient": -0.15},
-        "gaussian_count": {"higher_is_better": false, "coefficient": -0.10}
+        "chamfer_distance": {
+          "higher_is_better": false,
+          "coefficient": 1.0,
+          "description": "Bidirectional mean surface distance to the held-out shifted synthetic target samples."
+        },
+        "f_score_tau_0_05": {
+          "higher_is_better": true,
+          "coefficient": 0.8,
+          "description": "Surface precision/recall at the paper-style reconstruction tolerance on the shifted setting."
+        },
+        "f_score_tau_0_03": {
+          "higher_is_better": true,
+          "coefficient": 0.35,
+          "description": "Tighter tolerance surface precision/recall that catches shifted-setting meshes tuned only for the headline threshold."
+        },
+        "hausdorff_p95": {
+          "higher_is_better": false,
+          "coefficient": 0.45,
+          "description": "Robust worst-region surface distance on the shifted setting."
+        },
+        "vertex_count": {
+          "higher_is_better": false,
+          "coefficient": -0.25,
+          "description": "Mesh compactness constraint: fewer vertices are preferred when shifted-setting geometry quality is maintained."
+        },
+        "face_count": {
+          "higher_is_better": false,
+          "coefficient": -0.15,
+          "description": "Mesh compactness constraint: fewer faces are preferred when shifted-setting geometry quality is maintained."
+        },
+        "gaussian_count": {
+          "higher_is_better": false,
+          "coefficient": -0.10,
+          "description": "Input primitive budget constraint for Gaussian-based methods in the shifted setting."
+        }
       },
       "results": {
         "posthoc_sdf_baseline": {
