@@ -1,0 +1,52 @@
+{
+  "experiments": {
+    "synthetic_surface_reconstruction": {
+      "_slice": "train",
+      "_artifact": "outputs/milo_synthetic/milo_synthetic_outputs.npz",
+      "results": {
+        "posthoc_sdf_baseline": {
+          "chamfer_distance": 0.08815218599134159,
+          "f_score_tau_0_05": 0.25914255091103966,
+          "f_score_tau_0_03": 0.10023980815347722,
+          "hausdorff_p95": 0.2879516014822391,
+          "vertex_count": 778,
+          "face_count": 1252,
+          "gaussian_count": 72
+        },
+        "milo_core": {
+          "chamfer_distance": 0.04979405782091226,
+          "f_score_tau_0_05": 0.5514715561824165,
+          "f_score_tau_0_03": 0.21013824884792626,
+          "hausdorff_p95": 0.10740117448425304,
+          "vertex_count": 1667,
+          "face_count": 2679,
+          "gaussian_count": 72
+        }
+      }
+    },
+    "synthetic_surface_reconstruction_shifted": {
+      "_slice": "train",
+      "_artifact": "outputs/milo_synthetic_shifted/milo_synthetic_outputs.npz",
+      "results": {
+        "posthoc_sdf_baseline": {
+          "chamfer_distance": 0.07712184748652129,
+          "f_score_tau_0_05": 0.27521321386159997,
+          "f_score_tau_0_03": 0.10681023562199136,
+          "hausdorff_p95": 0.16720298971834718,
+          "vertex_count": 927,
+          "face_count": 1526,
+          "gaussian_count": 84
+        },
+        "milo_core": {
+          "chamfer_distance": 0.04743528512846276,
+          "f_score_tau_0_05": 0.5693263940520445,
+          "f_score_tau_0_03": 0.23603497313810176,
+          "hausdorff_p95": 0.09896790603407861,
+          "vertex_count": 1976,
+          "face_count": 3047,
+          "gaussian_count": 84
+        }
+      }
+    }
+  }
+}
