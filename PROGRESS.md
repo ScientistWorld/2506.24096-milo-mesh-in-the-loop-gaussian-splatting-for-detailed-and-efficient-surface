@@ -56,6 +56,15 @@
   scaled image-supervised benchmark, regenerated `scoring/scores.json`,
   `scoring/scores_train.json`, and `scoring/scores_test.json`, and finished
   with `python validate.py --compare` reporting all checks passed.
+- Verification job `d8530e43-002` reran the restored end-to-end path after the
+  continuation audit fix and completed with exit code 0. It reproduced the same
+  official smoke summary and default synthetic scores: F@0.05 improved from
+  0.2944 to 0.3127, F@0.03 improved from 0.0938 to 0.1267, Gaussian count
+  stayed fixed at 72, and mesh size decreased from 925/1603 to 906/1056
+  vertices/faces.
+- `scripts/reproduce.sh` now calls `scripts/run_core.sh`, which preserves the
+  verified core reproduction path. `scripts/run.sh` is being used as the active
+  job script for the next shifted-setting extension sweep.
 - In job `0221478d-34d`, the official smoke path produced 288 pivots, 1689
   tetrahedra, a 332-vertex/648-face mesh, and nonzero gradients to Gaussian and
   SDF variables. The scored default benchmark reproduced the narrow core claim:

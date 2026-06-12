@@ -1,10 +1,7 @@
 #!/bin/bash
-# Compute-node job: rerun the validated MILo core reproduction end to end.
-#
-# This is intentionally the reusable reproduction path, not an exploratory
-# hyperparameter sweep. It verifies the official MILo mesh-extraction smoke
-# path, runs the scaled image-supervised MILo benchmark, evaluates the produced
-# artifact, and validates the scoring files.
+# Compute-node job: run the shifted synthetic extension sweep for a possible
+# core_claim_plus result. The stable end-to-end core reproduction is available
+# through scripts/reproduce.sh, which calls scripts/run_core.sh.
 
 set -e
 
@@ -12,15 +9,4 @@ cd /home/user
 
 export PYTHONPATH="/home/user${PYTHONPATH:+:${PYTHONPATH}}"
 
-rm -rf outputs/milo_synthetic
-mkdir -p outputs/official_milo_smoke
-
-python method/official_milo_smoke.py \
-  --output outputs/official_milo_smoke/summary.json \
-  --n-gaussians 32
-
-bash scripts/method.sh
-bash scripts/evaluate.sh outputs/milo_synthetic/milo_synthetic_outputs.npz synthetic_surface_reconstruction
-bash scripts/evaluate_train.sh outputs/milo_synthetic/milo_synthetic_outputs.npz synthetic_surface_reconstruction
-bash scripts/evaluate_test.sh outputs/milo_synthetic/milo_synthetic_outputs.npz synthetic_surface_reconstruction
-python validate.py --compare
+bash scripts/extend_shifted.sh
