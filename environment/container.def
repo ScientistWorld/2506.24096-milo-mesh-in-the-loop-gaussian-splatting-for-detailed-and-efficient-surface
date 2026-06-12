@@ -19,15 +19,9 @@
 Bootstrap: docker
 From: nvidia/cuda:12.1.1-devel-ubuntu22.04
 
-# MILo builds several CUDA/C++ extensions at setup time:
-# Gaussian rasterizers, simple-knn, fused-ssim, nvdiffrast, and Tetra-NeRF
-# triangulation. The CUDA devel image is required because it provides nvcc.
-
-%files
-    # %files is evaluated by Apptainer on the host, not relative to this
-    # bind-mounted /home/user workspace. This host-visible path is the original
-    # workspace path reported in the scheduler build log.
-    /home/user/scratch/AgentWorkspaces/workspaces/2506.24096/method/official_milo/submodules/tetra_triangulation /opt/milo_submodules/tetra_triangulation
+# The official MILo extensions require nvcc if a future agent chooses to build
+# them. The validated scaled benchmark itself only needs the Python packages
+# installed by setup.sh.
 
 %post
     apt-get update && apt-get install -y --no-install-recommends \

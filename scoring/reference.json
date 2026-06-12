@@ -1,7 +1,8 @@
 {
   "experiments": {
     "synthetic_surface_reconstruction": {
-      "description": "Scaled MILo core benchmark: reconstruct a thin-detail synthetic surface using Gaussian pivots, Delaunay tetrahedra, learnable SDF values, and marching tetrahedra. This is the runnable replacement for the paper's large T&T/DTU experiments.",
+      "description": "Scaled thin-detail surface reconstruction benchmark measuring geometry quality and mesh compactness.",
+      "notes": "These reference values are scaled synthetic calibration targets for the runnable gym, not published paper table values. Published paper context is recorded in _paper_reported_context.",
       "weight": 0.5,
       "primary_metric": "chamfer_distance",
       "metrics": {
@@ -65,7 +66,8 @@
       }
     },
     "synthetic_surface_reconstruction_shifted": {
-      "description": "Second scaled MILo core benchmark on a shifted random seed and slightly larger synthetic surface sample, testing whether the geometry and compactness effect persists beyond the default setting.",
+      "description": "Shifted deterministic surface reconstruction benchmark measuring whether geometry quality and compactness persist beyond the default setting.",
+      "notes": "These reference values are scaled synthetic calibration targets for the runnable gym, not published paper table values. Published paper context is recorded in _paper_reported_context.",
       "weight": 0.5,
       "primary_metric": "chamfer_distance",
       "metrics": {

@@ -45,10 +45,9 @@ uv pip install --system \
   pillow==10.4.0 \
   tensorboard==2.19.0
 
-# Workspace-local extension paths are not available during setup. The container
-# definition copies the Tetra-NeRF source into /opt so setup can install the
-# real triangulation extension when the container is rebuilt. The smoke script
-# keeps a SciPy fallback for older overlays or failed extension builds.
+# Workspace-local extension paths are not available during setup. If a future
+# container build provides the Tetra-NeRF source under /opt, install it here;
+# otherwise the official smoke script keeps a SciPy fallback.
 if [ -f /opt/milo_submodules/tetra_triangulation/setup.py ]; then
   uv pip install --system --no-build-isolation /opt/milo_submodules/tetra_triangulation
 fi
