@@ -31,4 +31,4 @@
 - The shifted setting remains below baseline and is documented only as a failed extension, not a final scored target; the milestone is `core_claim`, not `core_claim_plus`.
 
 ## Stop Justification
-- Not stopped; next action is a submitted verification job.
+- Completed at milestone `core_claim`.
