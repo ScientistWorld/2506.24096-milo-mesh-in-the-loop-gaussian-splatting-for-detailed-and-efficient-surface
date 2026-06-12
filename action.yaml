@@ -1,6 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: done
-milestone: core_claim
-notes: "Reached core_claim on the default synthetic full-scene setting: faithful scaled MILo improves F@0.05/F@0.03 over the posthoc baseline with the same Gaussian budget and a smaller mesh; shifted setting remains below baseline."
+action: pending
+gpus: 1
+test: false
+milestone: method_runs
+notes: ""
