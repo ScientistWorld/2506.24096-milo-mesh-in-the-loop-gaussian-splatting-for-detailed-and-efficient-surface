@@ -1,5 +1,5 @@
 #!/bin/bash
-# Run the scaled MILo core reproduction.
+# Run the scaled image-supervised MILo core reproduction.
 
 set -e
 
@@ -7,18 +7,18 @@ cd /home/user
 
 export PYTHONPATH="/home/user${PYTHONPATH:+:${PYTHONPATH}}"
 
-python method/milo_core/synthetic_milo.py \
+python method/milo_core/image_milo.py \
   --output-dir "${MILO_OUTPUT_DIR:-outputs/milo_synthetic}" \
-  --gaussians "${MILO_GAUSSIANS:-72}" \
-  --target-points "${MILO_TARGET_POINTS:-1200}" \
-  --steps "${MILO_STEPS:-180}" \
+  --gaussians "${MILO_GAUSSIANS:-84}" \
+  --target-points "${MILO_TARGET_POINTS:-1600}" \
+  --pretrain-steps "${MILO_PRETRAIN_STEPS:-80}" \
+  --steps "${MILO_STEPS:-160}" \
   --retriangulate-every "${MILO_RETRIANGULATE_EVERY:-40}" \
-  --lr "${MILO_LR:-0.030}" \
-  --sdf-lr "${MILO_SDF_LR:-0.025}" \
-  --max-edge "${MILO_MAX_EDGE:-0.20}" \
-  --depth-weight "${MILO_DEPTH_WEIGHT:-0.05}" \
-  --erosion-weight "${MILO_EROSION_WEIGHT:-0.08}" \
-  --straddle-weight "${MILO_STRADDLE_WEIGHT:-0.02}" \
-  --offset-weight "${MILO_OFFSET_WEIGHT:-0.01}" \
-  --depth-resolution "${MILO_DEPTH_RESOLUTION:-48}" \
+  --image-resolution "${MILO_IMAGE_RESOLUTION:-32}" \
+  --init-noise "${MILO_INIT_NOISE:-0.12}" \
+  --pretrain-lr "${MILO_PRETRAIN_LR:-0.020}" \
+  --lr "${MILO_LR:-0.018}" \
+  --scale-lr "${MILO_SCALE_LR:-0.004}" \
+  --sdf-lr "${MILO_SDF_LR:-0.035}" \
+  --max-edge "${MILO_MAX_EDGE:-0.22}" \
   --seed "${MILO_SEED:-7}"

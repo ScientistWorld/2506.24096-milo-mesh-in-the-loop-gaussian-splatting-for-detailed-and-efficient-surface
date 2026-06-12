@@ -18,6 +18,11 @@
   mesh path on a GPU: Gaussian pivots, Delaunay tetrahedra, MILo's
   differentiable marching tetrahedra extraction, and gradients back to
   Gaussian/SDF variables.
+- `method/milo_core/image_milo.py` is a scaled image-supervised reproduction
+  path: synthetic depth/opacity observations supervise Gaussian primitive
+  initialization, then the MILo-style mesh loop optimizes Gaussian centers,
+  scales, and trainable per-pivot SDF values through differentiable marching
+  tetrahedra.
 
 ## Results
 
@@ -99,6 +104,11 @@
 - Full paper-scale T&T/DTU reproduction likely exceeds the remaining 3 GPU-hour
   budget, so the next target is a faithful scaled image-supervised run rather
   than the full benchmark tables.
+- A CPU test job is queued to run the image-supervised scaled method on the
+  default and shifted settings and rebuild `scoring/scores.json`. `core_claim`
+  should only be restored if those completed results show the mesh-in-the-loop
+  method improves geometry over the posthoc baseline while holding the primitive
+  budget fixed.
 
 ## Deviations from Paper
 
@@ -108,6 +118,9 @@
   mesh phase after a compact Gaussian set has been initialized near the target
   surface. It is retained as exploratory code, not as a valid `core_claim`
   reproduction.
+- Current scaled attempt: synthetic orthographic depth/opacity observations
+  replace full RGB scene images and nvdiffrast rendering, but the training loss
+  is image/visibility based rather than a direct point-cloud Chamfer loss.
 - Paper: CUDA/CGAL Delaunay, nvdiffrast rendering, RGB/depth/normal losses.
 - Current official smoke path: official Gaussian pivot extraction and official
   differentiable marching tetrahedra run, with a SciPy fallback standing in for

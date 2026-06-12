@@ -68,3 +68,8 @@
 - The next setup retry reached Tetra-NeRF CMake configuration but failed because PyTorch could not infer CUDA architectures without a visible GPU during setup.
 - Added an explicit `TORCH_CUDA_ARCH_LIST` in `environment/setup.sh` for CUDA extension builds.
 - Resubmitting the official MILo smoke retry; milestone remains `none` until the real triangulation extension runs successfully.
+
+### [2026-06-12 18:00] - none
+- Added a scaled image-supervised MILo run that optimizes Gaussian primitives from synthetic orthographic depth/opacity observations before running the nine-pivot Delaunay, trainable-SDF, marching-tetrahedra mesh loop.
+- The method loss no longer uses target point distances; target points remain only in the saved artifact for the reusable evaluator.
+- Submitting a CPU test job to run the default and shifted settings and regenerate `scoring/scores.json`; milestone remains `none` until those results finish and support the paper's central claim.

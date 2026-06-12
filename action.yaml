@@ -1,3 +1,5 @@
-action: done
+action: submit
+gpus: 0
+test: true
 milestone: none
-notes: "Final verification found the current artifacts only support a partial scaled synthetic gym, not core_claim_plus."
+notes: "Run the scaled image-supervised MILo reproduction on default and shifted synthetic settings, then regenerate scores."

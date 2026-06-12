@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Synthetic surface observations for the scaled MILo benchmark.
+"""Synthetic surface observations for the scaled reconstruction benchmark.
 
 This module belongs in data/ so both the paper method and future methods can
 use the same deterministic benchmark without importing from method/.
@@ -41,12 +41,7 @@ def fibonacci_sphere(n: int) -> torch.Tensor:
 
 
 def make_gaussians(n: int, seed: int) -> tuple[torch.Tensor, torch.Tensor]:
-    """Create a compact pre-mesh-loop Gaussian set from synthetic observations.
-
-    This represents the state after the paper's initial volumetric optimization
-    phase: Gaussian centers lie near the observed surface, and MILo's mesh loop
-    must refine the mesh induced by those Gaussians.
-    """
+    """Create a compact noisy primitive set near the observed surface."""
     gen = torch.Generator().manual_seed(seed)
     n_sphere = int(n * 0.7)
     centers = torch.cat(
