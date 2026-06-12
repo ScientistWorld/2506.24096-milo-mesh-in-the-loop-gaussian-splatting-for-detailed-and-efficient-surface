@@ -14,12 +14,12 @@
           "gaussian_count": 72
         },
         "milo_core": {
-          "chamfer_distance": 0.09616483121125992,
-          "f_score_tau_0_05": 0.1847027027027027,
-          "f_score_tau_0_03": 0.057199999999999994,
-          "hausdorff_p95": 0.2458032587418133,
-          "vertex_count": 1571,
-          "face_count": 1901,
+          "chamfer_distance": 0.09639715807793045,
+          "f_score_tau_0_05": 0.21770816599732262,
+          "f_score_tau_0_03": 0.0695798319327731,
+          "hausdorff_p95": 0.25139059354182614,
+          "vertex_count": 1481,
+          "face_count": 2496,
           "gaussian_count": 72
         }
       }
@@ -38,12 +38,12 @@
           "gaussian_count": 84
         },
         "milo_core": {
-          "chamfer_distance": 0.09978238741928083,
-          "f_score_tau_0_05": 0.1638112223899026,
-          "f_score_tau_0_03": 0.04132360604481501,
-          "hausdorff_p95": 0.27112021134489306,
-          "vertex_count": 2002,
-          "face_count": 2726,
+          "chamfer_distance": 0.09561837102219085,
+          "f_score_tau_0_05": 0.17352592210472012,
+          "f_score_tau_0_03": 0.052297628781684376,
+          "hausdorff_p95": 0.26937084124721594,
+          "vertex_count": 2055,
+          "face_count": 3365,
           "gaussian_count": 84
         }
       }
