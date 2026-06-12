@@ -5,21 +5,21 @@
       "_artifact": "outputs/milo_synthetic/milo_synthetic_outputs.npz",
       "results": {
         "milo_core": {
-          "chamfer_distance": 0.056662170701901715,
-          "f_score_tau_0_05": 0.45182597513930556,
-          "f_score_tau_0_03": 0.1711993620414673,
-          "hausdorff_p95": 0.12242971147774342,
-          "vertex_count": 1667,
-          "face_count": 2679,
+          "chamfer_distance": 0.09826980019145469,
+          "f_score_tau_0_05": 0.1655577299412916,
+          "f_score_tau_0_03": 0.04632008154943935,
+          "hausdorff_p95": 0.24508807889601036,
+          "vertex_count": 1571,
+          "face_count": 1901,
           "gaussian_count": 72
         },
         "posthoc_sdf_baseline": {
-          "chamfer_distance": 0.08660406971604148,
-          "f_score_tau_0_05": 0.2639568534596159,
-          "f_score_tau_0_03": 0.10141263940520447,
-          "hausdorff_p95": 0.27457069246588617,
-          "vertex_count": 778,
-          "face_count": 1252,
+          "chamfer_distance": 0.09596046353965483,
+          "f_score_tau_0_05": 0.16634888438133874,
+          "f_score_tau_0_03": 0.045807770961145196,
+          "hausdorff_p95": 0.23458890138172853,
+          "vertex_count": 925,
+          "face_count": 1603,
           "gaussian_count": 72
         }
       }
@@ -29,21 +29,21 @@
       "_artifact": "outputs/milo_synthetic_shifted/milo_synthetic_outputs.npz",
       "results": {
         "milo_core": {
-          "chamfer_distance": 0.05386257645493682,
-          "f_score_tau_0_05": 0.5015853727783771,
-          "f_score_tau_0_03": 0.1852458145096997,
-          "hausdorff_p95": 0.11005274378174838,
-          "vertex_count": 1976,
-          "face_count": 3047,
+          "chamfer_distance": 0.10189373355254536,
+          "f_score_tau_0_05": 0.16064731212668426,
+          "f_score_tau_0_03": 0.04470241023118544,
+          "hausdorff_p95": 0.27200022868881707,
+          "vertex_count": 2002,
+          "face_count": 2726,
           "gaussian_count": 84
         },
         "posthoc_sdf_baseline": {
-          "chamfer_distance": 0.07722158296909012,
-          "f_score_tau_0_05": 0.2948353308490281,
-          "f_score_tau_0_03": 0.10715688743389574,
-          "hausdorff_p95": 0.16860045116249783,
-          "vertex_count": 927,
-          "face_count": 1526,
+          "chamfer_distance": 0.09025625087277095,
+          "f_score_tau_0_05": 0.19244532803180914,
+          "f_score_tau_0_03": 0.053882934872217646,
+          "hausdorff_p95": 0.21633205594770058,
+          "vertex_count": 1132,
+          "face_count": 1989,
           "gaussian_count": 84
         }
       }
