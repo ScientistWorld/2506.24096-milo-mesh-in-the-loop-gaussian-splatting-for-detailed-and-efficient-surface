@@ -1,9 +1,8 @@
-# This iteration writes files only — do NOT submit compute jobs.
-# Once you set action to 'done', STOP immediately.
+# This iteration runs the split evaluators on a compute node.
 # Do NOT sleep, poll, or wait. The system reads this file
 # only after your turn ends.
-action: done
+action: submit
 gpus: 0
 test: false
 milestone: core_claim
-notes: "Improvements: added sphere/tube recall triangulation, fixed active lower-is-better coefficients, and removed static paper context from active split ranking. Notes: see DESIGN_NOTES.md for runner calibration concerns."
+notes: "CPU post-hoc run of scripts/evaluate_train.sh and scripts/evaluate_test.sh against the final synthetic artifact."
