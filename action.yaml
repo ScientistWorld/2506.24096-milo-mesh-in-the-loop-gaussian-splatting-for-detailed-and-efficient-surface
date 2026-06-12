@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: true
 milestone: none
-notes: "Run official MILo functional mesh smoke, then execute the faithful scaled RGB/depth/normal mesh-in-loop MILo reproduction on default and shifted settings."
+notes: "Rerun official MILo smoke and faithful scaled MILo after optimizer fixes: conservative Gaussian geometry LR, stronger SDF LR, and best internal mesh selection."

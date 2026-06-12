@@ -293,11 +293,16 @@ def run(args: argparse.Namespace) -> dict:
 
     sdf_raw = torch.nn.Parameter(initialize_sdf_raw(selected.numel()))
     opt = torch.optim.Adam(
-        [means, log_scales, rot_raw, color_logits, opacity_logits, sdf_raw],
-        lr=args.lr,
+        [
+            {"params": [means, log_scales, rot_raw], "lr": args.geom_lr},
+            {"params": [color_logits, opacity_logits], "lr": args.lr},
+            {"params": [sdf_raw], "lr": args.sdf_lr},
+        ],
     )
     tets = None
     history = []
+    best_score = float("inf")
+    best_payload = None
     for step in range(args.steps):
         scales = torch.exp(log_scales).clamp(args.min_scale, args.max_scale)
         rotations = normalize_quaternion(torch.cat([torch.ones((args.gaussians, 1)), rot_raw[:, 1:]], dim=1))
@@ -330,6 +335,22 @@ def run(args: argparse.Namespace) -> dict:
             mesh_render = render_mesh(verts, faces, args.image_resolution, args.mesh_sigma)
             mesh_image = image_loss(mesh_render, target)
             mesh_consistency = consistency_loss(mesh_render, gaussian)
+        selection_score = (
+            mesh_image.detach()
+            + 0.50 * mesh_consistency.detach()
+            + 0.25 * gaussian_loss.detach()
+            + args.face_penalty_weight * faces.shape[0] / max(base_faces.shape[0], 1)
+        )
+        if faces.numel() and float(selection_score) < best_score:
+            best_score = float(selection_score)
+            best_payload = (
+                verts.detach().clone(),
+                faces.detach().clone(),
+                sdf.detach().clone(),
+                int(step),
+                float(mesh_image.detach()),
+                float(mesh_consistency.detach()),
+            )
         loss = (
             args.gaussian_weight * gaussian_loss
             + args.mesh_weight * mesh_image
@@ -364,9 +385,16 @@ def run(args: argparse.Namespace) -> dict:
         if tets is None:
             tets = delaunay_tets(pivots)
         sdf = torch.tanh(sdf_raw)
-        verts, faces = marching_tetrahedra(pivots, sdf, tets)
-        faces = filter_large_edge_faces(verts, faces, args.max_edge)
-        verts, faces = compact_mesh(verts, faces)
+        final_verts, final_faces = marching_tetrahedra(pivots, sdf, tets)
+        final_faces = filter_large_edge_faces(final_verts, final_faces, args.max_edge)
+        final_verts, final_faces = compact_mesh(final_verts, final_faces)
+        if best_payload is None:
+            verts, faces, selected_sdf = final_verts, final_faces, sdf.detach().clone()
+            best_step = args.steps - 1
+            best_mesh_image_loss = None
+            best_consistency_loss = None
+        else:
+            verts, faces, selected_sdf, best_step, best_mesh_image_loss, best_consistency_loss = best_payload
 
     np.savez(
         out / "milo_synthetic_outputs.npz",
@@ -377,7 +405,7 @@ def run(args: argparse.Namespace) -> dict:
         target_points=target_points.detach().cpu().numpy(),
         gaussian_centers=means.detach().cpu().numpy(),
         selected_gaussian_idx=selected.detach().cpu().numpy(),
-        sdf_values=sdf.detach().cpu().numpy(),
+        sdf_values=selected_sdf.detach().cpu().numpy(),
         pretrain_history=np.array(pre_history, dtype=object),
         history=np.array(history, dtype=object),
     )
@@ -399,8 +427,14 @@ def run(args: argparse.Namespace) -> dict:
         "steps": args.steps,
         "method_vertices": int(verts.shape[0]),
         "method_faces": int(faces.shape[0]),
+        "final_vertices": int(final_verts.shape[0]),
+        "final_faces": int(final_faces.shape[0]),
         "baseline_vertices": int(base_verts.shape[0]),
         "baseline_faces": int(base_faces.shape[0]),
+        "selected_mesh_step": int(best_step),
+        "selected_mesh_score": None if best_score == float("inf") else best_score,
+        "selected_mesh_image_loss": best_mesh_image_loss,
+        "selected_mesh_consistency_loss": best_consistency_loss,
         "pretrain_history": pre_history,
         "history": history,
     }
@@ -422,6 +456,8 @@ def main() -> None:
     parser.add_argument("--init-noise", type=float, default=0.10)
     parser.add_argument("--pretrain-lr", type=float, default=0.018)
     parser.add_argument("--lr", type=float, default=0.012)
+    parser.add_argument("--geom-lr", type=float, default=0.0015)
+    parser.add_argument("--sdf-lr", type=float, default=0.040)
     parser.add_argument("--min-scale", type=float, default=0.040)
     parser.add_argument("--max-scale", type=float, default=0.13)
     parser.add_argument("--max-edge", type=float, default=0.23)
@@ -437,6 +473,7 @@ def main() -> None:
     parser.add_argument("--straddle-weight", type=float, default=0.03)
     parser.add_argument("--scale-prior-weight", type=float, default=0.04)
     parser.add_argument("--sdf-prior-weight", type=float, default=0.006)
+    parser.add_argument("--face-penalty-weight", type=float, default=0.015)
     parser.add_argument("--seed", type=int, default=7)
     run(parser.parse_args())
 

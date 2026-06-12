@@ -14,5 +14,10 @@
 - Updated `scripts/method.sh` and `scripts/run.sh` so the next job runs the faithful path on default and shifted settings after the official MILo smoke test.
 - Syntax checks pass; runtime verification is deferred to the container job because login-node Python lacks the container-installed NumPy dependency.
 
+### [2026-06-12 18:24] - none
+- Job `33d30f11-ec6` ran end-to-end, including official MILo mesh smoke and both faithful scaled settings.
+- The faithful scaled method was worse than the posthoc baseline on the primary geometry metrics, so `core_claim` is not claimed.
+- Updated the faithful path to use conservative Gaussian-geometry learning rates, a stronger SDF learning rate, and best-internal-mesh artifact selection before resubmitting.
+
 ## Stop Justification
 - Not stopped; next action is a submitted verification job.

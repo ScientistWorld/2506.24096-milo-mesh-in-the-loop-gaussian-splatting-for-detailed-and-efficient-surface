@@ -31,6 +31,15 @@
 - GPU smoke job `6693d833-c41` completed successfully. It generated 216 pivots,
   1197 Delaunay tetrahedra, a 247-vertex/482-face mesh, and nonzero gradients
   to both Gaussian centers and SDF values.
+- GPU test job `33d30f11-ec6` completed the official MILo smoke and both
+  faithful scaled settings. The official smoke produced 288 pivots, 1689
+  tetrahedra, a 332-vertex/648-face mesh, and nonzero gradients to Gaussian and
+  SDF variables.
+- The same job did not support `core_claim`: on the default setting `milo_core`
+  scored Chamfer 0.0896 and F@0.05 0.278 versus the posthoc baseline's Chamfer
+  0.0858 and F@0.05 0.294; on the shifted setting `milo_core` scored Chamfer
+  0.0949 and F@0.05 0.236 versus the baseline's Chamfer 0.0795 and F@0.05
+  0.328.
 - The smoke job used the SciPy Delaunay fallback, so the current milestone
   remains `none`; it validates packaging of a narrow official Python path, not
   the full paper algorithm.
@@ -122,6 +131,12 @@
   path instead of the insufficient scaffold. Syntax checks passed; a tiny local
   runtime smoke could not run because login-node Python lacks NumPy, which is
   installed by the container setup used for submitted jobs.
+- After job `33d30f11-ec6`, `method/milo_core/faithful_milo.py` now uses
+  separate parameter groups: conservative learning rates for Gaussian geometry,
+  normal learning rates for appearance, and a larger SDF learning rate. It also
+  writes the best mesh under the method's rendered image/consistency objective,
+  avoiding final-iteration topology noise without using target surface distance
+  as a training or selection signal.
 
 ## Deviations from Paper
 
