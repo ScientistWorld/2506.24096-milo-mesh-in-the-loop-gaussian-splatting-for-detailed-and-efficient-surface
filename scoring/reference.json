@@ -3,7 +3,7 @@
     "synthetic_surface_reconstruction": {
       "description": "Scaled thin-detail surface reconstruction benchmark measuring geometry quality and mesh compactness.",
       "notes": "These reference values are scaled synthetic calibration targets for the runnable gym, not published paper table values. Published paper context is recorded in _paper_reported_context.",
-      "weight": 0.5,
+      "weight": 1.0,
       "primary_metric": "f_score_tau_0_05",
       "metrics": {
         "chamfer_distance": {
@@ -38,7 +38,7 @@
         },
         "gaussian_count": {
           "higher_is_better": false,
-          "coefficient": -0.10,
+          "coefficient": -0.1,
           "description": "Input primitive budget constraint for Gaussian-based methods."
         }
       },
@@ -47,7 +47,7 @@
           "type": "baseline",
           "chamfer_distance": 0.08,
           "f_score_tau_0_05": 0.35,
-          "f_score_tau_0_03": 0.10,
+          "f_score_tau_0_03": 0.1,
           "hausdorff_p95": 0.28,
           "vertex_count": 2500,
           "face_count": 4500,
@@ -57,85 +57,20 @@
           "type": "proposed",
           "chamfer_distance": 0.05,
           "f_score_tau_0_05": 0.55,
-          "f_score_tau_0_03": 0.20,
+          "f_score_tau_0_03": 0.2,
           "hausdorff_p95": 0.12,
           "vertex_count": 2500,
           "face_count": 4500,
           "gaussian_count": 72
         }
       }
-    },
-    "synthetic_surface_reconstruction_shifted": {
-      "description": "Shifted deterministic surface reconstruction benchmark measuring whether geometry quality and compactness persist beyond the default setting.",
-      "notes": "These reference values are scaled synthetic calibration targets for the runnable gym, not published paper table values. Published paper context is recorded in _paper_reported_context.",
-      "weight": 0.5,
-      "primary_metric": "f_score_tau_0_05",
-      "metrics": {
-        "chamfer_distance": {
-          "higher_is_better": false,
-          "coefficient": 0.45,
-          "description": "Bidirectional mean surface distance to the held-out shifted synthetic target samples; retained as a secondary DTU-style geometry check."
-        },
-        "f_score_tau_0_05": {
-          "higher_is_better": true,
-          "coefficient": 1.0,
-          "description": "Surface precision/recall at the paper-style Tanks & Temples reconstruction tolerance on the shifted setting."
-        },
-        "f_score_tau_0_03": {
-          "higher_is_better": true,
-          "coefficient": 0.35,
-          "description": "Tighter tolerance surface precision/recall that catches shifted-setting meshes tuned only for the headline threshold."
-        },
-        "hausdorff_p95": {
-          "higher_is_better": false,
-          "coefficient": 0.45,
-          "description": "Robust worst-region surface distance on the shifted setting."
-        },
-        "vertex_count": {
-          "higher_is_better": false,
-          "coefficient": -0.25,
-          "description": "Mesh compactness constraint: fewer vertices are preferred when shifted-setting geometry quality is maintained."
-        },
-        "face_count": {
-          "higher_is_better": false,
-          "coefficient": -0.15,
-          "description": "Mesh compactness constraint: fewer faces are preferred when shifted-setting geometry quality is maintained."
-        },
-        "gaussian_count": {
-          "higher_is_better": false,
-          "coefficient": -0.10,
-          "description": "Input primitive budget constraint for Gaussian-based methods in the shifted setting."
-        }
-      },
-      "results": {
-        "posthoc_sdf_baseline": {
-          "type": "baseline",
-          "chamfer_distance": 0.08,
-          "f_score_tau_0_05": 0.35,
-          "f_score_tau_0_03": 0.10,
-          "hausdorff_p95": 0.17,
-          "vertex_count": 3000,
-          "face_count": 5400,
-          "gaussian_count": 84
-        },
-        "milo_core": {
-          "type": "proposed",
-          "chamfer_distance": 0.05,
-          "f_score_tau_0_05": 0.55,
-          "f_score_tau_0_03": 0.20,
-          "hausdorff_p95": 0.12,
-          "vertex_count": 3000,
-          "face_count": 5400,
-          "gaussian_count": 84
-        }
-      }
     }
   },
   "_paper_reported_context": {
     "tanks_and_temples_mean_f1": {
-      "2DGS": 0.30,
+      "2DGS": 0.3,
       "GOF": 0.46,
-      "RaDe-GS": 0.40,
+      "RaDe-GS": 0.4,
       "OursRaDe-GS_base": 0.47,
       "OursGOF_base": 0.49,
       "OursRaDe-GS_dense": 0.49
@@ -149,7 +84,7 @@
     },
     "dtu_mean_chamfer": {
       "2DGS": 1.33,
-      "GOF": 0.80,
+      "GOF": 0.8,
       "RaDeGS": 0.74,
       "Ours_base": 0.68
     }

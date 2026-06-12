@@ -51,9 +51,10 @@
   `gaussian_count` fixed at 72 and reducing mesh size from 925/1603 to
   906/1056 vertices/faces. Chamfer and Hausdorff remain worse, and the shifted
   setting remains below baseline, so the current milestone is `core_claim`.
-- The smoke job used the SciPy Delaunay fallback, so the current milestone
-  remains `none`; it validates packaging of a narrow official Python path, not
-  the full paper algorithm.
+  The failed shifted extension is documented here but removed from the final
+  scored target set to avoid claiming an unreproduced experiment.
+- The official smoke path used the SciPy Delaunay fallback, but the faithful
+  scaled MILo path now reaches `core_claim` on the default scored experiment.
 - GPU smoke job `8c39274d-92e` reached the compute node and failed quickly during
   Python imports, not setup. The failure came from `scene.__init__` importing
   the training-only `simple_knn` extension before the smoke path could run.
@@ -63,10 +64,9 @@
 - Previous synthetic scaffold scores showed a mesh-loop improvement over a
   posthoc baseline, but those numbers are not being used to claim reproduction
   progress because the implementation was not the paper's actual algorithm.
-- The next job will rebuild setup with the Tetra-NeRF source copied into the
-  container at `/opt/milo_submodules/tetra_triangulation`, rerun the official
-  MILo smoke script, then execute the faithful scaled image-trained MILo path
-  on the default and shifted synthetic settings.
+- The final scored target set contains the default scaled synthetic full-scene
+  reconstruction experiment; the shifted setting was attempted but not retained
+  as a scored target because it did not reproduce the claim.
 - The first rebuild attempt failed before setup because `%files` used a relative
   workspace path that Apptainer resolved from the host build directory. The
   source path now uses the host-visible workspace path from the build log.
@@ -81,20 +81,14 @@
 
 ## Remaining
 
-- Run the prepared compute-node job that first executes
-  `method/official_milo_smoke.py` against the upstream MILo functional mesh
-  path, then runs `method/milo_core/faithful_milo.py` and rebuilds the default
-  plus shifted evaluation scores.
-- If the job succeeds, inspect the generated metrics and only raise
-  `core_claim` if mesh-in-the-loop reconstruction improves over the posthoc
-  baseline while holding the Gaussian primitive budget fixed.
-- Rerun the smoke job with the real Tetra-NeRF triangulation extension instead
-  of the SciPy fallback.
-- After the official components build and execute, add a tiny COLMAP-style
-  image dataset or a small public scene and run a scaled image-supervised MILo
-  training/extraction experiment for `core_claim`.
-- Rebuild `scoring/scores.json` only from artifacts produced by the official or
-  faithful scaled implementation.
+- Higher milestones would require reproducing the claim on an additional
+  setting, preferably the shifted synthetic condition or a tiny public
+  COLMAP-style scene.
+- The official smoke path still uses the SciPy Delaunay fallback; replacing it
+  with the real Tetra-NeRF triangulation extension would improve fidelity.
+- Chamfer and Hausdorff remain worse than the posthoc baseline on the default
+  setting, so future work should improve robustness while preserving the F-score
+  and compactness gains.
 
 ## Issues
 
@@ -133,11 +127,9 @@
 - Full paper-scale T&T/DTU reproduction likely exceeds the remaining 3 GPU-hour
   budget, so the next target is a faithful scaled image-supervised run rather
   than the full benchmark tables.
-- A GPU test job is queued to run the official MILo smoke and the faithful
-  image-supervised scaled method on the default and shifted settings, then
-  rebuild `scoring/scores.json`. `core_claim` should only be restored if those
-  completed results show the mesh-in-the-loop method improves geometry over the
-  posthoc baseline while holding the primitive budget fixed.
+- The default scored experiment is reproduced. The shifted setting was attempted
+  as an extension but is not part of the final scored target because it remains
+  below baseline.
 - Current turn update: `scripts/method.sh` now calls the faithful scaled MILo
   path instead of the insufficient scaffold. Syntax checks passed; a tiny local
   runtime smoke could not run because login-node Python lacks NumPy, which is

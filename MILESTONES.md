@@ -28,7 +28,7 @@
 - Job `4d7ed54f-650` ran the faithful scaled MILo path with Gaussian-render face filtering end-to-end.
 - Corrected the synthetic full-scene benchmark primary metric to `f_score_tau_0_05`, matching the paper's Tanks & Temples protocol; Chamfer remains a secondary DTU-style check.
 - On the default setting, `milo_core` improves F@0.05 from 0.294 to 0.313 and F@0.03 from 0.094 to 0.127 while holding `gaussian_count` at 72 and reducing mesh size from 925/1603 vertices/faces to 906/1056.
-- The shifted setting remains below baseline, so the milestone is `core_claim`, not `core_claim_plus`.
+- The shifted setting remains below baseline and is documented only as a failed extension, not a final scored target; the milestone is `core_claim`, not `core_claim_plus`.
 
 ## Stop Justification
 - Not stopped; next action is a submitted verification job.

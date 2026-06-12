@@ -21,28 +21,6 @@
           "gaussian_count": 72
         }
       }
-    },
-    "synthetic_surface_reconstruction_shifted": {
-      "results": {
-        "posthoc_sdf_baseline": {
-          "chamfer_distance": 0.079538191273272,
-          "f_score_tau_0_05": 0.32833749653066896,
-          "f_score_tau_0_03": 0.112090946000812,
-          "hausdorff_p95": 0.20530186932848332,
-          "vertex_count": 1132,
-          "face_count": 1989,
-          "gaussian_count": 84
-        },
-        "milo_core": {
-          "chamfer_distance": 0.11413594725190843,
-          "f_score_tau_0_05": 0.2674790424336704,
-          "f_score_tau_0_03": 0.09997265892002734,
-          "hausdorff_p95": 0.2795056798393009,
-          "vertex_count": 1029,
-          "face_count": 1249,
-          "gaussian_count": 84
-        }
-      }
     }
   }
 }

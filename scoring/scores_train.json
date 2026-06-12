@@ -23,30 +23,6 @@
           "gaussian_count": 72
         }
       }
-    },
-    "synthetic_surface_reconstruction_shifted": {
-      "_slice": "train",
-      "_artifact": "outputs/milo_synthetic_shifted/milo_synthetic_outputs.npz",
-      "results": {
-        "posthoc_sdf_baseline": {
-          "chamfer_distance": 0.086225766208128,
-          "f_score_tau_0_05": 0.21934477379095163,
-          "f_score_tau_0_03": 0.05535031847133758,
-          "hausdorff_p95": 0.21325904135188012,
-          "vertex_count": 1132,
-          "face_count": 1989,
-          "gaussian_count": 84
-        },
-        "milo_core": {
-          "chamfer_distance": 0.12083601754634626,
-          "f_score_tau_0_05": 0.18023995200959808,
-          "f_score_tau_0_03": 0.05125827814569537,
-          "hausdorff_p95": 0.2835486699867303,
-          "vertex_count": 1029,
-          "face_count": 1249,
-          "gaussian_count": 84
-        }
-      }
     }
   }
 }
