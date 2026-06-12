@@ -59,6 +59,12 @@
 
 ## Remaining
 
+- Run the prepared compute-node job that first executes
+  `method/official_milo_smoke.py` against the upstream MILo functional mesh
+  path, then regenerates the scaled scaffold scores for comparison.
+- Use the official smoke result to decide the next implementation step toward
+  a faithful image-trained MILo path; do not raise the milestone based on the
+  scaffold alone.
 - Rerun the smoke job with the real Tetra-NeRF triangulation extension instead
   of the SciPy fallback.
 - After the official components build and execute, add a tiny COLMAP-style
@@ -109,6 +115,11 @@
   should only be restored if those completed results show the mesh-in-the-loop
   method improves geometry over the posthoc baseline while holding the primitive
   budget fixed.
+- Current turn update: a method-fidelity subagent audit found that the current
+  scaled scaffold still replaces too much of MILo's actual renderer/loss stack,
+  pivot selection, rotations, and interior regularization to justify
+  `method_runs` or `core_claim`. `scripts/run.sh` now starts with the official
+  MILo smoke test and keeps the milestone at `none`.
 
 ## Deviations from Paper
 
