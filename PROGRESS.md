@@ -30,8 +30,17 @@
 
 - Current turn audit found the workspace had been reset to a `method_runs`
   action state despite existing completed `core_claim` artifacts. The milestone
-  file now again reflects the verified `core_claim`, and the next submitted job
-  is a fixed shifted-setting extension attempt rather than a new claim.
+  file was restored to the verified `core_claim`; a later continuation audit
+  replaced the exploratory shifted-setting submission with the reusable default
+  reproduction job.
+- Continuation audit on 2026-06-12 found one concrete packaging issue:
+  `scripts/run.sh` had been changed to an exploratory shifted-setting sweep, so
+  `scripts/reproduce.sh` would no longer rerun the validated core result. This
+  was fixed by restoring `scripts/run.sh` to the official-smoke plus default
+  benchmark path and moving the shifted sweep to `scripts/extend_shifted.sh`.
+- Local audit checks passed before resubmission: shell syntax, Python
+  compilation, `python validate.py --reference-only`, and
+  `python validate.py --compare`.
 - Continuation audit on 2026-06-12 reset the working assumption to
   `method_runs` and rechecked the existing claim. The implementation remains a
   scaled reproduction rather than the full official pipeline, but it contains
@@ -196,5 +205,8 @@
 - Current official smoke path: official Gaussian pivot extraction and official
   differentiable marching tetrahedra run, with a SciPy fallback standing in for
   the unavailable Tetra-NeRF C++ Delaunay extension during setup-limited smoke
-  testing. Image-supervised training, CGAL Delaunay, and renderer-based losses
-  remain to be run after the smoke job succeeds with the real extension.
+  testing.
+- Current scaled method path: image-supervised Gaussian training and
+  renderer-based mesh/Gaussian consistency losses are implemented in
+  `method/milo_core/faithful_milo.py`; the remaining fidelity gaps are the
+  synthetic orthographic renderer, SciPy Delaunay, and reduced scene scale.

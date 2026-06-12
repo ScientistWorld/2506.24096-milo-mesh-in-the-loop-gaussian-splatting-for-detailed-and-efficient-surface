@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim
-notes: "Run fixed shifted synthetic MILo candidate settings and score them separately for a possible core_claim_plus extension."
+notes: "Verify the restored end-to-end MILo reproduction path: official smoke, default scaled method, evaluation, train/test scoring, and validate.py --compare."
