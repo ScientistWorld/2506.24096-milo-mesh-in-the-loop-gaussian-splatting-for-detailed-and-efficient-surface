@@ -5,4 +5,4 @@ action: done
 gpus: 0
 test: false
 milestone: core_claim
-notes: "Deterministic artifact train/test split; 18 train metric values and 18 test metric values; synthetic reference anchors corrected to real split averages; milo_core F-score 0.2549 train vs 0.2513 test; validation passes."
+notes: "Packaged download script resolves the repo root from its own path; no external artifacts are required for the tracked synthetic benchmark; validation passes."
