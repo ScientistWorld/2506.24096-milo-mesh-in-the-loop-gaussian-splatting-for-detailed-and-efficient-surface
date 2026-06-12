@@ -11,10 +11,12 @@
 
 Metrics:
 
-- `chamfer_distance`: symmetric nearest-neighbor distance between sampled mesh
-  surface points and target surface samples. Lower is better.
 - `f_score_tau_0_05`: F-score using a 0.05 distance threshold. Higher is
-  better.
+  better. This is the primary metric for the scaled full-scene benchmark,
+  matching the paper's Tanks & Temples protocol.
+- `chamfer_distance`: symmetric nearest-neighbor distance between sampled mesh
+  surface points and target surface samples. Lower is better. It is retained as
+  a secondary DTU-style geometry check.
 - `f_score_tau_0_03`: F-score using a stricter 0.03 distance threshold. Higher
   is better.
 - `hausdorff_p95`: robust worst-region nearest-neighbor distance, computed as

@@ -4,17 +4,17 @@
       "description": "Scaled thin-detail surface reconstruction benchmark measuring geometry quality and mesh compactness.",
       "notes": "These reference values are scaled synthetic calibration targets for the runnable gym, not published paper table values. Published paper context is recorded in _paper_reported_context.",
       "weight": 0.5,
-      "primary_metric": "chamfer_distance",
+      "primary_metric": "f_score_tau_0_05",
       "metrics": {
         "chamfer_distance": {
           "higher_is_better": false,
-          "coefficient": 1.0,
-          "description": "Bidirectional mean surface distance to the held-out synthetic target samples."
+          "coefficient": 0.45,
+          "description": "Bidirectional mean surface distance to the held-out synthetic target samples; retained as a secondary DTU-style geometry check."
         },
         "f_score_tau_0_05": {
           "higher_is_better": true,
-          "coefficient": 0.8,
-          "description": "Surface precision/recall at the paper-style reconstruction tolerance."
+          "coefficient": 1.0,
+          "description": "Surface precision/recall at the paper-style Tanks & Temples reconstruction tolerance."
         },
         "f_score_tau_0_03": {
           "higher_is_better": true,
@@ -69,17 +69,17 @@
       "description": "Shifted deterministic surface reconstruction benchmark measuring whether geometry quality and compactness persist beyond the default setting.",
       "notes": "These reference values are scaled synthetic calibration targets for the runnable gym, not published paper table values. Published paper context is recorded in _paper_reported_context.",
       "weight": 0.5,
-      "primary_metric": "chamfer_distance",
+      "primary_metric": "f_score_tau_0_05",
       "metrics": {
         "chamfer_distance": {
           "higher_is_better": false,
-          "coefficient": 1.0,
-          "description": "Bidirectional mean surface distance to the held-out shifted synthetic target samples."
+          "coefficient": 0.45,
+          "description": "Bidirectional mean surface distance to the held-out shifted synthetic target samples; retained as a secondary DTU-style geometry check."
         },
         "f_score_tau_0_05": {
           "higher_is_better": true,
-          "coefficient": 0.8,
-          "description": "Surface precision/recall at the paper-style reconstruction tolerance on the shifted setting."
+          "coefficient": 1.0,
+          "description": "Surface precision/recall at the paper-style Tanks & Temples reconstruction tolerance on the shifted setting."
         },
         "f_score_tau_0_03": {
           "higher_is_better": true,

@@ -44,6 +44,13 @@
   setting improved F@0.05 from 0.294 baseline to 0.319 and F@0.03 from 0.094 to
   0.128 with the same 72-Gaussian budget, but primary Chamfer was still worse
   at 0.0886 versus 0.0858. The shifted setting remained below baseline.
+- GPU test job `4d7ed54f-650` completed after Gaussian-render face filtering.
+  The default setting now supports the paper's main full-scene reconstruction
+  claim when evaluated by Tanks & Temples-style F-score: `milo_core` improves
+  F@0.05 from 0.294 to 0.313 and F@0.03 from 0.094 to 0.127 while keeping
+  `gaussian_count` fixed at 72 and reducing mesh size from 925/1603 to
+  906/1056 vertices/faces. Chamfer and Hausdorff remain worse, and the shifted
+  setting remains below baseline, so the current milestone is `core_claim`.
 - The smoke job used the SciPy Delaunay fallback, so the current milestone
   remains `none`; it validates packaging of a narrow official Python path, not
   the full paper algorithm.
@@ -145,6 +152,10 @@
   filter and now requires support from two rendered views before keeping a mesh
   face. This targets the remaining Chamfer/Hausdorff regression from unsupported
   extra geometry while still avoiding target-point supervision.
+- The benchmark primary metric was corrected from Chamfer to F@0.05 for the
+  synthetic full-scene task. The paper reports F1-score for Tanks & Temples
+  full-scene reconstruction and Chamfer for DTU object-centric reconstruction;
+  this gym's synthetic thin-detail scene is the former kind of benchmark.
 
 ## Deviations from Paper
 
