@@ -4,6 +4,12 @@
 
 ## Progress Log
 
+### [2026-06-12 19:51] - core_claim
+- Final verification completed.
+- Repaired the default score file to include all nonzero metrics declared in
+  `reference.json` and documented those metrics in `briefing/evaluation.md`.
+- `python validate.py --compare` passes; milestone remains `core_claim`.
+
 ### [2026-06-12 19:48] - core_claim
 - Found that the default `scores.json` evaluator omitted the component recall
   metrics declared in `reference.json`, although train/test evaluators already

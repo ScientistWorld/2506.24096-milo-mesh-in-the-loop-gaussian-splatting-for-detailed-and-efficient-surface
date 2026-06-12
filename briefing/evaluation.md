@@ -23,6 +23,10 @@ Metrics:
   is better.
 - `hausdorff_p95`: robust worst-region nearest-neighbor distance, computed as
   the larger 95th percentile in the two Chamfer directions. Lower is better.
+- `sphere_recall_tau_0_05` and `tube_recall_tau_0_05`: target-side recall on
+  the smooth and thin-detail components at the 0.05 threshold. Higher is
+  better. These component checks prevent methods from improving the global
+  score by ignoring either the main surface or the thin structure.
 - `vertex_count` and `face_count`: mesh complexity constraints. Lower is
   better when geometry quality is preserved.
 - `gaussian_count`: primitive-budget constraint. Lower is better when geometry

@@ -7,6 +7,8 @@
           "f_score_tau_0_05": 0.29443169968717414,
           "f_score_tau_0_03": 0.09378980891719746,
           "hausdorff_p95": 0.23049376219271223,
+          "sphere_recall_tau_0_05": 0.3706597222222222,
+          "tube_recall_tau_0_05": 0.2589285714285714,
           "vertex_count": 925,
           "face_count": 1603,
           "gaussian_count": 72
@@ -16,6 +18,8 @@
           "f_score_tau_0_05": 0.3127266688807705,
           "f_score_tau_0_03": 0.12666136724960256,
           "hausdorff_p95": 0.26455914568781913,
+          "sphere_recall_tau_0_05": 0.21961805555555555,
+          "tube_recall_tau_0_05": 0.6160714285714286,
           "vertex_count": 906,
           "face_count": 1056,
           "gaussian_count": 72

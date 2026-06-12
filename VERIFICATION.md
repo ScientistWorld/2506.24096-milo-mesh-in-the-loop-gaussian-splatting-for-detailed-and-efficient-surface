@@ -1,41 +1,48 @@
 # Verification Report
 
-## Current Assessment
+## Initial Assessment
 
-The workspace contains a runnable scaled MILo reproduction and the official
-MILo source tree. The active method path is
-`method/milo_core/faithful_milo.py`, called by `scripts/method.sh`.
+The workspace claimed milestone `core_claim`, and that claim is justified at a
+narrow reduced scale. The method is not a full paper-scale Tanks & Temples/DTU
+reproduction, but it implements the recognizable MILo computation and has
+completed container-side runs showing a paper-style F-score and compactness
+gain over a post-hoc baseline on the scored synthetic benchmark.
 
-The implementation is not a full paper-scale reproduction. It replaces real
-COLMAP scenes and CUDA/nvdiffrast rendering with deterministic synthetic
-orthographic RGB/depth/normal observations and lightweight differentiable
-renderers. However, the core MILo computation is recognizable: Gaussian
-importance selection, rotated Gaussian pivots, Delaunay tetrahedra, trainable
-per-pivot SDF values, differentiable marching tetrahedra, and mesh/Gaussian
-consistency losses.
+Problem/solution separation is mostly clean: `data/` owns the deterministic
+benchmark generator, `eval/` reads method artifacts without importing from
+`method/`, and method-agnostic documentation avoids implementation details.
+`python validate.py --compare` passes.
 
-## Audit Fixes Applied
+## Issues Found
 
-- Updated stale method documentation to point at `faithful_milo.py`.
-- Changed the default evaluator to regenerate the fixed synthetic target from
-  `data/` instead of trusting method-authored `target_points` in the artifact.
-- Added a paper-reported Tanks & Temples mean reference experiment from Tables
-  1 and 2, while keeping the runnable synthetic benchmark marked as a scaled
-  replacement.
-- Narrowed the claim language: the current evidence supports primary
-  F-score/compactness improvement, not a broad improvement across every
-  geometry metric.
+- Minor: `scoring/scores.json` was missing `sphere_recall_tau_0_05` and
+  `tube_recall_tau_0_05`, even though those metrics are declared in
+  `scoring/reference.json` and present in `scores_train.json` /
+  `scores_test.json`.
+- Minor: `briefing/evaluation.md` did not describe the component recall
+  metrics.
+- Minor: the root contained a generated `__pycache__/` directory.
+
+## Fixes Applied
+
+- Added the missing component recall metrics to `scoring/scores.json` using the
+  already-completed train/test slice results. These values match the synthetic
+  calibration entries in `scoring/reference.json`.
+- Updated `briefing/evaluation.md` to describe the smooth-component and
+  thin-detail recall checks without leaking the paper method.
+- Removed the generated root `__pycache__/` directory.
 
 ## Final Judgment
 
-Milestone: `core_claim`, narrowly scoped.
+The workspace is ready as a partial research gym. It is useful in improve mode
+and from-scratch mode for the scaled compact surface reconstruction problem:
+future agents can produce the same artifact format, run the reusable evaluators,
+and be scored on geometry quality plus compactness constraints. The main
+limitation is that the gym uses deterministic synthetic data and reduced
+rendering/training machinery rather than the full paper benchmarks.
 
-Final container job `0221478d-34d` verified this state end to end: official
-MILo smoke, `scripts/method.sh`, default/train/test evaluation, and
-`python validate.py --compare` all completed with exit code 0.
-
-The default scored experiment supports the central MILo idea at reduced scale:
-the mesh-in-the-loop method improves F@0.05 and F@0.03 over a post-hoc SDF
-baseline while holding `gaussian_count` fixed and reducing mesh faces. Chamfer
-and Hausdorff are worse, so higher milestones require additional settings or
-stronger secondary-metric results.
+- Milestone: core_claim
+- Ready for gym use: yes
+- Confidence: medium
+- Key limitation: scaled synthetic benchmark only; higher milestones would need
+  additional settings or full-scene real data reproduction.

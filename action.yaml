@@ -1,8 +1,6 @@
-# Regenerate default/train/test scores in the packaged container after the
-# evaluator metric-contract fix. Do not sleep or poll; the scheduler reads this
-# file after the turn ends.
-action: submit
+# Final verification completed. Do not submit another job.
+action: done
 gpus: 0
-test: true
+test: false
 milestone: core_claim
-notes: "CPU validation job: regenerate scores.json with sphere/tube recall metrics, regenerate train/test scores, and run python validate.py --compare."
+notes: "Final verification passed; repaired score metric coverage and documentation. Workspace is ready as a partial scaled synthetic gym."
