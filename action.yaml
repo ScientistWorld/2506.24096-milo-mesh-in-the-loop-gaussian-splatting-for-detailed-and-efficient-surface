@@ -1,8 +1,8 @@
-# Split evaluation completed; no further jobs are needed.
-# Do NOT sleep, poll, or wait. The system reads this file
-# only after your turn ends.
-action: done
+# Regenerate default/train/test scores in the packaged container after the
+# evaluator metric-contract fix. Do not sleep or poll; the scheduler reads this
+# file after the turn ends.
+action: submit
 gpus: 0
-test: false
+test: true
 milestone: core_claim
-notes: "Packaged download script resolves the repo root from its own path; no external artifacts are required for the tracked synthetic benchmark; validation passes."
+notes: "CPU validation job: regenerate scores.json with sphere/tube recall metrics, regenerate train/test scores, and run python validate.py --compare."

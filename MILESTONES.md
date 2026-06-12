@@ -4,6 +4,14 @@
 
 ## Progress Log
 
+### [2026-06-12 19:48] - core_claim
+- Found that the default `scores.json` evaluator omitted the component recall
+  metrics declared in `reference.json`, although train/test evaluators already
+  computed them.
+- Updated `eval/evaluate_synthetic.py` to emit sphere and tube recall metrics.
+- Submitting a CPU validation job to regenerate all score files inside the
+  packaged container because login-node Python lacks NumPy.
+
 ### [2026-06-12 19:26] - core_claim
 - Job `43c3a48c-63e` completed the shifted synthetic extension sweep.
 - The shifted candidates did not support `core_claim_plus`: the selected

@@ -38,6 +38,13 @@ def f_score(a: np.ndarray, b: np.ndarray, threshold: float) -> float:
     return float(2.0 * precision * recall / (precision + recall))
 
 
+def target_recall(surface: np.ndarray, target: np.ndarray, threshold: float) -> float:
+    if len(surface) == 0 or len(target) == 0:
+        return 0.0
+    distances = cKDTree(surface).query(target, k=1)[0]
+    return float((distances < threshold).mean())
+
+
 def robust_hausdorff_p95(a: np.ndarray, b: np.ndarray) -> float:
     if len(a) == 0 or len(b) == 0:
         return float("inf")
@@ -79,7 +86,15 @@ def sample_mesh_surface(vertices: np.ndarray, faces: np.ndarray, n: int = 2400) 
     return np.concatenate(samples, axis=0)
 
 
-def target_points_for_experiment(experiment: str, artifact_data: np.lib.npyio.NpzFile) -> np.ndarray:
+def component_labels(n: int) -> np.ndarray:
+    labels = np.full(n, "tube", dtype=object)
+    labels[: int(n * 0.72)] = "sphere"
+    return labels
+
+
+def target_points_for_experiment(
+    experiment: str, artifact_data: np.lib.npyio.NpzFile
+) -> tuple[np.ndarray, np.ndarray]:
     """Return the fixed benchmark target, regenerating it outside method code.
 
     Older artifacts include target_points for traceability, but the evaluator
@@ -88,22 +103,34 @@ def target_points_for_experiment(experiment: str, artifact_data: np.lib.npyio.Np
     """
     if experiment in TARGET_SPECS:
         spec = TARGET_SPECS[experiment]
-        return sample_target_surface(spec["points"], spec["seed"]).detach().cpu().numpy()
+        target = sample_target_surface(spec["points"], spec["seed"]).detach().cpu().numpy()
+        return target, component_labels(spec["points"])
     if "target_points" not in artifact_data:
         raise ValueError(
             f"No fixed target specification is registered for experiment '{experiment}', "
             "and the artifact does not contain legacy target_points."
         )
-    return artifact_data["target_points"]
+    target = artifact_data["target_points"]
+    return target, component_labels(len(target))
 
 
-def metrics(vertices: np.ndarray, faces: np.ndarray, target: np.ndarray, gaussian_count: int) -> dict:
+def metrics(
+    vertices: np.ndarray,
+    faces: np.ndarray,
+    target: np.ndarray,
+    labels: np.ndarray,
+    gaussian_count: int,
+) -> dict:
     surface = sample_mesh_surface(vertices, faces)
+    sphere_target = target[labels == "sphere"]
+    tube_target = target[labels == "tube"]
     return {
         "chamfer_distance": chamfer(surface, target),
         "f_score_tau_0_05": f_score(surface, target, 0.05),
         "f_score_tau_0_03": f_score(surface, target, 0.03),
         "hausdorff_p95": robust_hausdorff_p95(surface, target),
+        "sphere_recall_tau_0_05": target_recall(surface, sphere_target, 0.05),
+        "tube_recall_tau_0_05": target_recall(surface, tube_target, 0.05),
         "vertex_count": int(vertices.shape[0]),
         "face_count": int(faces.shape[0]),
         "gaussian_count": int(gaussian_count),
@@ -124,15 +151,15 @@ def main() -> None:
 
     artifact = Path(args.artifact)
     data = np.load(artifact, allow_pickle=True)
-    target = target_points_for_experiment(args.experiment, data)
+    target, labels = target_points_for_experiment(args.experiment, data)
     gaussian_count = int(data["gaussian_centers"].shape[0]) if "gaussian_centers" in data else 0
     experiment_scores = {
         "results": {
             "posthoc_sdf_baseline": metrics(
-                data["baseline_vertices"], data["baseline_faces"], target, gaussian_count
+                data["baseline_vertices"], data["baseline_faces"], target, labels, gaussian_count
             ),
             "milo_core": metrics(
-                data["method_vertices"], data["method_faces"], target, gaussian_count
+                data["method_vertices"], data["method_faces"], target, labels, gaussian_count
             ),
         }
     }

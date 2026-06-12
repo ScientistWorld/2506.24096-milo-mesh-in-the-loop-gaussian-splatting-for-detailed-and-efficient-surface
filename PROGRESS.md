@@ -28,6 +28,13 @@
 
 ## Results
 
+- 2026-06-12 audit fix: `eval/evaluate_synthetic.py` now writes the component
+  recall metrics declared in `scoring/reference.json`
+  (`sphere_recall_tau_0_05` and `tube_recall_tau_0_05`). Local regeneration
+  could not run because login-node Python lacks NumPy, so `scripts/run.sh` now
+  submits a CPU container validation job to regenerate `scores.json`,
+  `scores_train.json`, and `scores_test.json` and run `python validate.py
+  --compare`.
 - Current turn audit found the workspace had been reset to a `method_runs`
   action state despite existing completed `core_claim` artifacts. The milestone
   file was restored to the verified `core_claim`; a later continuation audit
