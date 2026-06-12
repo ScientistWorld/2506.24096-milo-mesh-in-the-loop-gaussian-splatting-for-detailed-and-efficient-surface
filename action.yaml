@@ -1,8 +1,8 @@
-# This iteration runs the split evaluators on a compute node.
+# Split evaluation completed; no further jobs are needed.
 # Do NOT sleep, poll, or wait. The system reads this file
 # only after your turn ends.
-action: submit
+action: done
 gpus: 0
 test: false
 milestone: core_claim
-notes: "CPU post-hoc run of scripts/evaluate_train.sh and scripts/evaluate_test.sh against the final synthetic artifact."
+notes: "Deterministic artifact train/test split; 18 train metric values and 18 test metric values; milo_core primary F-score 0.2549 train vs 0.2513 test, baseline 0.2352 train vs 0.2175 test; no nulls or saturation."
