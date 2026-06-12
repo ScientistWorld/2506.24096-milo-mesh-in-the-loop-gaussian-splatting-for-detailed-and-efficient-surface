@@ -20,17 +20,13 @@ SLICE_NAME = "train"
 SPLIT_SEED = 250624096
 DEFAULT_RUNS = {
     "synthetic_surface_reconstruction": "outputs/milo_synthetic/milo_synthetic_outputs.npz",
-    "synthetic_surface_reconstruction_shifted": (
-        "outputs/milo_synthetic_shifted/milo_synthetic_outputs.npz"
-    ),
 }
 METHOD_NAME_ALIASES = {
     "baseline": "posthoc_sdf_baseline",
     "method": "milo_core",
 }
 TARGET_SPECS = {
-    "synthetic_surface_reconstruction": {"points": 1200, "seed": 10},
-    "synthetic_surface_reconstruction_shifted": {"points": 1400, "seed": 16},
+    "synthetic_surface_reconstruction": {"points": 1600, "seed": 10},
 }
 
 

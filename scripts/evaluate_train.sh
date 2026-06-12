@@ -10,24 +10,19 @@ export PYTHONPATH="/home/user${PYTHONPATH:+:${PYTHONPATH}}"
 
 mkdir -p scoring
 
-ARTIFACT="${1:-}"
+ARTIFACT="${1:-outputs/milo_synthetic/milo_synthetic_outputs.npz}"
 EXPERIMENT="${2:-synthetic_surface_reconstruction}"
 MERGE_FLAG="${3:-}"
 
-if [ -n "$ARTIFACT" ]; then
-  if [ "$MERGE_FLAG" = "--merge" ]; then
-    python eval/train/evaluate.py \
-      --artifact "$ARTIFACT" \
-      --scores scoring/scores_train.json \
-      --experiment "$EXPERIMENT" \
-      --merge
-  else
-    python eval/train/evaluate.py \
-      --artifact "$ARTIFACT" \
-      --scores scoring/scores_train.json \
-      --experiment "$EXPERIMENT"
-  fi
+if [ "$MERGE_FLAG" = "--merge" ]; then
+  python eval/train/evaluate.py \
+    --artifact "$ARTIFACT" \
+    --scores scoring/scores_train.json \
+    --experiment "$EXPERIMENT" \
+    --merge
 else
   python eval/train/evaluate.py \
-    --scores scoring/scores_train.json
+    --artifact "$ARTIFACT" \
+    --scores scoring/scores_train.json \
+    --experiment "$EXPERIMENT"
 fi

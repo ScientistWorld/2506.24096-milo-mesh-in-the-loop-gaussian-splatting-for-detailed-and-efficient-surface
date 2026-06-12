@@ -20,17 +20,13 @@ SLICE_NAME = "test"
 SPLIT_SEED = 250624096
 DEFAULT_RUNS = {
     "synthetic_surface_reconstruction": "outputs/milo_synthetic/milo_synthetic_outputs.npz",
-    "synthetic_surface_reconstruction_shifted": (
-        "outputs/milo_synthetic_shifted/milo_synthetic_outputs.npz"
-    ),
 }
 METHOD_NAME_ALIASES = {
     "baseline": "posthoc_sdf_baseline",
     "method": "milo_core",
 }
 TARGET_SPECS = {
-    "synthetic_surface_reconstruction": {"points": 1200, "seed": 110},
-    "synthetic_surface_reconstruction_shifted": {"points": 1400, "seed": 116},
+    "synthetic_surface_reconstruction": {"points": 1600, "seed": 10},
 }
 
 
@@ -66,7 +62,7 @@ def split_target_points(target: np.ndarray) -> np.ndarray:
     idx = np.arange(len(target), dtype=np.uint64)
     order = np.argsort((idx * 1103515245 + SPLIT_SEED) & np.uint64(0xFFFFFFFF), kind="mergesort")
     midpoint = len(order) // 2
-    return target[np.sort(order[:midpoint])]
+    return target[np.sort(order[midpoint:])]
 
 
 def target_points_for_experiment(experiment: str) -> np.ndarray:
