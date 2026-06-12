@@ -38,6 +38,4 @@
   and fewer mesh faces.
 
 ## Stop Justification
-- Stopping at `core_claim`. The core path has been verified in the packaged
-  container, and the attempted shifted extension did not reproduce the claim on
-  an additional setting.
+- Completed at milestone `core_claim`.

@@ -7,8 +7,9 @@ the volumetric and surface representations to agree.
 
 This workspace contains the official MILo source tree and a compact synthetic
 benchmark that exercises a scaled mesh-loop reconstruction task. The current
-verified scores are from the scaled synthetic benchmark; the official MILo GPU
-smoke test is prepared but has not yet completed in this verification pass.
+verified scores are from the scaled synthetic benchmark. A compute-container
+smoke test also executes the official MILo functional mesh path and verifies
+nonzero gradients through the extracted mesh.
 
 ---
 
@@ -71,7 +72,9 @@ distance metrics remain mixed.
 
 - `method_vertices`, `method_faces`: proposed mesh.
 - `baseline_vertices`, `baseline_faces`: optional baseline mesh.
-- `target_points`: target surface samples used only by evaluation.
+- `target_points`: legacy traceability field. The default evaluator
+  regenerates fixed benchmark targets from `data/` instead of trusting this
+  method-authored array.
 - `gaussian_centers`: Gaussian primitive centers used to report primitive
   budget.
 
@@ -869,12 +872,55 @@ matching `scoring/reference.json`.
 
 </details>
 
+### Iteration 3: gpt-5.5
+- **Milestone**: `core_claim` | **Status**: done
+- **Working time**: 18m | **GPU**: 0.2h
+- **Jobs**: 17 total (15 completed, 2 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-06-12 19:26] - core_claim
+- Job `43c3a48c-63e` completed the shifted synthetic extension sweep.
+- The shifted candidates did not support `core_claim_plus`: the selected
+  candidate scored F@0.05 `0.3081` versus baseline `0.3113`, with worse
+  Chamfer and a denser mesh.
+- Restored `scripts/run.sh` to the verified core reproduction path and kept the
+  final milestone at `core_claim`.
+
+### [2026-06-12 19:15] - core_claim
+- Job `d8530e43-002` completed with exit code 0 in the packaged container.
+- The job reran the official MILo smoke path and the scaled default benchmark,
+  regenerated `scores.json`, `scores_train.json`, and `scores_test.json`, and
+  finished with `python validate.py --compare` passing.
+- Split the stable core reproduction into `scripts/run_core.sh` so
+  `scripts/reproduce.sh` remains a durable end-to-end entry point while the
+  next job attempts a shifted-setting extension.
+
+### [2026-06-12 19:07] - core_claim
+- Audited the continued workspace after milestone reset.
+- Confirmed `eval/` remains independent from `method/`, existing scores pass
+  `python validate.py --compare`, and the method code implements the
+  recognizable MILo mesh-in-the-loop computation at reduced scale.
+- Fixed the reusable reproduction path so `scripts/run.sh` again runs the
+  official MILo smoke test, default scaled method, evaluation, train/test
+  scoring, and validation instead of an exploratory shifted sweep.
+
+### [2026-06-12 18:53] - core_claim
+- Verified the official MILo functional smoke path in the compute container.
+- Ran the scaled image-supervised MILo benchmark end to end.
+- `milo_core` improved paper-style F-score over the post-hoc SDF baseline on
+  the default synthetic full-scene setting while using the same Gaussian count
+  and fewer mesh faces.
+
+</details>
+
 
 ---
 
 # Reproduction Milestones
 
-**Current: method_runs**
+**Current: core_claim**
 
 ## Stop Justification
-- Completed at milestone `method_runs`.
+- Completed at milestone `core_claim`.
