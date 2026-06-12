@@ -1,8 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: submit
-gpus: 1
+action: done
+gpus: 0
 test: true
 milestone: core_claim
-notes: "Audit fixes applied; rerun official MILo smoke, sealed target evaluation, train/test scoring, and validate.py --compare inside the packaged environment."
+notes: "Core claim restored and verified by job 0221478d-34d: official MILo smoke, scaled faithful method, standalone/default/train/test evaluation, and validate.py --compare all completed successfully."
