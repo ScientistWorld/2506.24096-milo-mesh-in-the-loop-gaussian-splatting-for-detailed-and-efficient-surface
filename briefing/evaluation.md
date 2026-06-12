@@ -5,7 +5,9 @@
 
 - `method_vertices`, `method_faces`: proposed mesh.
 - `baseline_vertices`, `baseline_faces`: optional baseline mesh.
-- `target_points`: target surface samples used only by evaluation.
+- `target_points`: legacy traceability field. The default evaluator
+  regenerates fixed benchmark targets from `data/` instead of trusting this
+  method-authored array.
 - `gaussian_centers`: Gaussian primitive centers used to report primitive
   budget.
 

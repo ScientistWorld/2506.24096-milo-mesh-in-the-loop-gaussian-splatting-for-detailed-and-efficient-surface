@@ -28,6 +28,10 @@
 
 ## Results
 
+- Current turn audit found the workspace had been reset to a `method_runs`
+  action state despite existing completed `core_claim` artifacts. The milestone
+  file now again reflects the verified `core_claim`, and the next submitted job
+  is a fixed shifted-setting extension attempt rather than a new claim.
 - Continuation audit on 2026-06-12 reset the working assumption to
   `method_runs` and rechecked the existing claim. The implementation remains a
   scaled reproduction rather than the full official pipeline, but it contains

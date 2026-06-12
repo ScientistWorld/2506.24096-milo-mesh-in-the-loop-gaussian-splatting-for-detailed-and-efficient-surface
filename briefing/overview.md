@@ -7,5 +7,6 @@ the volumetric and surface representations to agree.
 
 This workspace contains the official MILo source tree and a compact synthetic
 benchmark that exercises a scaled mesh-loop reconstruction task. The current
-verified scores are from the scaled synthetic benchmark; the official MILo GPU
-smoke test is prepared but has not yet completed in this verification pass.
+verified scores are from the scaled synthetic benchmark. A compute-container
+smoke test also executes the official MILo functional mesh path and verifies
+nonzero gradients through the extracted mesh.
