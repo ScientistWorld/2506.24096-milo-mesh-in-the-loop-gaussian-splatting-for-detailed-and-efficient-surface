@@ -47,14 +47,20 @@ therefore useful as a lightweight benchmark scaffold, not as sufficient
 evidence for the paper's full `core_claim`.
 
 The current pushed-forward reproduction attempt is
-`method/milo_core/image_milo.py`. It is still scaled to synthetic orthographic
-depth/opacity observations, but it moves the training signal back to rendered
-observations rather than direct target-surface distances. It first optimizes a
-compact Gaussian primitive set against the synthetic observations, then runs
-the mesh-in-the-loop phase with nine pivots per Gaussian, Delaunay
+`method/milo_core/faithful_milo.py`, which is called by `scripts/method.sh`.
+It is still scaled to synthetic orthographic RGB/depth/normal observations,
+but it moves the training signal back to rendered observations rather than
+direct target-surface distances. It first optimizes a compact Gaussian
+primitive set against the synthetic observations, then runs the mesh-in-the-loop
+phase with nine rotated pivots per selected Gaussian, Delaunay
 tetrahedralization, trainable SDF values, differentiable marching tetrahedra,
-and rendered mesh/Gaussian consistency losses. The submitted CPU test job must
-finish and produce improving scores before this can justify `core_claim`.
+and rendered mesh/Gaussian consistency losses.
+
+This scaled path supports a narrow `core_claim`: on the default synthetic
+full-scene benchmark it improves the paper-style F-score and compactness over a
+post-hoc SDF extraction baseline at the same Gaussian budget. It does not
+reproduce the full paper-scale Tanks & Temples/DTU tables, and secondary
+distance metrics remain mixed.
 
 ---
 
@@ -837,12 +843,38 @@ matching `scoring/reference.json`.
 
 </details>
 
+### Iteration 2: gpt-5.5
+- **Milestone**: `core_claim` | **Status**: done
+- **Working time**: 7m | **GPU**: 0.0h
+- **Jobs**: 15 total (13 completed, 2 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-06-12 18:55] - core_claim
+- Job `0221478d-34d` completed successfully inside the packaged container.
+- Verified official MILo smoke plus the faithful scaled image-supervised reproduction end to end.
+- `milo_core` beat the posthoc SDF baseline on F@0.05/F@0.03 and mesh compactness with the same Gaussian count; `python validate.py --compare` passed.
+
+### [2026-06-12 18:49] - core_claim
+- Continued from a reset working milestone of `method_runs` and audited the existing implementation, evaluation, and deliverables.
+- Fixed audit issues: sealed the default evaluator target, updated stale verification/method docs, corrected stale scoring constraints, and separated paper-reported T&T reference context from synthetic calibration targets.
+- Restored `core_claim` narrowly: the scaled MILo path implements recognizable mesh-in-the-loop Gaussian pivot/SDF/marching-tetrahedra optimization and improves primary F-score plus compactness over the post-hoc baseline on the default synthetic benchmark.
+
+### [2026-06-12 18:45] - core_claim
+- Validated the official MILo mesh path smoke test: Gaussian pivots, Delaunay tetrahedra, differentiable marching tetrahedra, and nonzero gradients to Gaussian and SDF variables.
+- Ran the faithful scaled image-supervised MILo benchmark on the synthetic thin-detail scene.
+- Reproduced the central claim on the scored default setting: MILo improves the paper-style F@0.05 surface score over the posthoc SDF baseline while using the same 72 Gaussian budget and fewer mesh faces.
+- `python validate.py --compare` passes with matching score/reference structure and clean eval/method separation.
+
+</details>
+
 
 ---
 
 # Reproduction Milestones
 
-**Current: method_runs**
+**Current: core_claim**
 
 ## Stop Justification
-- Completed at milestone `method_runs`.
+- Completed at milestone `core_claim`.

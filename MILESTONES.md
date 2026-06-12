@@ -21,4 +21,4 @@
 - `python validate.py --compare` passes with matching score/reference structure and clean eval/method separation.
 
 ## Stop Justification
-- Stopping at `core_claim`: the packaged environment is runnable and validated, while higher milestones would require an additional successful setting beyond the remaining efficient scope.
+- Completed at milestone `core_claim`.
