@@ -4,6 +4,14 @@
 
 ## Progress Log
 
+### [2026-06-12 19:26] - core_claim
+- Job `43c3a48c-63e` completed the shifted synthetic extension sweep.
+- The shifted candidates did not support `core_claim_plus`: the selected
+  candidate scored F@0.05 `0.3081` versus baseline `0.3113`, with worse
+  Chamfer and a denser mesh.
+- Restored `scripts/run.sh` to the verified core reproduction path and kept the
+  final milestone at `core_claim`.
+
 ### [2026-06-12 19:15] - core_claim
 - Job `d8530e43-002` completed with exit code 0 in the packaged container.
 - The job reran the official MILo smoke path and the scaled default benchmark,
@@ -30,5 +38,6 @@
   and fewer mesh faces.
 
 ## Stop Justification
-- Not stopped; current work is submitting a shifted synthetic extension sweep
-  to test whether the reproduction can reach `core_claim_plus`.
+- Stopping at `core_claim`. The core path has been verified in the packaged
+  container, and the attempted shifted extension did not reproduce the claim on
+  an additional setting.

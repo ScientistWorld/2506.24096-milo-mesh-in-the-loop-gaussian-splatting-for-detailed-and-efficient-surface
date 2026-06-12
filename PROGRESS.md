@@ -65,6 +65,14 @@
 - `scripts/reproduce.sh` now calls `scripts/run_core.sh`, which preserves the
   verified core reproduction path. `scripts/run.sh` is being used as the active
   job script for the next shifted-setting extension sweep.
+- Shifted extension job `43c3a48c-63e` completed successfully, but no candidate
+  supported `core_claim_plus`. The selected `loose_support` candidate scored
+  F@0.05 `0.3081` versus baseline `0.3113`, Chamfer `0.0931` versus `0.0785`,
+  and produced a denser mesh at 1686/2273 vertices/faces versus 1155/1982. The
+  compact candidate reduced faces but also dropped F@0.05 to `0.2563`.
+- After the shifted result, `scripts/run.sh` was restored to the verified core
+  path. The final scored target remains the default
+  `synthetic_surface_reconstruction` experiment only.
 - In job `0221478d-34d`, the official smoke path produced 288 pivots, 1689
   tetrahedra, a 332-vertex/648-face mesh, and nonzero gradients to Gaussian and
   SDF variables. The scored default benchmark reproduced the narrow core claim:
@@ -128,8 +136,9 @@
 ## Remaining
 
 - Higher milestones would require reproducing the claim on an additional
-  setting, preferably the shifted synthetic condition or a tiny public
-  COLMAP-style scene.
+  setting. The shifted synthetic condition was attempted in job
+  `43c3a48c-63e` but did not beat the posthoc baseline, so a future extension
+  should use a different setting or improved hyperparameters.
 - The official smoke path still uses the SciPy Delaunay fallback; replacing it
   with the real Tetra-NeRF triangulation extension would improve fidelity.
 - Chamfer and Hausdorff remain worse than the posthoc baseline on the default
@@ -139,7 +148,7 @@
 ## Issues
 
 - No blocking issue remains for the packaged `core_claim` environment after job
-  `0221478d-34d`; the container-side smoke, method, evaluation, train/test
+  `d8530e43-002`; the container-side smoke, method, evaluation, train/test
   scoring, and validation all completed with exit code 0.
 - Local Python on the login node lacks the CUDA extension stack, so official
   runtime checks must run through the submitted container job.
