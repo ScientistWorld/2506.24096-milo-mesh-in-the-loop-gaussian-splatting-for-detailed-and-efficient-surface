@@ -19,5 +19,10 @@
 - The faithful scaled method was worse than the posthoc baseline on the primary geometry metrics, so `core_claim` is not claimed.
 - Updated the faithful path to use conservative Gaussian-geometry learning rates, a stronger SDF learning rate, and best-internal-mesh artifact selection before resubmitting.
 
+### [2026-06-12 18:32] - none
+- Job `62ccbb30-2cf` improved default-setting F-scores over the posthoc baseline but still missed the primary Chamfer metric and failed on the shifted setting.
+- Added Gaussian-render face consistency filtering, requiring two supported views per kept face, to reduce unsupported geometry without using evaluation targets.
+- Resubmitting before raising any milestone.
+
 ## Stop Justification
 - Not stopped; next action is a submitted verification job.

@@ -216,6 +216,45 @@ def consistency_loss(mesh: dict[str, torch.Tensor], gaussian: dict[str, torch.Te
     return depth + 0.35 * normal
 
 
+def filter_faces_by_render_consistency(
+    verts: torch.Tensor,
+    faces: torch.Tensor,
+    gaussian_render: dict[str, torch.Tensor],
+    resolution: int,
+    depth_tolerance: float,
+    opacity_threshold: float,
+    min_views: int,
+) -> torch.Tensor:
+    """Drop mesh faces unsupported by the current Gaussian render.
+
+    This mirrors MILo's mesh-in-the-loop assumption that the extracted surface
+    should stay consistent with the optimized Gaussian field. It is deliberately
+    independent of target/evaluation points.
+    """
+    if faces.numel() == 0:
+        return faces
+    with torch.no_grad():
+        centroids = verts[faces].mean(dim=1)
+        support = torch.zeros((faces.shape[0],), device=verts.device, dtype=torch.int64)
+        scale = (resolution - 1) / 2.10
+        for view_idx, axes in enumerate(camera_axes()):
+            x_axis, y_axis, z_axis = axes
+            px = torch.round((centroids[:, x_axis] + 1.05) * scale).long()
+            py = torch.round((centroids[:, y_axis] + 1.05) * scale).long()
+            in_bounds = (px >= 0) & (px < resolution) & (py >= 0) & (py < resolution)
+            px = px.clamp(0, resolution - 1)
+            py = py.clamp(0, resolution - 1)
+            opacity = gaussian_render["opacity"][view_idx, py, px].detach()
+            depth = gaussian_render["depth"][view_idx, py, px].detach()
+            z = centroids[:, z_axis]
+            consistent = in_bounds & (opacity > opacity_threshold) & ((z - depth).abs() < depth_tolerance)
+            support += consistent.to(torch.int64)
+        keep = support >= min_views
+        if keep.any():
+            return faces[keep]
+        return faces
+
+
 def select_surface_gaussians(importance: torch.Tensor, opacities: torch.Tensor, n: int) -> torch.Tensor:
     score = importance + 0.05 * opacities.detach().flatten()
     n = min(n, score.numel())
@@ -318,6 +357,16 @@ def run(args: argparse.Namespace) -> dict:
         verts, faces = marching_tetrahedra(pivots, sdf, tets)
         faces = filter_large_edge_faces(verts, faces, args.max_edge)
         verts, faces = compact_mesh(verts, faces)
+        faces = filter_faces_by_render_consistency(
+            verts,
+            faces,
+            gaussian,
+            args.image_resolution,
+            args.face_depth_tolerance,
+            args.face_opacity_threshold,
+            args.face_min_views,
+        )
+        verts, faces = compact_mesh(verts, faces)
 
         gaussian_loss = image_loss(gaussian, target)
         normal_reg = (1.0 - (gaussian["normal"] * finite_difference_normals(gaussian)).sum(dim=1)).mean()
@@ -388,6 +437,16 @@ def run(args: argparse.Namespace) -> dict:
         final_verts, final_faces = marching_tetrahedra(pivots, sdf, tets)
         final_faces = filter_large_edge_faces(final_verts, final_faces, args.max_edge)
         final_verts, final_faces = compact_mesh(final_verts, final_faces)
+        final_faces = filter_faces_by_render_consistency(
+            final_verts,
+            final_faces,
+            gaussian,
+            args.image_resolution,
+            args.face_depth_tolerance,
+            args.face_opacity_threshold,
+            args.face_min_views,
+        )
+        final_verts, final_faces = compact_mesh(final_verts, final_faces)
         if best_payload is None:
             verts, faces, selected_sdf = final_verts, final_faces, sdf.detach().clone()
             best_step = args.steps - 1
@@ -435,6 +494,9 @@ def run(args: argparse.Namespace) -> dict:
         "selected_mesh_score": None if best_score == float("inf") else best_score,
         "selected_mesh_image_loss": best_mesh_image_loss,
         "selected_mesh_consistency_loss": best_consistency_loss,
+        "face_depth_tolerance": args.face_depth_tolerance,
+        "face_opacity_threshold": args.face_opacity_threshold,
+        "face_min_views": args.face_min_views,
         "pretrain_history": pre_history,
         "history": history,
     }
@@ -474,6 +536,9 @@ def main() -> None:
     parser.add_argument("--scale-prior-weight", type=float, default=0.04)
     parser.add_argument("--sdf-prior-weight", type=float, default=0.006)
     parser.add_argument("--face-penalty-weight", type=float, default=0.015)
+    parser.add_argument("--face-depth-tolerance", type=float, default=0.16)
+    parser.add_argument("--face-opacity-threshold", type=float, default=0.04)
+    parser.add_argument("--face-min-views", type=int, default=2)
     parser.add_argument("--seed", type=int, default=7)
     run(parser.parse_args())
 

@@ -40,6 +40,10 @@
   0.0858 and F@0.05 0.294; on the shifted setting `milo_core` scored Chamfer
   0.0949 and F@0.05 0.236 versus the baseline's Chamfer 0.0795 and F@0.05
   0.328.
+- GPU test job `62ccbb30-2cf` completed after the optimizer fix. The default
+  setting improved F@0.05 from 0.294 baseline to 0.319 and F@0.03 from 0.094 to
+  0.128 with the same 72-Gaussian budget, but primary Chamfer was still worse
+  at 0.0886 versus 0.0858. The shifted setting remained below baseline.
 - The smoke job used the SciPy Delaunay fallback, so the current milestone
   remains `none`; it validates packaging of a narrow official Python path, not
   the full paper algorithm.
@@ -137,6 +141,10 @@
   writes the best mesh under the method's rendered image/consistency objective,
   avoiding final-iteration topology noise without using target surface distance
   as a training or selection signal.
+- After job `62ccbb30-2cf`, the method adds a Gaussian-render consistency face
+  filter and now requires support from two rendered views before keeping a mesh
+  face. This targets the remaining Chamfer/Hausdorff regression from unsupported
+  extra geometry while still avoiding target-point supervision.
 
 ## Deviations from Paper
 

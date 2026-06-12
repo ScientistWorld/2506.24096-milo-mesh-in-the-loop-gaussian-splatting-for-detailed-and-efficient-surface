@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: true
 milestone: none
-notes: "Rerun official MILo smoke and faithful scaled MILo after optimizer fixes: conservative Gaussian geometry LR, stronger SDF LR, and best internal mesh selection."
+notes: "Rerun faithful scaled MILo with Gaussian-render face consistency filtering to remove unsupported mesh geometry and improve primary Chamfer."

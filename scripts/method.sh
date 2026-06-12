@@ -22,4 +22,7 @@ python method/milo_core/faithful_milo.py \
   --geom-lr "${MILO_GEOM_LR:-0.0015}" \
   --sdf-lr "${MILO_SDF_LR:-0.040}" \
   --max-edge "${MILO_MAX_EDGE:-0.28}" \
+  --face-depth-tolerance "${MILO_FACE_DEPTH_TOLERANCE:-0.16}" \
+  --face-opacity-threshold "${MILO_FACE_OPACITY_THRESHOLD:-0.04}" \
+  --face-min-views "${MILO_FACE_MIN_VIEWS:-2}" \
   --seed "${MILO_SEED:-7}"
