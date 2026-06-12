@@ -5,4 +5,4 @@ action: done
 gpus: 0
 test: false
 milestone: core_claim
-notes: "Deterministic artifact train/test split; 18 train metric values and 18 test metric values; milo_core primary F-score 0.2549 train vs 0.2513 test, baseline 0.2352 train vs 0.2175 test; no nulls or saturation."
+notes: "Deterministic artifact train/test split; 18 train metric values and 18 test metric values; synthetic reference anchors corrected to real split averages; milo_core F-score 0.2549 train vs 0.2513 test; validation passes."

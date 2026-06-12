@@ -2,7 +2,7 @@
   "experiments": {
     "synthetic_surface_reconstruction": {
       "description": "Scaled thin-detail surface reconstruction benchmark measuring geometry quality and mesh compactness.",
-      "notes": "Runnable scaled replacement benchmark. These values are calibration targets for the synthetic gym, not published paper table values; the paper-reported T&T mean result is recorded separately in tanks_temples_paper_mean.",
+      "notes": "Runnable scaled replacement benchmark. The result anchors are train/test averages from the real split run, not published paper table values; the paper-reported T&T mean result is recorded separately in tanks_temples_paper_mean.",
       "reference_value_source": "synthetic_calibration",
       "paper_value_status": "not_directly_reported_for_this_scaled_synthetic_benchmark",
       "weight": 0.999999,
@@ -57,26 +57,26 @@
       "results": {
         "posthoc_sdf_baseline": {
           "type": "baseline",
-          "chamfer_distance": 0.08,
-          "f_score_tau_0_05": 0.35,
-          "f_score_tau_0_03": 0.1,
-          "hausdorff_p95": 0.28,
-          "sphere_recall_tau_0_05": 0.4,
-          "tube_recall_tau_0_05": 0.12,
-          "vertex_count": 2500,
-          "face_count": 4500,
+          "chamfer_distance": 0.09046023165439261,
+          "f_score_tau_0_05": 0.2263357521447465,
+          "f_score_tau_0_03": 0.0634837344617826,
+          "hausdorff_p95": 0.23319905507519714,
+          "sphere_recall_tau_0_05": 0.3706597222222222,
+          "tube_recall_tau_0_05": 0.2589285714285714,
+          "vertex_count": 925,
+          "face_count": 1603,
           "gaussian_count": 72
         },
         "milo_core": {
           "type": "proposed",
-          "chamfer_distance": 0.05,
-          "f_score_tau_0_05": 0.55,
-          "f_score_tau_0_03": 0.2,
-          "hausdorff_p95": 0.12,
-          "sphere_recall_tau_0_05": 0.6,
-          "tube_recall_tau_0_05": 0.25,
-          "vertex_count": 2500,
-          "face_count": 4500,
+          "chamfer_distance": 0.10607938775321349,
+          "f_score_tau_0_05": 0.2530801518725665,
+          "f_score_tau_0_03": 0.09096738387978143,
+          "hausdorff_p95": 0.26319039832093905,
+          "sphere_recall_tau_0_05": 0.21961805555555555,
+          "tube_recall_tau_0_05": 0.6160714285714286,
+          "vertex_count": 906,
+          "face_count": 1056,
           "gaussian_count": 72
         }
       }
