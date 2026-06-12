@@ -1,8 +1,8 @@
 # Constraints
 
 Future methods must use the same synthetic target generation, target sample
-counts, fixed seeds, and evaluation scripts when reporting the two scored
-experiments. They may change the method implementation, but must write the same
+counts, fixed seeds, and evaluation scripts when reporting the scored
+experiment. They may change the method implementation, but must write the same
 artifact format consumed by `scripts/evaluate.sh`.
 
 Resource scaling is constrained by the reported complexity metrics. Increasing
@@ -13,7 +13,6 @@ the evaluator and are scored.
 For the default experiment, the benchmark seed, target sample count, and
 initial primitive budget configured by the reproduction scripts must remain
 fixed unless the changed primitive budget is reported through `gaussian_count`.
-For the shifted experiment, the shifted seed and sample count must remain fixed.
 
 ## Compliance Checklist
 

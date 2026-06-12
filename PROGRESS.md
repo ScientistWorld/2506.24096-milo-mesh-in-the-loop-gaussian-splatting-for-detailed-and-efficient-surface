@@ -28,6 +28,17 @@
 
 ## Results
 
+- Continuation audit on 2026-06-12 reset the working assumption to
+  `method_runs` and rechecked the existing claim. The implementation remains a
+  scaled reproduction rather than the full official pipeline, but it contains
+  the identifiable MILo computation and the current scores support a narrow
+  `core_claim` on primary F-score plus compactness.
+- Audit fixes made this turn: default evaluation now regenerates the fixed
+  target from `data/` instead of trusting artifact labels; stale
+  `VERIFICATION.md`, `briefing/method.md`, and `scoring/CONSTRAINTS.md`
+  language was updated; `reference.json` now includes a separate
+  paper-reported Tanks & Temples mean reference from Tables 1 and 2.
+
 - GPU smoke job `6693d833-c41` completed successfully. It generated 216 pivots,
   1197 Delaunay tetrahedra, a 247-vertex/482-face mesh, and nonzero gradients
   to both Gaussian centers and SDF values.

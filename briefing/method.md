@@ -18,11 +18,17 @@ therefore useful as a lightweight benchmark scaffold, not as sufficient
 evidence for the paper's full `core_claim`.
 
 The current pushed-forward reproduction attempt is
-`method/milo_core/image_milo.py`. It is still scaled to synthetic orthographic
-depth/opacity observations, but it moves the training signal back to rendered
-observations rather than direct target-surface distances. It first optimizes a
-compact Gaussian primitive set against the synthetic observations, then runs
-the mesh-in-the-loop phase with nine pivots per Gaussian, Delaunay
+`method/milo_core/faithful_milo.py`, which is called by `scripts/method.sh`.
+It is still scaled to synthetic orthographic RGB/depth/normal observations,
+but it moves the training signal back to rendered observations rather than
+direct target-surface distances. It first optimizes a compact Gaussian
+primitive set against the synthetic observations, then runs the mesh-in-the-loop
+phase with nine rotated pivots per selected Gaussian, Delaunay
 tetrahedralization, trainable SDF values, differentiable marching tetrahedra,
-and rendered mesh/Gaussian consistency losses. The submitted CPU test job must
-finish and produce improving scores before this can justify `core_claim`.
+and rendered mesh/Gaussian consistency losses.
+
+This scaled path supports a narrow `core_claim`: on the default synthetic
+full-scene benchmark it improves the paper-style F-score and compactness over a
+post-hoc SDF extraction baseline at the same Gaussian budget. It does not
+reproduce the full paper-scale Tanks & Temples/DTU tables, and secondary
+distance metrics remain mixed.

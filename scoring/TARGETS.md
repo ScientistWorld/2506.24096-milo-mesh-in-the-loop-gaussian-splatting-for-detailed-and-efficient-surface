@@ -4,8 +4,10 @@
 
 Optimize geometric reconstruction of the scaled thin-detail surface.
 
-- Primary benefit: increase `f_score_tau_0_05`, matching the paper's main
-  Tanks & Temples full-scene reconstruction metric.
+- Primary benefit: increase `f_score_tau_0_05`, using the same kind of
+  reconstruction-quality quantity as the paper's Tanks & Temples F-score. The
+  reference target in `reference.json` is a synthetic calibration anchor, not a
+  published paper number.
 - Secondary benefits: reduce `chamfer_distance`, increase
   `f_score_tau_0_03`, and reduce `hausdorff_p95`.
 - Constraints: keep `vertex_count`, `face_count`, and `gaussian_count` low

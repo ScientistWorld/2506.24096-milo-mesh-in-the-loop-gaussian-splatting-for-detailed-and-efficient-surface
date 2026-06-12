@@ -1,54 +1,37 @@
 # Verification Report
 
-## Initial Assessment
+## Current Assessment
 
-The workspace did not substantiate the claimed `core_claim_plus` state at
-verification time. `MILESTONES.md`, `action.yaml`, and the existing progress
-notes had already downgraded the reproduction to `none` after an integrity
-audit. The repository contains a structurally valid scaled synthetic benchmark
-and the official MILo source tree, but the scored results are not from a
-completed image-supervised MILo run.
+The workspace contains a runnable scaled MILo reproduction and the official
+MILo source tree. The active method path is
+`method/milo_core/faithful_milo.py`, called by `scripts/method.sh`.
 
-## Issues Found
+The implementation is not a full paper-scale reproduction. It replaces real
+COLMAP scenes and CUDA/nvdiffrast rendering with deterministic synthetic
+orthographic RGB/depth/normal observations and lightweight differentiable
+renderers. However, the core MILo computation is recognizable: Gaussian
+importance selection, rotated Gaussian pivots, Delaunay tetrahedra, trainable
+per-pivot SDF values, differentiable marching tetrahedra, and mesh/Gaussian
+consistency losses.
 
-- critical: `core_claim_plus` is not justified by the current artifacts. The
-  scored synthetic implementation is a useful benchmark scaffold, but it omits
-  the paper's full image-trained Gaussian-splat pipeline and rendered
-  mesh-consistency optimization.
-- critical: the container definition contained a scheduler-host-specific
-  `%files` source path. That would break a fresh container build outside this
-  exact workspace location.
-- minor: generated Python `__pycache__` files were present under `method/`.
-- minor: `reference.json` used synthetic calibration targets without explicitly
-  stating that those values are not paper-reported table values.
+## Audit Fixes Applied
 
-## Fixes Applied
-
-- Kept the milestone at `none` rather than restoring the unsupported
-  `core_claim_plus` claim.
-- Removed the host-specific `%files` entry from `environment/container.def` and
-  clarified that the optional Tetra-NeRF extension install is skipped unless a
-  future portable build provides that source under `/opt`.
-- Removed generated Python cache directories under `method/`.
-- Added notes to `scoring/reference.json` explaining that the runnable
-  reference values are scaled synthetic calibration targets, with published
-  paper numbers preserved only as context.
-- Made `reference.json` experiment descriptions task-focused rather than
-  method-specific.
-- Re-ran `python validate.py --compare`; scoring and separation checks pass.
+- Updated stale method documentation to point at `faithful_milo.py`.
+- Changed the default evaluator to regenerate the fixed synthetic target from
+  `data/` instead of trusting method-authored `target_points` in the artifact.
+- Added a paper-reported Tanks & Temples mean reference experiment from Tables
+  1 and 2, while keeping the runnable synthetic benchmark marked as a scaled
+  replacement.
+- Narrowed the claim language: the current evidence supports primary
+  F-score/compactness improvement, not a broad improvement across every
+  geometry metric.
 
 ## Final Judgment
 
-This workspace is partially usable as a scaled synthetic surface-reconstruction
-gym, including reusable evaluation code, train/test score slices, compactness
-constraints, and method-agnostic experiment documentation. It is not ready to
-be accepted as a reproduction of MILo's paper-level core claim. A future
-iteration would need to run the actual official image-supervised MILo pipeline,
-or at minimum a faithful scaled version of that full training procedure, before
-claiming `method_runs` or higher.
+Milestone: `core_claim`, narrowly scoped.
 
-- Milestone: none
-- Ready for gym use: partial
-- Confidence: high
-- Key limitation: scored results come from a scaled synthetic scaffold, not a
-  completed official MILo reproduction.
+The default scored experiment supports the central MILo idea at reduced scale:
+the mesh-in-the-loop method improves F@0.05 and F@0.03 over a post-hoc SDF
+baseline while holding `gaussian_count` fixed and reducing mesh faces. Chamfer
+and Hausdorff are worse, so higher milestones require additional settings or
+stronger secondary-metric results.

@@ -4,6 +4,11 @@
 
 ## Progress Log
 
+### [2026-06-12 18:49] - core_claim
+- Continued from a reset working milestone of `method_runs` and audited the existing implementation, evaluation, and deliverables.
+- Fixed audit issues: sealed the default evaluator target, updated stale verification/method docs, corrected stale scoring constraints, and separated paper-reported T&T reference context from synthetic calibration targets.
+- Restored `core_claim` narrowly: the scaled MILo path implements recognizable mesh-in-the-loop Gaussian pivot/SDF/marching-tetrahedra optimization and improves primary F-score plus compactness over the post-hoc baseline on the default synthetic benchmark.
+
 ### [2026-06-12 18:45] - core_claim
 - Validated the official MILo mesh path smoke test: Gaussian pivots, Delaunay tetrahedra, differentiable marching tetrahedra, and nonzero gradients to Gaussian and SDF variables.
 - Ran the faithful scaled image-supervised MILo benchmark on the synthetic thin-detail scene.

@@ -10,6 +10,13 @@ from pathlib import Path
 import numpy as np
 from scipy.spatial import cKDTree
 
+from data.synthetic_milo.surface import sample_target_surface
+
+TARGET_SPECS = {
+    "synthetic_surface_reconstruction": {"points": 1600, "seed": 10},
+    "synthetic_surface_reconstruction_shifted": {"points": 1600, "seed": 16},
+}
+
 
 def chamfer(a: np.ndarray, b: np.ndarray) -> float:
     if len(a) == 0 or len(b) == 0:
@@ -72,6 +79,24 @@ def sample_mesh_surface(vertices: np.ndarray, faces: np.ndarray, n: int = 2400) 
     return np.concatenate(samples, axis=0)
 
 
+def target_points_for_experiment(experiment: str, artifact_data: np.lib.npyio.NpzFile) -> np.ndarray:
+    """Return the fixed benchmark target, regenerating it outside method code.
+
+    Older artifacts include target_points for traceability, but the evaluator
+    should not trust method-authored labels. Regenerating the target here keeps
+    scripts/evaluate.sh sealed in the same spirit as eval/train and eval/test.
+    """
+    if experiment in TARGET_SPECS:
+        spec = TARGET_SPECS[experiment]
+        return sample_target_surface(spec["points"], spec["seed"]).detach().cpu().numpy()
+    if "target_points" not in artifact_data:
+        raise ValueError(
+            f"No fixed target specification is registered for experiment '{experiment}', "
+            "and the artifact does not contain legacy target_points."
+        )
+    return artifact_data["target_points"]
+
+
 def metrics(vertices: np.ndarray, faces: np.ndarray, target: np.ndarray, gaussian_count: int) -> dict:
     surface = sample_mesh_surface(vertices, faces)
     return {
@@ -99,7 +124,7 @@ def main() -> None:
 
     artifact = Path(args.artifact)
     data = np.load(artifact, allow_pickle=True)
-    target = data["target_points"]
+    target = target_points_for_experiment(args.experiment, data)
     gaussian_count = int(data["gaussian_centers"].shape[0]) if "gaussian_centers" in data else 0
     experiment_scores = {
         "results": {
