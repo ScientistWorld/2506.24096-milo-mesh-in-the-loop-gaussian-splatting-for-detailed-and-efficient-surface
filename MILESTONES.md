@@ -63,3 +63,8 @@
 - Setup reached the Tetra-NeRF CMake build, but `nvcc` failed because its temporary output path pointed at a host scratch directory that is not valid inside the container.
 - Updated `environment/setup.sh` to force compiler temporary files under `/tmp` before installing Python packages or CUDA extensions.
 - Resubmitting the official smoke retry; milestone remains `none`.
+
+### [2026-06-12 17:53] - none
+- The next setup retry reached Tetra-NeRF CMake configuration but failed because PyTorch could not infer CUDA architectures without a visible GPU during setup.
+- Added an explicit `TORCH_CUDA_ARCH_LIST` in `environment/setup.sh` for CUDA extension builds.
+- Resubmitting the official MILo smoke retry; milestone remains `none` until the real triangulation extension runs successfully.

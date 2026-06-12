@@ -20,6 +20,10 @@ mkdir -p /tmp
 export TMPDIR=/tmp
 export TEMP=/tmp
 export TMP=/tmp
+# Setup runs on the build/login side, where no GPU may be visible. PyTorch's
+# CUDA extension helper otherwise tries to infer architectures from devices and
+# crashes with an empty list while building the Tetra-NeRF triangulation module.
+export TORCH_CUDA_ARCH_LIST="${TORCH_CUDA_ARCH_LIST:-7.0;7.5;8.0;8.6;8.9;9.0}"
 
 python -m pip install --upgrade pip
 python -m pip install uv

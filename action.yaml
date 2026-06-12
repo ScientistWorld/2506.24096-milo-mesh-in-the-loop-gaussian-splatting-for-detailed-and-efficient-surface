@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: true
 milestone: none
-notes: "Retry official MILo smoke after forcing CUDA extension build temp files to /tmp during setup."
+notes: "Retry official MILo smoke after pinning TORCH_CUDA_ARCH_LIST for Tetra-NeRF CUDA extension setup without visible GPUs."

@@ -47,6 +47,10 @@
   compiler files under a host scratch path that is unavailable inside the
   container. `setup.sh` now exports `TMPDIR`, `TEMP`, and `TMP` as `/tmp` before
   invoking package builds.
+- The following setup attempt reached the Tetra-NeRF CMake configure stage, but
+  failed because PyTorch could not infer CUDA architectures when no GPU was
+  visible during setup. `setup.sh` now pins `TORCH_CUDA_ARCH_LIST` for CUDA
+  extension builds.
 
 ## Remaining
 
@@ -89,6 +93,9 @@
 - CUDA extension builds inherit the scheduler's temp environment unless
   overridden; `setup.sh` now pins temp files to `/tmp` to keep `nvcc` inside the
   container filesystem.
+- CUDA extension setup may run without a visible GPU; `setup.sh` now supplies an
+  explicit architecture list so PyTorch's extension helper does not query absent
+  devices.
 - Full paper-scale T&T/DTU reproduction likely exceeds the remaining 3 GPU-hour
   budget, so the next target is a faithful scaled image-supervised run rather
   than the full benchmark tables.
