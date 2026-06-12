@@ -5,12 +5,12 @@
       "notes": "Runnable scaled replacement benchmark. These values are calibration targets for the synthetic gym, not published paper table values; the paper-reported T&T mean result is recorded separately in tanks_temples_paper_mean.",
       "reference_value_source": "synthetic_calibration",
       "paper_value_status": "not_directly_reported_for_this_scaled_synthetic_benchmark",
-      "weight": 0.55,
+      "weight": 1.0,
       "primary_metric": "f_score_tau_0_05",
       "metrics": {
         "chamfer_distance": {
           "higher_is_better": false,
-          "coefficient": 0.45,
+          "coefficient": -0.45,
           "description": "Bidirectional mean surface distance to the held-out synthetic target samples; retained as a secondary DTU-style geometry check."
         },
         "f_score_tau_0_05": {
@@ -25,8 +25,18 @@
         },
         "hausdorff_p95": {
           "higher_is_better": false,
-          "coefficient": 0.45,
+          "coefficient": -0.45,
           "description": "Robust worst-region surface distance that catches localized holes or outlier geometry."
+        },
+        "sphere_recall_tau_0_05": {
+          "higher_is_better": true,
+          "coefficient": 0.25,
+          "description": "Target-side recall on the smooth majority surface, preventing thin-detail gains from hiding a collapse on the main body."
+        },
+        "tube_recall_tau_0_05": {
+          "higher_is_better": true,
+          "coefficient": 0.45,
+          "description": "Target-side recall on the thin tubular structure, catching methods that game global surface metrics by ignoring the paper-relevant thin detail."
         },
         "vertex_count": {
           "higher_is_better": false,
@@ -51,6 +61,8 @@
           "f_score_tau_0_05": 0.35,
           "f_score_tau_0_03": 0.1,
           "hausdorff_p95": 0.28,
+          "sphere_recall_tau_0_05": 0.4,
+          "tube_recall_tau_0_05": 0.12,
           "vertex_count": 2500,
           "face_count": 4500,
           "gaussian_count": 72
@@ -61,6 +73,8 @@
           "f_score_tau_0_05": 0.55,
           "f_score_tau_0_03": 0.2,
           "hausdorff_p95": 0.12,
+          "sphere_recall_tau_0_05": 0.6,
+          "tube_recall_tau_0_05": 0.25,
           "vertex_count": 2500,
           "face_count": 4500,
           "gaussian_count": 72
@@ -70,32 +84,32 @@
     "tanks_temples_paper_mean": {
       "description": "Paper-reported mean Tanks & Temples surface reconstruction and mesh compactness results from Tables 1 and 2.",
       "notes": "Reference-only context from the paper. The runnable reproduction uses synthetic_surface_reconstruction because full Tanks & Temples training/evaluation exceeds the remaining budget.",
-      "weight": 0.45,
+      "weight": 0.0,
       "primary_metric": "f_score",
       "metrics": {
         "f_score": {
           "higher_is_better": true,
-          "coefficient": 1.0,
+          "coefficient": 0.0,
           "description": "Mean F1-score on the six Tanks & Temples scenes reported in Table 2."
         },
         "gaussian_count_M": {
           "higher_is_better": false,
-          "coefficient": -0.1,
+          "coefficient": 0.0,
           "description": "Mean Gaussian primitive count in millions from Table 1."
         },
         "vertex_count_M": {
           "higher_is_better": false,
-          "coefficient": -0.25,
+          "coefficient": 0.0,
           "description": "Mean output mesh vertex count in millions from Table 1."
         },
         "triangle_count_M": {
           "higher_is_better": false,
-          "coefficient": -0.15,
+          "coefficient": 0.0,
           "description": "Mean output mesh triangle count in millions from Table 1."
         },
         "mesh_size_MB": {
           "higher_is_better": false,
-          "coefficient": -0.05,
+          "coefficient": 0.0,
           "description": "Mean output mesh storage size in MB from Table 1."
         }
       },

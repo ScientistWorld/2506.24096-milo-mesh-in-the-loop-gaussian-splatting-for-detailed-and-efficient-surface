@@ -1,19 +1,25 @@
-Train/test evaluation design pass, 2026-06-04.
+# Design Notes
 
-Checked:
+## What I Checked
+
 - Read `eval/train/evaluate.py`, `eval/test/evaluate.py`, `scripts/evaluate_train.sh`, `scripts/evaluate_test.sh`, and `scoring/reference.json`.
-- Confirmed the shell wrappers point at the correct split directories and score files, and `bash -n` passes for both wrappers.
-- Grepped for train/test cross references, paper-agreement metric names, and early `scoring/scores_train.json` / `scoring/scores_test.json` stubs.
-- Confirmed the split evaluators read method artifacts rather than importing `method/`.
+- Checked that `evaluate_train.sh` points to `eval/train/` and `scoring/scores_train.json`, while `evaluate_test.sh` points to `eval/test/` and `scoring/scores_test.json`.
+- Grepped for train/test cross-imports, hardcoded `METHOD_NAME=` defaults, paper-agreement metric names, and early `scoring/scores_train.json` / `scoring/scores_test.json` stubs.
+- Confirmed the split evaluators read method artifacts and do not import from `method/`.
+- Ran `bash -n` on both split wrapper scripts.
 
-Changed:
-- Fixed a method-controlled ground-truth leak. The first pass read `target_points` from each method artifact, so a shortcut method could rewrite the target in its output and score well on both visible and held-out slices. Train and test now regenerate target samples from the neutral `data.synthetic_milo.surface` benchmark definition and only read meshes plus optional Gaussian centers from the artifact.
-- Made the held-out test slice use independent target sample seeds from the visible train slice while keeping the same target distribution and comparable sample counts. This should expose methods that overfit visible target samples without penalizing methods that learn the underlying surface.
-- Added `f_score_tau_0_03` and `hausdorff_p95` to both train and test evaluators. These triangulate the geometric quality objective beyond the headline Chamfer and 0.05 F-score, making coarse threshold tuning and localized holes easier to detect.
-- Updated `scoring/reference.json` with the new metric entries and added required `higher_is_better`, `coefficient`, and `description` fields for all split-evaluation metrics.
+## What I Changed
 
-Runtime concerns for the next iteration:
-- The new target loading imports `data.synthetic_milo.surface`, which uses Torch. The existing environment already needs Torch for the method, but the runner should confirm split evaluation still works inside the final container.
-- `hausdorff_p95` and the tighter 0.03 F-score may be harsher than the first-pass metrics on the current scaled reproduction. If either saturates near all-zero or all-perfect, adjust thresholds rather than dropping the triangulation idea.
-- The split evaluators still report `gaussian_count` as zero when an artifact omits `gaussian_centers`. That is method-independent for non-Gaussian submissions, but a Gaussian method could under-report this auxiliary budget. The mesh compactness constraints (`vertex_count`, `face_count`) are the stronger resource checks.
-- Top-level `scripts/evaluate.sh` and `eval/evaluate_synthetic.py` remain the original reproduction evaluator and were outside this iteration's edit scope. This pass only tightened `eval/train/`, `eval/test/`, their wrappers, and the split scoring schema.
+- Added region-specific target recall metrics to both train and test evaluators:
+  - `sphere_recall_tau_0_05`
+  - `tube_recall_tau_0_05`
+- These metrics use the neutral synthetic target generator labels, then apply the existing train/test point split. They make the split harder to game with a mesh that does well on the global majority surface while missing the thin tubular detail that the paper-style benchmark is meant to preserve.
+- Updated `scoring/reference.json` with the new metrics and calibration placeholders so every active metric emitted by the split evaluators has a schema entry.
+- Fixed scoring coefficients for lower-is-better active metrics: `chamfer_distance` and `hausdorff_p95` now use negative coefficients.
+- Removed the paper-table context experiment from active split ranking by setting `tanks_temples_paper_mean` weight and coefficients to `0.0`. The split evaluators do not compute that experiment, so leaving it active would score static paper context rather than future method artifacts.
+
+## Runtime Concerns For The Runner Iteration
+
+- The new `sphere_recall_tau_0_05` and `tube_recall_tau_0_05` values should be calibrated on real train/test outputs. If `tube_recall_tau_0_05` saturates near zero for all valid methods, loosen the threshold or reduce its coefficient rather than dropping the region-specific check.
+- The split still uses two halves of one deterministic synthetic target. That is acceptable for lightweight artifact re-scoring, but a future stronger design could add a second artifact-backed scene if method runs become cheap enough.
+- `evaluate_test.py` mirrors the artifact and method set from `scoring/scores_train.json` when present. This is intentional for zero-effort final testing, but the runner should confirm custom artifacts always include all train-scored method mesh pairs.

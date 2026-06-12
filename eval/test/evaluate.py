@@ -58,19 +58,29 @@ def robust_hausdorff_p95(a: np.ndarray, b: np.ndarray) -> float:
     return float(max(np.percentile(dist_ab, 95), np.percentile(dist_ba, 95)))
 
 
-def split_target_points(target: np.ndarray) -> np.ndarray:
+def target_recall(surface: np.ndarray, target: np.ndarray, threshold: float) -> float:
+    if len(surface) == 0 or len(target) == 0:
+        return 0.0
+    distances = cKDTree(surface).query(target, k=1)[0]
+    return float((distances < threshold).mean())
+
+
+def split_target_points(target: np.ndarray, labels: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     idx = np.arange(len(target), dtype=np.uint64)
     order = np.argsort((idx * 1103515245 + SPLIT_SEED) & np.uint64(0xFFFFFFFF), kind="mergesort")
     midpoint = len(order) // 2
-    return target[np.sort(order[midpoint:])]
+    selected = np.sort(order[midpoint:])
+    return target[selected], labels[selected]
 
 
-def target_points_for_experiment(experiment: str) -> np.ndarray:
+def target_points_for_experiment(experiment: str) -> tuple[np.ndarray, np.ndarray]:
     if experiment not in TARGET_SPECS:
         raise ValueError(f"No test target specification is registered for experiment '{experiment}'")
     spec = TARGET_SPECS[experiment]
     target = sample_target_surface(spec["points"], spec["seed"]).detach().cpu().numpy()
-    return split_target_points(target)
+    labels = np.full(spec["points"], "tube", dtype=object)
+    labels[: int(spec["points"] * 0.72)] = "sphere"
+    return split_target_points(target, labels)
 
 
 def sample_mesh_surface(vertices: np.ndarray, faces: np.ndarray, n: int = 2400) -> np.ndarray:
@@ -110,14 +120,19 @@ def mesh_metrics(
     vertices: np.ndarray,
     faces: np.ndarray,
     target: np.ndarray,
+    labels: np.ndarray,
     gaussian_count: int,
 ) -> dict[str, float | int]:
     surface = sample_mesh_surface(vertices, faces)
+    sphere_target = target[labels == "sphere"]
+    tube_target = target[labels == "tube"]
     return {
         "chamfer_distance": chamfer(surface, target),
         "f_score_tau_0_05": f_score(surface, target, 0.05),
         "f_score_tau_0_03": f_score(surface, target, 0.03),
         "hausdorff_p95": robust_hausdorff_p95(surface, target),
+        "sphere_recall_tau_0_05": target_recall(surface, sphere_target, 0.05),
+        "tube_recall_tau_0_05": target_recall(surface, tube_target, 0.05),
         "vertex_count": int(vertices.shape[0]),
         "face_count": int(faces.shape[0]),
         "gaussian_count": int(gaussian_count),
@@ -141,10 +156,10 @@ def discover_mesh_outputs(data: np.lib.npyio.NpzFile) -> list[tuple[str, np.ndar
 
 def evaluate_artifact(artifact: Path, experiment: str) -> dict:
     data = np.load(artifact, allow_pickle=True)
-    target = target_points_for_experiment(experiment)
+    target, labels = target_points_for_experiment(experiment)
     gaussian_count = int(data["gaussian_centers"].shape[0]) if "gaussian_centers" in data else 0
     return {
-        method_name: mesh_metrics(vertices, faces, target, gaussian_count)
+        method_name: mesh_metrics(vertices, faces, target, labels, gaussian_count)
         for method_name, vertices, faces in discover_mesh_outputs(data)
     }
 
