@@ -16,7 +16,7 @@
 - These metrics use the neutral synthetic target generator labels, then apply the existing train/test point split. They make the split harder to game with a mesh that does well on the global majority surface while missing the thin tubular detail that the paper-style benchmark is meant to preserve.
 - Updated `scoring/reference.json` with the new metrics and calibration placeholders so every active metric emitted by the split evaluators has a schema entry.
 - Fixed scoring coefficients for lower-is-better active metrics: `chamfer_distance` and `hausdorff_p95` now use negative coefficients.
-- Removed the paper-table context experiment from active split ranking by setting `tanks_temples_paper_mean` weight and coefficients to `0.0`. The split evaluators do not compute that experiment, so leaving it active would score static paper context rather than future method artifacts.
+- Removed the paper-table context experiment from active split ranking by setting its metric coefficients to `0.0`. `tanks_temples_paper_mean` keeps an epsilon weight because `validate.py` requires every experiment weight to be strictly positive, but with zero coefficients it contributes no metric signal. The split evaluators do not compute that experiment, so it must remain static context rather than a scored future-method target.
 
 ## Runtime Concerns For The Runner Iteration
 

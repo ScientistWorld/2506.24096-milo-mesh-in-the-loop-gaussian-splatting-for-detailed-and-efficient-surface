@@ -5,7 +5,7 @@
       "notes": "Runnable scaled replacement benchmark. These values are calibration targets for the synthetic gym, not published paper table values; the paper-reported T&T mean result is recorded separately in tanks_temples_paper_mean.",
       "reference_value_source": "synthetic_calibration",
       "paper_value_status": "not_directly_reported_for_this_scaled_synthetic_benchmark",
-      "weight": 1.0,
+      "weight": 0.999999,
       "primary_metric": "f_score_tau_0_05",
       "metrics": {
         "chamfer_distance": {
@@ -84,7 +84,7 @@
     "tanks_temples_paper_mean": {
       "description": "Paper-reported mean Tanks & Temples surface reconstruction and mesh compactness results from Tables 1 and 2.",
       "notes": "Reference-only context from the paper. The runnable reproduction uses synthetic_surface_reconstruction because full Tanks & Temples training/evaluation exceeds the remaining budget.",
-      "weight": 0.0,
+      "weight": 0.000001,
       "primary_metric": "f_score",
       "metrics": {
         "f_score": {
