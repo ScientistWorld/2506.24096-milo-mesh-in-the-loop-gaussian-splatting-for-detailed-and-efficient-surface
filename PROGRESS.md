@@ -38,6 +38,19 @@
   `VERIFICATION.md`, `briefing/method.md`, and `scoring/CONSTRAINTS.md`
   language was updated; `reference.json` now includes a separate
   paper-reported Tanks & Temples mean reference from Tables 1 and 2.
+- Final audit validation job `0221478d-34d` completed successfully in the
+  packaged container. It reran the official MILo smoke path plus the faithful
+  scaled image-supervised benchmark, regenerated `scoring/scores.json`,
+  `scoring/scores_train.json`, and `scoring/scores_test.json`, and finished
+  with `python validate.py --compare` reporting all checks passed.
+- In job `0221478d-34d`, the official smoke path produced 288 pivots, 1689
+  tetrahedra, a 332-vertex/648-face mesh, and nonzero gradients to Gaussian and
+  SDF variables. The scored default benchmark reproduced the narrow core claim:
+  `milo_core` improved F@0.05 from 0.2944 to 0.3127 and F@0.03 from 0.0938 to
+  0.1267 while keeping the Gaussian count fixed at 72 and reducing mesh size
+  from 925/1603 to 906/1056 vertices/faces. Chamfer and Hausdorff remained
+  worse than the posthoc baseline, so the claim is limited to the paper-style
+  F-score and compactness metrics captured in the scored target.
 
 - GPU smoke job `6693d833-c41` completed successfully. It generated 216 pivots,
   1197 Delaunay tetrahedra, a 247-vertex/482-face mesh, and nonzero gradients
@@ -103,6 +116,9 @@
 
 ## Issues
 
+- No blocking issue remains for the packaged `core_claim` environment after job
+  `0221478d-34d`; the container-side smoke, method, evaluation, train/test
+  scoring, and validation all completed with exit code 0.
 - Local Python on the login node lacks the CUDA extension stack, so official
   runtime checks must run through the submitted container job.
 - Local Python also lacks NumPy, so final verification did not regenerate

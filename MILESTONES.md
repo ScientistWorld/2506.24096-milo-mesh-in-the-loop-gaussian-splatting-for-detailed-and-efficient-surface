@@ -4,6 +4,11 @@
 
 ## Progress Log
 
+### [2026-06-12 18:55] - core_claim
+- Job `0221478d-34d` completed successfully inside the packaged container.
+- Verified official MILo smoke plus the faithful scaled image-supervised reproduction end to end.
+- `milo_core` beat the posthoc SDF baseline on F@0.05/F@0.03 and mesh compactness with the same Gaussian count; `python validate.py --compare` passed.
+
 ### [2026-06-12 18:49] - core_claim
 - Continued from a reset working milestone of `method_runs` and audited the existing implementation, evaluation, and deliverables.
 - Fixed audit issues: sealed the default evaluator target, updated stale verification/method docs, corrected stale scoring constraints, and separated paper-reported T&T reference context from synthetic calibration targets.
@@ -16,4 +21,4 @@
 - `python validate.py --compare` passes with matching score/reference structure and clean eval/method separation.
 
 ## Stop Justification
-- Not stopped; current runnable environment has reached `core_claim`. Higher milestones would require an additional successful setting.
+- Stopping at `core_claim`: the packaged environment is runnable and validated, while higher milestones would require an additional successful setting beyond the remaining efficient scope.

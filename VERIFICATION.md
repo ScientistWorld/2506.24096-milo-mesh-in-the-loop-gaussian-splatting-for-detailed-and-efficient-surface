@@ -30,6 +30,10 @@ consistency losses.
 
 Milestone: `core_claim`, narrowly scoped.
 
+Final container job `0221478d-34d` verified this state end to end: official
+MILo smoke, `scripts/method.sh`, default/train/test evaluation, and
+`python validate.py --compare` all completed with exit code 0.
+
 The default scored experiment supports the central MILo idea at reduced scale:
 the mesh-in-the-loop method improves F@0.05 and F@0.03 over a post-hoc SDF
 baseline while holding `gaussian_count` fixed and reducing mesh faces. Chamfer
