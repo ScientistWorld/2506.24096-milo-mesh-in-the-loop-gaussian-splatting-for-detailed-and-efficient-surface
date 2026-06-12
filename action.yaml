@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: true
 milestone: none
-notes: "Run official MILo functional mesh smoke on CUDA, then regenerate scaled scaffold scores; no milestone claimed until a faithful image-trained path runs."
+notes: "Run official MILo functional mesh smoke, then execute the faithful scaled RGB/depth/normal mesh-in-loop MILo reproduction on default and shifted settings."

@@ -18,11 +18,13 @@
   mesh path on a GPU: Gaussian pivots, Delaunay tetrahedra, MILo's
   differentiable marching tetrahedra extraction, and gradients back to
   Gaussian/SDF variables.
-- `method/milo_core/image_milo.py` is a scaled image-supervised reproduction
-  path: synthetic depth/opacity observations supervise Gaussian primitive
-  initialization, then the MILo-style mesh loop optimizes Gaussian centers,
-  scales, and trainable per-pivot SDF values through differentiable marching
-  tetrahedra.
+- `method/milo_core/faithful_milo.py` is the active scaled reproduction path:
+  synthetic RGB/depth/normal image observations train Gaussian primitives, then
+  the MILo mesh loop selects importance-weighted surface Gaussians, builds
+  rotation-aware pivots, optimizes trainable per-pivot SDF values, extracts a
+  mesh in the loop with marching tetrahedra, and applies image plus
+  mesh/Gaussian consistency losses without direct target-surface distance
+  supervision.
 
 ## Results
 
@@ -42,9 +44,9 @@
   posthoc baseline, but those numbers are not being used to claim reproduction
   progress because the implementation was not the paper's actual algorithm.
 - The next job will rebuild setup with the Tetra-NeRF source copied into the
-  container at `/opt/milo_submodules/tetra_triangulation`, then rerun the same
-  smoke script to see whether the real triangulation extension replaces the
-  fallback.
+  container at `/opt/milo_submodules/tetra_triangulation`, rerun the official
+  MILo smoke script, then execute the faithful scaled image-trained MILo path
+  on the default and shifted synthetic settings.
 - The first rebuild attempt failed before setup because `%files` used a relative
   workspace path that Apptainer resolved from the host build directory. The
   source path now uses the host-visible workspace path from the build log.
@@ -61,17 +63,18 @@
 
 - Run the prepared compute-node job that first executes
   `method/official_milo_smoke.py` against the upstream MILo functional mesh
-  path, then regenerates the scaled scaffold scores for comparison.
-- Use the official smoke result to decide the next implementation step toward
-  a faithful image-trained MILo path; do not raise the milestone based on the
-  scaffold alone.
+  path, then runs `method/milo_core/faithful_milo.py` and rebuilds the default
+  plus shifted evaluation scores.
+- If the job succeeds, inspect the generated metrics and only raise
+  `core_claim` if mesh-in-the-loop reconstruction improves over the posthoc
+  baseline while holding the Gaussian primitive budget fixed.
 - Rerun the smoke job with the real Tetra-NeRF triangulation extension instead
   of the SciPy fallback.
 - After the official components build and execute, add a tiny COLMAP-style
   image dataset or a small public scene and run a scaled image-supervised MILo
   training/extraction experiment for `core_claim`.
-- Rebuild `scoring/scores.json` only from artifacts produced by the official
-  or faithful scaled implementation.
+- Rebuild `scoring/scores.json` only from artifacts produced by the official or
+  faithful scaled implementation.
 
 ## Issues
 
@@ -110,16 +113,15 @@
 - Full paper-scale T&T/DTU reproduction likely exceeds the remaining 3 GPU-hour
   budget, so the next target is a faithful scaled image-supervised run rather
   than the full benchmark tables.
-- A CPU test job is queued to run the image-supervised scaled method on the
-  default and shifted settings and rebuild `scoring/scores.json`. `core_claim`
-  should only be restored if those completed results show the mesh-in-the-loop
-  method improves geometry over the posthoc baseline while holding the primitive
-  budget fixed.
-- Current turn update: a method-fidelity subagent audit found that the current
-  scaled scaffold still replaces too much of MILo's actual renderer/loss stack,
-  pivot selection, rotations, and interior regularization to justify
-  `method_runs` or `core_claim`. `scripts/run.sh` now starts with the official
-  MILo smoke test and keeps the milestone at `none`.
+- A GPU test job is queued to run the official MILo smoke and the faithful
+  image-supervised scaled method on the default and shifted settings, then
+  rebuild `scoring/scores.json`. `core_claim` should only be restored if those
+  completed results show the mesh-in-the-loop method improves geometry over the
+  posthoc baseline while holding the primitive budget fixed.
+- Current turn update: `scripts/method.sh` now calls the faithful scaled MILo
+  path instead of the insufficient scaffold. Syntax checks passed; a tiny local
+  runtime smoke could not run because login-node Python lacks NumPy, which is
+  installed by the container setup used for submitted jobs.
 
 ## Deviations from Paper
 
@@ -129,9 +131,10 @@
   mesh phase after a compact Gaussian set has been initialized near the target
   surface. It is retained as exploratory code, not as a valid `core_claim`
   reproduction.
-- Current scaled attempt: synthetic orthographic depth/opacity observations
-  replace full RGB scene images and nvdiffrast rendering, but the training loss
-  is image/visibility based rather than a direct point-cloud Chamfer loss.
+- Current scaled attempt: synthetic orthographic RGB/depth/normal observations
+  replace full COLMAP scene images and nvdiffrast rendering, but the training
+  loss is image/visibility plus mesh/Gaussian consistency based rather than a
+  direct point-cloud Chamfer loss.
 - Paper: CUDA/CGAL Delaunay, nvdiffrast rendering, RGB/depth/normal losses.
 - Current official smoke path: official Gaussian pivot extraction and official
   differentiable marching tetrahedra run, with a SciPy fallback standing in for

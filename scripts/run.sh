@@ -1,7 +1,6 @@
 #!/bin/bash
-# Compute-node job: verify official MILo mesh components, then regenerate the
-# scaled scaffold scores for comparison. The milestone remains `none` until a
-# faithful image-trained MILo path runs end-to-end.
+# Compute-node job: verify official MILo mesh components, then run the faithful
+# scaled image-trained MILo reproduction and evaluate the resulting artifacts.
 
 set -e
 
@@ -19,7 +18,8 @@ bash scripts/evaluate_test.sh outputs/milo_synthetic/milo_synthetic_outputs.npz 
 
 MILO_OUTPUT_DIR=outputs/milo_synthetic_shifted \
 MILO_SEED=13 \
-MILO_GAUSSIANS=96 \
+MILO_GAUSSIANS=84 \
+MILO_PIVOT_GAUSSIANS=84 \
 MILO_TARGET_POINTS=1800 \
 MILO_PRETRAIN_STEPS=90 \
 MILO_STEPS=180 \
