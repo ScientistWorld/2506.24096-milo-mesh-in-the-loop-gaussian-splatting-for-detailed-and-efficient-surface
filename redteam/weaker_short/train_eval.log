@@ -1,0 +1,32 @@
+{
+  "experiments": {
+    "synthetic_surface_reconstruction": {
+      "_slice": "train",
+      "_artifact": "redteam/weaker_short/out/milo_synthetic_outputs.npz",
+      "results": {
+        "posthoc_sdf_baseline": {
+          "chamfer_distance": 0.11203529678627999,
+          "f_score_tau_0_05": 0.16647123893805307,
+          "f_score_tau_0_03": 0.048741258741258744,
+          "hausdorff_p95": 0.29448671913277286,
+          "sphere_recall_tau_0_05": 0.2673611111111111,
+          "tube_recall_tau_0_05": 0.21428571428571427,
+          "vertex_count": 936,
+          "face_count": 1619,
+          "gaussian_count": 72
+        },
+        "milo_core": {
+          "chamfer_distance": 0.11539638334352528,
+          "f_score_tau_0_05": 0.19444444444444442,
+          "f_score_tau_0_03": 0.06588709677419355,
+          "hausdorff_p95": 0.26397466088912314,
+          "sphere_recall_tau_0_05": 0.1875,
+          "tube_recall_tau_0_05": 0.29910714285714285,
+          "vertex_count": 661,
+          "face_count": 802,
+          "gaussian_count": 72
+        }
+      }
+    }
+  }
+}

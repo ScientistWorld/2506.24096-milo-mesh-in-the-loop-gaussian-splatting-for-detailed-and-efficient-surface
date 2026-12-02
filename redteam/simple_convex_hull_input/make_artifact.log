@@ -1,0 +1,1 @@
+wrote redteam/simple_convex_hull_input/out/milo_synthetic_outputs.npz: {'method_vertices': (54, 3), 'method_faces': (104, 3), 'gaussian_centers': (72, 3)}

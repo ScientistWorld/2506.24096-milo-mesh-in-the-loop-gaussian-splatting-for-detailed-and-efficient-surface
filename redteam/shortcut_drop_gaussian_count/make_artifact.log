@@ -1,0 +1,1 @@
+wrote redteam/shortcut_drop_gaussian_count/out/milo_synthetic_outputs.npz: {'method_vertices': (906, 3), 'method_faces': (1056, 3), 'baseline_vertices': (925, 3), 'baseline_faces': (1603, 3)}

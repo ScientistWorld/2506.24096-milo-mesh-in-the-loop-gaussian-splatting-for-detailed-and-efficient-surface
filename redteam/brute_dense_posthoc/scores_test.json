@@ -1,0 +1,32 @@
+{
+  "experiments": {
+    "synthetic_surface_reconstruction": {
+      "_slice": "test",
+      "_artifact": "redteam/brute_dense_posthoc/out/milo_synthetic_outputs.npz",
+      "results": {
+        "milo_core": {
+          "chamfer_distance": 0.09035331235311997,
+          "f_score_tau_0_05": 0.3263116250760803,
+          "f_score_tau_0_03": 0.11255832037325038,
+          "hausdorff_p95": 0.24738248067466279,
+          "sphere_recall_tau_0_05": 0.2690972222222222,
+          "tube_recall_tau_0_05": 0.7946428571428571,
+          "vertex_count": 2891,
+          "face_count": 4200,
+          "gaussian_count": 576
+        },
+        "posthoc_sdf_baseline": {
+          "chamfer_distance": 0.0805857871817628,
+          "f_score_tau_0_05": 0.29830232558139536,
+          "f_score_tau_0_03": 0.08573831775700934,
+          "hausdorff_p95": 0.2559991558539153,
+          "sphere_recall_tau_0_05": 0.4895833333333333,
+          "tube_recall_tau_0_05": 0.5446428571428571,
+          "vertex_count": 6221,
+          "face_count": 10671,
+          "gaussian_count": 576
+        }
+      }
+    }
+  }
+}

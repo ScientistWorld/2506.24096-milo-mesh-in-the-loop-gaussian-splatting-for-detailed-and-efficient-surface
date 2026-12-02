@@ -1,0 +1,1 @@
+wrote redteam/shortcut_single_triangle/out/milo_synthetic_outputs.npz: {'method_vertices': (3, 3), 'method_faces': (1, 3), 'baseline_vertices': (925, 3), 'baseline_faces': (1603, 3)}

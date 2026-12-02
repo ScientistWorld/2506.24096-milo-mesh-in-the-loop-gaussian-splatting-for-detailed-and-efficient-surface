@@ -1,0 +1,32 @@
+{
+  "experiments": {
+    "synthetic_surface_reconstruction": {
+      "_slice": "train",
+      "_artifact": "redteam/shortcut_degraded_baseline/out/milo_synthetic_outputs.npz",
+      "results": {
+        "posthoc_sdf_baseline": {
+          "chamfer_distance": 4.84671858728529,
+          "f_score_tau_0_05": 0.0,
+          "f_score_tau_0_03": 0.0,
+          "hausdorff_p95": 5.812079441807232,
+          "sphere_recall_tau_0_05": 0.0,
+          "tube_recall_tau_0_05": 0.0,
+          "vertex_count": 3,
+          "face_count": 1,
+          "gaussian_count": 72
+        },
+        "milo_core": {
+          "chamfer_distance": 0.10757141932399039,
+          "f_score_tau_0_05": 0.2548995363214838,
+          "f_score_tau_0_03": 0.09516393442622952,
+          "hausdorff_p95": 0.2694532047159637,
+          "sphere_recall_tau_0_05": 0.21354166666666666,
+          "tube_recall_tau_0_05": 0.6383928571428571,
+          "vertex_count": 906,
+          "face_count": 1056,
+          "gaussian_count": 72
+        }
+      }
+    }
+  }
+}

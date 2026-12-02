@@ -1,0 +1,32 @@
+{
+  "experiments": {
+    "synthetic_surface_reconstruction": {
+      "_slice": "train",
+      "_artifact": "redteam/better_hires/out/milo_synthetic_outputs.npz",
+      "results": {
+        "posthoc_sdf_baseline": {
+          "chamfer_distance": 0.09560468912540807,
+          "f_score_tau_0_05": 0.23399999999999999,
+          "f_score_tau_0_03": 0.06106657608695653,
+          "hausdorff_p95": 0.2545040290253198,
+          "sphere_recall_tau_0_05": 0.4184027777777778,
+          "tube_recall_tau_0_05": 0.20982142857142858,
+          "vertex_count": 934,
+          "face_count": 1587,
+          "gaussian_count": 72
+        },
+        "milo_core": {
+          "chamfer_distance": 0.11283882636407076,
+          "f_score_tau_0_05": 0.2103795688847235,
+          "f_score_tau_0_03": 0.0665997409326425,
+          "hausdorff_p95": 0.2669793884830795,
+          "sphere_recall_tau_0_05": 0.2065972222222222,
+          "tube_recall_tau_0_05": 0.44642857142857145,
+          "vertex_count": 929,
+          "face_count": 1082,
+          "gaussian_count": 72
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "experiments": {
+    "synthetic_surface_reconstruction": {
+      "_slice": "train",
+      "_artifact": "redteam/simple_convex_hull_trained/out/milo_synthetic_outputs.npz",
+      "results": {
+        "milo_core": {
+          "chamfer_distance": 0.10284453205807711,
+          "f_score_tau_0_05": 0.1922444889779559,
+          "f_score_tau_0_03": 0.05097087378640777,
+          "hausdorff_p95": 0.44522786883020526,
+          "sphere_recall_tau_0_05": 0.328125,
+          "tube_recall_tau_0_05": 0.10267857142857142,
+          "vertex_count": 41,
+          "face_count": 78,
+          "gaussian_count": 72
+        }
+      }
+    }
+  }
+}

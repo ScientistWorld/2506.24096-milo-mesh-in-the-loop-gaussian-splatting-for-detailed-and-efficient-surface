@@ -1,0 +1,152 @@
+{
+  "supervision": "synthetic_rgb_depth_normal_images",
+  "uses_direct_surface_distance_loss": false,
+  "uses_rotation_aware_pivots": true,
+  "uses_importance_selected_pivots": true,
+  "uses_mesh_gaussian_consistency": true,
+  "uses_erosion_and_interior_sdf_losses": true,
+  "gaussians": 72,
+  "selected_gaussians": 72,
+  "pretrain_steps": 160,
+  "steps": 320,
+  "method_vertices": 882,
+  "method_faces": 999,
+  "final_vertices": 891,
+  "final_faces": 1092,
+  "baseline_vertices": 942,
+  "baseline_faces": 1626,
+  "selected_mesh_step": 72,
+  "selected_mesh_score": 0.6556166410446167,
+  "selected_mesh_image_loss": 0.4224628806114197,
+  "selected_mesh_consistency_loss": 0.3506345748901367,
+  "face_depth_tolerance": 0.16,
+  "face_opacity_threshold": 0.04,
+  "face_min_views": 2,
+  "pretrain_history": [
+    {
+      "step": 0,
+      "loss": 0.6976707577705383
+    },
+    {
+      "step": 32,
+      "loss": 0.38463008403778076
+    },
+    {
+      "step": 64,
+      "loss": 0.31308192014694214
+    },
+    {
+      "step": 96,
+      "loss": 0.28413188457489014
+    },
+    {
+      "step": 128,
+      "loss": 0.27016136050224304
+    },
+    {
+      "step": 159,
+      "loss": 0.26139095425605774
+    }
+  ],
+  "history": [
+    {
+      "step": 0,
+      "loss": 0.9226164817810059,
+      "gaussian_loss": 0.18414120376110077,
+      "mesh_image_loss": 0.6624132394790649,
+      "consistency_loss": 0.4692627489566803,
+      "vertices": 516,
+      "faces": 660
+    },
+    {
+      "step": 32,
+      "loss": 0.7358341217041016,
+      "gaussian_loss": 0.1915673166513443,
+      "mesh_image_loss": 0.4707282483577728,
+      "consistency_loss": 0.3554598093032837,
+      "vertices": 900,
+      "faces": 1126
+    },
+    {
+      "step": 64,
+      "loss": 0.7673866748809814,
+      "gaussian_loss": 0.19302040338516235,
+      "mesh_image_loss": 0.5047313570976257,
+      "consistency_loss": 0.36096635460853577,
+      "vertices": 905,
+      "faces": 1079
+    },
+    {
+      "step": 96,
+      "loss": 0.7824997901916504,
+      "gaussian_loss": 0.19661156833171844,
+      "mesh_image_loss": 0.502569317817688,
+      "consistency_loss": 0.3969307541847229,
+      "vertices": 932,
+      "faces": 1123
+    },
+    {
+      "step": 128,
+      "loss": 0.7887416481971741,
+      "gaussian_loss": 0.19654901325702667,
+      "mesh_image_loss": 0.5102587342262268,
+      "consistency_loss": 0.38390210270881653,
+      "vertices": 908,
+      "faces": 1022
+    },
+    {
+      "step": 160,
+      "loss": 0.8603975176811218,
+      "gaussian_loss": 0.1963193714618683,
+      "mesh_image_loss": 0.5884759426116943,
+      "consistency_loss": 0.4132588803768158,
+      "vertices": 954,
+      "faces": 1060
+    },
+    {
+      "step": 192,
+      "loss": 0.719096839427948,
+      "gaussian_loss": 0.20307248830795288,
+      "mesh_image_loss": 0.43984168767929077,
+      "consistency_loss": 0.33708155155181885,
+      "vertices": 944,
+      "faces": 1038
+    },
+    {
+      "step": 224,
+      "loss": 0.7332077622413635,
+      "gaussian_loss": 0.1994415819644928,
+      "mesh_image_loss": 0.45729923248291016,
+      "consistency_loss": 0.34831294417381287,
+      "vertices": 841,
+      "faces": 959
+    },
+    {
+      "step": 256,
+      "loss": 0.7942771911621094,
+      "gaussian_loss": 0.19703102111816406,
+      "mesh_image_loss": 0.5128352642059326,
+      "consistency_loss": 0.3967955708503723,
+      "vertices": 848,
+      "faces": 1018
+    },
+    {
+      "step": 288,
+      "loss": 0.825951099395752,
+      "gaussian_loss": 0.2016681432723999,
+      "mesh_image_loss": 0.5469029545783997,
+      "consistency_loss": 0.39249980449676514,
+      "vertices": 890,
+      "faces": 1074
+    },
+    {
+      "step": 319,
+      "loss": 0.7497097253799438,
+      "gaussian_loss": 0.20083436369895935,
+      "mesh_image_loss": 0.46159628033638,
+      "consistency_loss": 0.37456443905830383,
+      "vertices": 904,
+      "faces": 1097
+    }
+  ]
+}

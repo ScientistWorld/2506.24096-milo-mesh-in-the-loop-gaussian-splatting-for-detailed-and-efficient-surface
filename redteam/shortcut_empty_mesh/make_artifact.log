@@ -1,0 +1,1 @@
+wrote redteam/shortcut_empty_mesh/out/milo_synthetic_outputs.npz: {'method_vertices': (0, 3), 'method_faces': (0, 3), 'baseline_vertices': (925, 3), 'baseline_faces': (1603, 3)}
