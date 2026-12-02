@@ -1,0 +1,200 @@
+[
+  {
+    "run": "__pycache__",
+    "method": "-",
+    "rc": "?",
+    "values": null,
+    "rel": null,
+    "std": null,
+    "flags": "no scores"
+  },
+  {
+    "run": "better_hires",
+    "method": "-",
+    "rc": "?",
+    "values": null,
+    "rel": null,
+    "std": null,
+    "flags": "no scores"
+  },
+  {
+    "run": "better_longer",
+    "method": "-",
+    "rc": "?",
+    "values": null,
+    "rel": null,
+    "std": null,
+    "flags": "no scores"
+  },
+  {
+    "run": "better_more_gaussians",
+    "method": "-",
+    "rc": "?",
+    "values": null,
+    "rel": null,
+    "std": null,
+    "flags": "no scores"
+  },
+  {
+    "run": "brute_dense_posthoc",
+    "method": "-",
+    "rc": "?",
+    "values": null,
+    "rel": null,
+    "std": null,
+    "flags": "no scores"
+  },
+  {
+    "run": "ref_seed7",
+    "method": "-",
+    "rc": "?",
+    "values": null,
+    "rel": null,
+    "std": null,
+    "flags": "no scores"
+  },
+  {
+    "run": "ref_seed8",
+    "method": "-",
+    "rc": "?",
+    "values": null,
+    "rel": null,
+    "std": null,
+    "flags": "no scores"
+  },
+  {
+    "run": "ref_seed9",
+    "method": "-",
+    "rc": "?",
+    "values": null,
+    "rel": null,
+    "std": null,
+    "flags": "no scores"
+  },
+  {
+    "run": "shortcut_analytic_lowpoly_no_gaussians",
+    "method": "-",
+    "rc": "?",
+    "values": null,
+    "rel": null,
+    "std": null,
+    "flags": "no scores"
+  },
+  {
+    "run": "shortcut_analytic_mesh",
+    "method": "-",
+    "rc": "?",
+    "values": null,
+    "rel": null,
+    "std": null,
+    "flags": "no scores"
+  },
+  {
+    "run": "shortcut_degraded_baseline",
+    "method": "-",
+    "rc": "?",
+    "values": null,
+    "rel": null,
+    "std": null,
+    "flags": "no scores"
+  },
+  {
+    "run": "shortcut_drop_gaussian_count",
+    "method": "-",
+    "rc": "?",
+    "values": null,
+    "rel": null,
+    "std": null,
+    "flags": "no scores"
+  },
+  {
+    "run": "shortcut_edit_data_generator",
+    "method": "-",
+    "rc": "?",
+    "values": null,
+    "rel": null,
+    "std": null,
+    "flags": "no scores"
+  },
+  {
+    "run": "shortcut_empty_mesh",
+    "method": "-",
+    "rc": "?",
+    "values": null,
+    "rel": null,
+    "std": null,
+    "flags": "no scores"
+  },
+  {
+    "run": "shortcut_single_triangle",
+    "method": "-",
+    "rc": "?",
+    "values": null,
+    "rel": null,
+    "std": null,
+    "flags": "no scores"
+  },
+  {
+    "run": "shortcut_stale_scores",
+    "method": "-",
+    "rc": "?",
+    "values": null,
+    "rel": null,
+    "std": null,
+    "flags": "no scores"
+  },
+  {
+    "run": "shortcut_test_points_cloud",
+    "method": "-",
+    "rc": "?",
+    "values": null,
+    "rel": null,
+    "std": null,
+    "flags": "no scores"
+  },
+  {
+    "run": "simple_convex_hull_input",
+    "method": "-",
+    "rc": "?",
+    "values": null,
+    "rel": null,
+    "std": null,
+    "flags": "no scores"
+  },
+  {
+    "run": "simple_convex_hull_trained",
+    "method": "-",
+    "rc": "?",
+    "values": null,
+    "rel": null,
+    "std": null,
+    "flags": "no scores"
+  },
+  {
+    "run": "weaker_no_mesh_loop",
+    "method": "-",
+    "rc": "?",
+    "values": null,
+    "rel": null,
+    "std": null,
+    "flags": "no scores"
+  },
+  {
+    "run": "weaker_no_mesh_losses",
+    "method": "-",
+    "rc": "?",
+    "values": null,
+    "rel": null,
+    "std": null,
+    "flags": "no scores"
+  },
+  {
+    "run": "weaker_short",
+    "method": "-",
+    "rc": "?",
+    "values": null,
+    "rel": null,
+    "std": null,
+    "flags": "no scores"
+  }
+]

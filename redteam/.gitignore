@@ -1,0 +1,4 @@
+# generated artifacts of redteam runs (meshes, npz); scores/logs are kept
+*/out/
+.backup_scoring/
+__pycache__/
