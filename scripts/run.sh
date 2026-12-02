@@ -1,7 +1,13 @@
 #!/bin/bash
-# TEMPORARY (redteam iteration): run every redteam/<name>/run.sh in one CPU job.
-# Restored from git when the audit finishes.
+# Compute-node job: regenerate all score files and validate the packaged gym.
+
 set -e
+
 cd /home/user
+
 export PYTHONPATH="/home/user${PYTHONPATH:+:${PYTHONPATH}}"
-bash redteam/run_all.sh 2>&1 | tee redteam/run_all.log
+
+bash scripts/evaluate.sh
+bash scripts/evaluate_train.sh
+bash scripts/evaluate_test.sh
+python validate.py --compare

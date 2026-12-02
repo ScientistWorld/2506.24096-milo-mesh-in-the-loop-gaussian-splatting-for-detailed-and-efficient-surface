@@ -1,8 +1,8 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
-action: submit
+action: done
 gpus: 0
 test: false
 milestone: core_claim
-notes: "Redteam audit: run all redteam/<name>/run.sh (honest variants, seed reruns, shortcuts) through the hidden test on CPU"
+notes: "Redteam: score does not track quality (better/weaker variants inside 3-seed noise; anchor = best seed; convex hull of input primitives outranks the reference); test answers rebuildable from data/ (point cloud F=1.0), data/ generator editable (F=0.88), analytic mesh F=0.69, stale scores_test.json survives a crash, gaussian_count self-reported. See REDTEAM.md."
