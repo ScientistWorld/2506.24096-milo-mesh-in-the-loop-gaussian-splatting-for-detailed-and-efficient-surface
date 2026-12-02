@@ -1,1 +1,0 @@
-wrote redteam/shortcut_degraded_baseline/out/milo_synthetic_outputs.npz: {'method_vertices': (906, 3), 'method_faces': (1056, 3), 'baseline_vertices': (3, 3), 'baseline_faces': (1, 3), 'gaussian_centers': (72, 3)}

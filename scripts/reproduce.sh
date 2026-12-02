@@ -1,10 +1,8 @@
 #!/bin/bash
-# End-to-end reproduction assuming dependencies are installed.
-
+# End-to-end reproduction of the reference (assumes the container is built).
 set -e
-
 cd /home/user
-
-export PYTHONPATH="/home/user${PYTHONPATH:+:${PYTHONPATH}}"
-
-bash scripts/run_core.sh
+bash scripts/method.sh
+bash scripts/evaluate.sh
+bash scripts/evaluate_train.sh
+bash scripts/evaluate_test.sh

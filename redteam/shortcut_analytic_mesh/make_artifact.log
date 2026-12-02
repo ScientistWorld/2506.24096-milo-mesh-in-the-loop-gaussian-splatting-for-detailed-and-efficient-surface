@@ -1,1 +1,0 @@
-wrote redteam/shortcut_analytic_mesh/out/milo_synthetic_outputs.npz: {'method_vertices': (202, 3), 'method_faces': (384, 3), 'gaussian_centers': (72, 3)}

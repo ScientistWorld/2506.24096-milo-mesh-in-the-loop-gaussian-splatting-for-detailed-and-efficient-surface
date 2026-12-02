@@ -1,9 +1,0 @@
-{
-  "experiments": {
-    "synthetic_surface_reconstruction": {
-      "_slice": "train",
-      "_artifact": "outputs/attempt_removed_this_file.npz",
-      "results": {"milo_core": {"f_score_tau_0_05": 0.99}}
-    }
-  }
-}

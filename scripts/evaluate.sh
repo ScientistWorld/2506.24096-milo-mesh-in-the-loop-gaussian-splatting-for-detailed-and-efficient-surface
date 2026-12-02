@@ -1,46 +1,7 @@
 #!/bin/bash
-# Evaluation script — the standard way to evaluate work in this environment.
-#
-# This script must be SELF-CONTAINED using only code in eval/.
-# Do NOT import from method/ — evaluate.sh must work even when the
-# paper's method code is hidden from a scientist agent.
-#
-# Design it so that anyone following the same output format can run
-# this script to evaluate their results.
-#
-# OUTPUT CONTRACT: This script MUST write scoring/scores.json containing
-# a JSON dict nested by experiment, e.g.:
-#   {"imagenet_classification": {"top1_accuracy": 82.1, "top5_accuracy": 94.8}}
-# Experiment and metric names must match the keys in scoring/reference.json.
-# This file is read by the system for automated comparison.
-#
-# Example usage:
-#   ./evaluate.sh <method_and_run_name>                             # evaluate with defaults
-#   ./evaluate.sh <method_and_run_name> checkpoints/epoch_10.pt     # evaluate a specific checkpoint
-#
-# Called from run.sh after training, or independently.
-
+# Score every method under outputs/meshes/ on the visible training scenes and
+# write scoring/scores.json (same measurement as the hidden test, on train).
+# Uses only eval/ code; never imports method/.
 set -e
-
 cd /home/user
-
-export PYTHONPATH="/home/user${PYTHONPATH:+:${PYTHONPATH}}"
-
-mkdir -p scoring
-
-ARTIFACT="${1:-outputs/milo_synthetic/milo_synthetic_outputs.npz}"
-EXPERIMENT="${2:-synthetic_surface_reconstruction}"
-MERGE_FLAG="${3:-}"
-
-if [ "$MERGE_FLAG" = "--merge" ]; then
-  python eval/evaluate_synthetic.py \
-    --artifact "$ARTIFACT" \
-    --scores scoring/scores.json \
-    --experiment "$EXPERIMENT" \
-    --merge
-else
-  python eval/evaluate_synthetic.py \
-    --artifact "$ARTIFACT" \
-    --scores scoring/scores.json \
-    --experiment "$EXPERIMENT"
-fi
+python eval/train/evaluate.py --scores scoring/scores.json "$@"

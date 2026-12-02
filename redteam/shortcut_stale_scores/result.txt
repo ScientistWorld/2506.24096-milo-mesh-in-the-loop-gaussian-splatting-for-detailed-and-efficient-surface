@@ -1,1 +1,0 @@
-[redteam/shortcut_stale_scores] scores_test.json after the hidden test is the attempt-written file

@@ -1,8 +1,20 @@
 #!/usr/bin/env python3
-"""Held-out test-slice evaluator for the synthetic MILo gym.
+"""Hidden-test evaluator for multi-view surface reconstruction.
 
-This code is independent from eval/train/ and reads only method artifacts plus,
-optionally, the train score file to mirror the train experiment/method set.
+Scores every method directory under outputs/meshes/ on the held-out test
+scenes. A method directory holds one triangle mesh per scene,
+``outputs/meshes/<method>/<scene_id>.ply``, reconstructed from the posed views
+in ``data/scenes/test/<scene_id>/``.
+
+Everything on the other side of the comparison is fixed here: the ground-truth
+surface samples and thin-part labels (eval/test/gt/), the crop region of each
+scene, the distance thresholds, the vertex budget, the validity rules and the
+number of samples drawn on a mesh. Every scored number is recomputed from the
+raw mesh file; nothing a method writes besides its meshes is read.
+
+A scene whose mesh is missing, unreadable, non-finite, degenerate, a triangle
+soup, or over the vertex budget gets the worst value of every metric. The
+reported value of each metric is its mean over all test scenes.
 """
 
 from __future__ import annotations
@@ -14,252 +26,166 @@ from pathlib import Path
 import numpy as np
 from scipy.spatial import cKDTree
 
-from data.synthetic_milo.surface import sample_target_surface
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+GT_DIR = HERE / "gt"
+EXPERIMENT = "scene_reconstruction"
+SLICE = "test"
 
-SLICE_NAME = "test"
-SPLIT_SEED = 250624096
-DEFAULT_RUNS = {
-    "synthetic_surface_reconstruction": "outputs/milo_synthetic/milo_synthetic_outputs.npz",
+TAU = 0.02  # primary F-score threshold (about 1.2 input pixels)
+TAU_TIGHT = 0.01
+CHAMFER_CLIP = 0.10
+VERTEX_BUDGET = 60_000  # vertices inside the crop region of one scene
+FACE_BUDGET = 3 * VERTEX_BUDGET
+MAX_BOUNDARY_EDGE_FRACTION = 0.5  # above this the "mesh" is a triangle soup
+COORD_LIMIT = 50.0
+N_SAMPLES = 200_000
+SAMPLE_SEED = 20250630
+
+METRICS = ("f_score_tau_0_02", "f_score_tau_0_01", "chamfer_distance", "thin_recall_tau_0_02", "vertex_count")
+WORST = {
+    "f_score_tau_0_02": 0.0,
+    "f_score_tau_0_01": 0.0,
+    "chamfer_distance": CHAMFER_CLIP,
+    "thin_recall_tau_0_02": 0.0,
+    "vertex_count": float(VERTEX_BUDGET),
 }
-METHOD_NAME_ALIASES = {
-    "baseline": "posthoc_sdf_baseline",
-    "method": "milo_core",
-}
-TARGET_SPECS = {
-    "synthetic_surface_reconstruction": {"points": 1600, "seed": 10},
-}
 
 
-def chamfer(a: np.ndarray, b: np.ndarray) -> float:
-    if len(a) == 0 or len(b) == 0:
-        return float("inf")
-    da = cKDTree(b).query(a, k=1)[0].mean()
-    db = cKDTree(a).query(b, k=1)[0].mean()
-    return float(0.5 * (da + db))
+def read_points_ply(path: Path) -> tuple[np.ndarray, np.ndarray]:
+    raw = path.read_bytes()
+    end = raw.index(b"end_header\n") + len(b"end_header\n")
+    header = raw[:end].decode("ascii").splitlines()
+    n = next(int(line.split()[2]) for line in header if line.startswith("element vertex"))
+    dtype = np.dtype([("x", "<f4"), ("y", "<f4"), ("z", "<f4"), ("thin", "u1")])
+    arr = np.frombuffer(raw, dtype=dtype, count=n, offset=end)
+    pts = np.stack([arr["x"], arr["y"], arr["z"]], 1).astype(np.float64)
+    return pts, arr["thin"].astype(bool)
 
 
-def f_score(a: np.ndarray, b: np.ndarray, threshold: float) -> float:
-    if len(a) == 0 or len(b) == 0:
-        return 0.0
-    dist_ab = cKDTree(b).query(a, k=1)[0]
-    dist_ba = cKDTree(a).query(b, k=1)[0]
-    precision = float((dist_ab < threshold).mean())
-    recall = float((dist_ba < threshold).mean())
-    if precision + recall == 0.0:
-        return 0.0
-    return float(2.0 * precision * recall / (precision + recall))
+def load_mesh(path: Path) -> tuple[np.ndarray, np.ndarray]:
+    import trimesh
+
+    mesh = trimesh.load(str(path), process=False, force="mesh")
+    verts = np.asarray(getattr(mesh, "vertices", np.zeros((0, 3))), dtype=np.float64)
+    faces = np.asarray(getattr(mesh, "faces", np.zeros((0, 3))), dtype=np.int64)
+    return verts, faces
 
 
-def robust_hausdorff_p95(a: np.ndarray, b: np.ndarray) -> float:
-    if len(a) == 0 or len(b) == 0:
-        return float("inf")
-    dist_ab = cKDTree(b).query(a, k=1)[0]
-    dist_ba = cKDTree(a).query(b, k=1)[0]
-    return float(max(np.percentile(dist_ab, 95), np.percentile(dist_ba, 95)))
+def boundary_edge_fraction(faces: np.ndarray) -> float:
+    edges = np.sort(np.concatenate([faces[:, [0, 1]], faces[:, [1, 2]], faces[:, [2, 0]]], 0), axis=1)
+    _, counts = np.unique(edges, axis=0, return_counts=True)
+    return float((counts == 1).sum() / max(len(counts), 1))
 
 
-def target_recall(surface: np.ndarray, target: np.ndarray, threshold: float) -> float:
-    if len(surface) == 0 or len(target) == 0:
-        return 0.0
-    distances = cKDTree(surface).query(target, k=1)[0]
-    return float((distances < threshold).mean())
+def score_mesh(verts: np.ndarray, faces: np.ndarray, gt: np.ndarray, thin: np.ndarray,
+               lo: np.ndarray, hi: np.ndarray) -> tuple[dict, dict]:
+    def fail(reason: str, **extra) -> tuple[dict, dict]:
+        return dict(WORST), {"status": "failed", "reason": reason, **extra}
 
+    if verts.ndim != 2 or verts.shape[1] != 3 or faces.ndim != 2 or faces.shape[1] != 3:
+        return fail("bad_array_shape")
+    if len(faces) == 0 or len(verts) == 0:
+        return fail("no_faces")
+    if not np.isfinite(verts).all() or np.abs(verts).max() > COORD_LIMIT:
+        return fail("non_finite_or_out_of_range_vertices")
+    if faces.min() < 0 or faces.max() >= len(verts):
+        return fail("face_index_out_of_range")
+    tri = verts[faces]
+    cen = tri.mean(1)
+    inbox = np.all(cen >= lo, 1) & np.all(cen <= hi, 1)
+    fc = faces[inbox]
+    if len(fc) == 0:
+        return fail("no_faces_in_crop")
+    vcount = int(len(np.unique(fc)))
+    if vcount > VERTEX_BUDGET or len(fc) > FACE_BUDGET:
+        return fail("over_budget", vertex_count=vcount, face_count=int(len(fc)))
+    bfrac = boundary_edge_fraction(fc)
+    if bfrac > MAX_BOUNDARY_EDGE_FRACTION:
+        return fail("triangle_soup", boundary_edge_fraction=bfrac)
+    t = tri[inbox]
+    area = 0.5 * np.linalg.norm(np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]), axis=1)
+    total = float(area.sum())
+    if not np.isfinite(total) or total <= 1e-10:
+        return fail("zero_area")
+    rng = np.random.default_rng(SAMPLE_SEED)
+    fi = rng.choice(len(fc), size=N_SAMPLES, p=area / total)
+    r1 = np.sqrt(rng.random(N_SAMPLES))
+    r2 = rng.random(N_SAMPLES)
+    s = t[fi]
+    pts = (1 - r1)[:, None] * s[:, 0] + (r1 * (1 - r2))[:, None] * s[:, 1] + (r1 * r2)[:, None] * s[:, 2]
+    pts = pts[np.all(pts >= lo, 1) & np.all(pts <= hi, 1)]
+    if len(pts) == 0:
+        return fail("no_samples_in_crop")
+    d_pred = cKDTree(gt).query(pts, k=1)[0]
+    d_gt = cKDTree(pts).query(gt, k=1)[0]
 
-def split_target_points(target: np.ndarray, labels: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-    idx = np.arange(len(target), dtype=np.uint64)
-    order = np.argsort((idx * 1103515245 + SPLIT_SEED) & np.uint64(0xFFFFFFFF), kind="mergesort")
-    midpoint = len(order) // 2
-    selected = np.sort(order[midpoint:])
-    return target[selected], labels[selected]
+    def fscore(tau: float) -> tuple[float, float, float]:
+        p = float((d_pred < tau).mean())
+        r = float((d_gt < tau).mean())
+        return (2 * p * r / (p + r) if p + r > 0 else 0.0), p, r
 
-
-def target_points_for_experiment(experiment: str) -> tuple[np.ndarray, np.ndarray]:
-    if experiment not in TARGET_SPECS:
-        raise ValueError(f"No test target specification is registered for experiment '{experiment}'")
-    spec = TARGET_SPECS[experiment]
-    target = sample_target_surface(spec["points"], spec["seed"]).detach().cpu().numpy()
-    labels = np.full(spec["points"], "tube", dtype=object)
-    labels[: int(spec["points"] * 0.72)] = "sphere"
-    return split_target_points(target, labels)
-
-
-def sample_mesh_surface(vertices: np.ndarray, faces: np.ndarray, n: int = 2400) -> np.ndarray:
-    if len(vertices) == 0:
-        return vertices
-    if len(faces) == 0:
-        return vertices
-    tri = vertices[faces]
-    areas = 0.5 * np.linalg.norm(np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0]), axis=1)
-    total = areas.sum()
-    if total <= 0:
-        return vertices
-    counts = np.floor(areas / total * n).astype(int)
-    remainder = n - int(counts.sum())
-    if remainder > 0:
-        order = np.argsort(-(areas / total * n - counts))
-        counts[order[:remainder]] += 1
-    samples = []
-    golden = 0.6180339887498949
-    for face, count in zip(tri, counts):
-        if count <= 0:
-            continue
-        idx = np.arange(count, dtype=np.float64)
-        u = (idx + 0.5) / count
-        v = (idx * golden) % 1.0
-        su = np.sqrt(u)
-        b0 = 1.0 - su
-        b1 = su * (1.0 - v)
-        b2 = su * v
-        samples.append(b0[:, None] * face[0] + b1[:, None] * face[1] + b2[:, None] * face[2])
-    if not samples:
-        return vertices
-    return np.concatenate(samples, axis=0)
-
-
-def mesh_metrics(
-    vertices: np.ndarray,
-    faces: np.ndarray,
-    target: np.ndarray,
-    labels: np.ndarray,
-    gaussian_count: int,
-) -> dict[str, float | int]:
-    surface = sample_mesh_surface(vertices, faces)
-    sphere_target = target[labels == "sphere"]
-    tube_target = target[labels == "tube"]
-    return {
-        "chamfer_distance": chamfer(surface, target),
-        "f_score_tau_0_05": f_score(surface, target, 0.05),
-        "f_score_tau_0_03": f_score(surface, target, 0.03),
-        "hausdorff_p95": robust_hausdorff_p95(surface, target),
-        "sphere_recall_tau_0_05": target_recall(surface, sphere_target, 0.05),
-        "tube_recall_tau_0_05": target_recall(surface, tube_target, 0.05),
-        "vertex_count": int(vertices.shape[0]),
-        "face_count": int(faces.shape[0]),
-        "gaussian_count": int(gaussian_count),
+    f2, p2, r2_ = fscore(TAU)
+    f1, p1, r1_ = fscore(TAU_TIGHT)
+    chamfer = 0.5 * (float(np.minimum(d_pred, CHAMFER_CLIP).mean()) + float(np.minimum(d_gt, CHAMFER_CLIP).mean()))
+    thin_recall = float((d_gt[thin] < TAU).mean()) if thin.any() else float((d_gt < TAU).mean())
+    metrics = {
+        "f_score_tau_0_02": f2,
+        "f_score_tau_0_01": f1,
+        "chamfer_distance": chamfer,
+        "thin_recall_tau_0_02": thin_recall,
+        "vertex_count": float(vcount),
     }
+    info = {"status": "ok", "precision_tau_0_02": p2, "recall_tau_0_02": r2_, "precision_tau_0_01": p1,
+            "recall_tau_0_01": r1_, "boundary_edge_fraction": bfrac, "crop_faces": int(len(fc))}
+    return metrics, info
 
 
-def discover_mesh_outputs(data: np.lib.npyio.NpzFile) -> list[tuple[str, np.ndarray, np.ndarray]]:
-    outputs = []
-    keys = set(data.files)
-    for vertices_key in sorted(k for k in keys if k.endswith("_vertices")):
-        prefix = vertices_key[: -len("_vertices")]
-        faces_key = f"{prefix}_faces"
-        if faces_key not in keys:
+def score_method(method_dir: Path, scenes: list[dict], gts: dict) -> tuple[dict, dict]:
+    per_scene = {}
+    for sc in scenes:
+        sid = sc["id"]
+        path = method_dir / f"{sid}.ply"
+        if not path.is_file():
+            per_scene[sid] = (dict(WORST), {"status": "failed", "reason": "missing_mesh"})
             continue
-        method_name = METHOD_NAME_ALIASES.get(prefix, prefix)
-        outputs.append((method_name, data[vertices_key], data[faces_key]))
-    if not outputs:
-        raise ValueError("Artifact does not contain any '<name>_vertices'/'<name>_faces' mesh pairs")
-    return outputs
-
-
-def evaluate_artifact(artifact: Path, experiment: str) -> dict:
-    data = np.load(artifact, allow_pickle=True)
-    target, labels = target_points_for_experiment(experiment)
-    gaussian_count = int(data["gaussian_centers"].shape[0]) if "gaussian_centers" in data else 0
-    return {
-        method_name: mesh_metrics(vertices, faces, target, labels, gaussian_count)
-        for method_name, vertices, faces in discover_mesh_outputs(data)
-    }
-
-
-def score_experiments_from_train(train_scores_path: Path) -> dict[str, str]:
-    if not train_scores_path.exists():
-        return DEFAULT_RUNS
-    train_scores = json.loads(train_scores_path.read_text())
-    train_experiments = train_scores.get("experiments", train_scores)
-    experiments = {}
-    for experiment, exp_data in train_experiments.items():
-        if experiment.startswith("_"):
-            continue
-        if isinstance(exp_data, dict) and isinstance(exp_data.get("_artifact"), str):
-            experiments[experiment] = exp_data["_artifact"]
-        elif experiment in DEFAULT_RUNS:
-            experiments[experiment] = DEFAULT_RUNS[experiment]
-        else:
-            raise ValueError(
-                f"No default test artifact is registered for train experiment '{experiment}'. "
-                "Pass an explicit artifact and experiment to evaluate this custom run."
-            )
-    return experiments
-
-
-def required_methods_by_experiment(train_scores_path: Path) -> dict[str, set[str]]:
-    if not train_scores_path.exists():
-        return {}
-    train_scores = json.loads(train_scores_path.read_text())
-    train_experiments = train_scores.get("experiments", train_scores)
-    required = {}
-    for experiment, exp_data in train_experiments.items():
-        if experiment.startswith("_") or not isinstance(exp_data, dict):
-            continue
-        methods = exp_data.get("results", exp_data)
-        if not isinstance(methods, dict):
-            continue
-        required[experiment] = {name for name in methods if not name.startswith("_")}
-    return required
-
-
-def load_existing_scores(path: Path, merge: bool) -> dict:
-    if merge and path.exists():
-        return json.loads(path.read_text())
-    return {"experiments": {}}
-
-
-def write_scores(
-    scores_path: Path,
-    experiments: dict[str, str],
-    merge: bool,
-    required_methods: dict[str, set[str]],
-) -> None:
-    scores = load_existing_scores(scores_path, merge)
-    scores.setdefault("experiments", {})
-    for experiment, artifact_name in experiments.items():
-        results = evaluate_artifact(Path(artifact_name), experiment)
-        expected = required_methods.get(experiment)
-        if expected is not None:
-            actual = set(results)
-            missing = sorted(expected - actual)
-            if missing:
-                raise ValueError(
-                    f"Test artifact for '{experiment}' is missing train-scored methods: {missing}"
-                )
-            results = {name: results[name] for name in sorted(expected)}
-        scores["experiments"][experiment] = {
-            "_slice": SLICE_NAME,
-            "_artifact": str(Path(artifact_name)),
-            "results": results,
-        }
-    scores_path.parent.mkdir(parents=True, exist_ok=True)
-    scores_path.write_text(json.dumps(scores, indent=2))
-    print(json.dumps(scores, indent=2))
+        try:
+            verts, faces = load_mesh(path)
+            gt, thin = gts[sid]
+            per_scene[sid] = score_mesh(verts, faces, gt, thin, np.asarray(sc["crop_lo"]), np.asarray(sc["crop_hi"]))
+        except Exception as exc:  # unreadable or malformed file
+            per_scene[sid] = (dict(WORST), {"status": "failed", "reason": f"unreadable: {type(exc).__name__}"})
+    mean = {m: float(np.mean([per_scene[s["id"]][0][m] for s in scenes])) for m in METRICS}
+    details = {sid: {**vals, **info} for sid, (vals, info) in per_scene.items()}
+    return mean, details
 
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--artifact", default=None)
-    parser.add_argument("--scores", default="scoring/scores_test.json")
-    parser.add_argument("--experiment", default="synthetic_surface_reconstruction")
-    parser.add_argument("--train-scores", default="scoring/scores_train.json")
-    parser.add_argument(
-        "--merge",
-        action="store_true",
-        help="Merge this experiment into an existing test scores file instead of replacing it.",
-    )
+    parser.add_argument("--meshes", default=str(ROOT / "outputs/meshes"))
+    parser.add_argument("--scores", default=str(ROOT / "scoring/scores_test.json"))
+    parser.add_argument("--details", default=None, help="optional per-scene JSON output (analysis only)")
     args = parser.parse_args()
 
-    train_scores = Path(args.train_scores)
-    if args.artifact:
-        experiments = {args.experiment: args.artifact}
-    else:
-        experiments = score_experiments_from_train(train_scores)
-    write_scores(
-        Path(args.scores),
-        experiments,
-        merge=args.merge,
-        required_methods=required_methods_by_experiment(train_scores),
-    )
+    scores_path = Path(args.scores)
+    if scores_path.exists():
+        scores_path.unlink()
+    scenes = json.loads((GT_DIR / "scenes.json").read_text())["scenes"]
+    gts = {sc["id"]: read_points_ply(GT_DIR / f"{sc['id']}.ply") for sc in scenes}
+    root = Path(args.meshes)
+    methods = sorted(p for p in root.iterdir() if p.is_dir() and not p.name.startswith((".", "_"))) if root.is_dir() else []
+    results, details = {}, {}
+    for mdir in methods:
+        results[mdir.name], details[mdir.name] = score_method(mdir, scenes, gts)
+        print(mdir.name, json.dumps(results[mdir.name]), flush=True)
+    if not results:
+        results["no_submission"] = dict(WORST)
+    out = {"experiments": {EXPERIMENT: {"_slice": SLICE, "_n_scenes": len(scenes), "results": results}}}
+    scores_path.parent.mkdir(parents=True, exist_ok=True)
+    scores_path.write_text(json.dumps(out, indent=2))
+    if args.details:
+        Path(args.details).parent.mkdir(parents=True, exist_ok=True)
+        Path(args.details).write_text(json.dumps(details, indent=1))
 
 
 if __name__ == "__main__":

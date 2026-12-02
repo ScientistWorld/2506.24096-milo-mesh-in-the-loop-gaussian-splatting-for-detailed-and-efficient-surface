@@ -1,11 +1,8 @@
 #!/bin/bash
-# Produce and score the post-hoc SDF baseline emitted by the synthetic run.
-
+# The post-hoc baselines are produced by the reference run itself (they share
+# its Gaussian optimisation until the mesh-in-the-loop phase starts), so this
+# simply runs scripts/method.sh. Outputs: outputs/meshes/posthoc_delaunay/ and
+# outputs/meshes/posthoc_tsdf/.
 set -e
-
 cd /home/user
-
-export PYTHONPATH="/home/user${PYTHONPATH:+:${PYTHONPATH}}"
-
-MILO_STEPS=0 bash scripts/method.sh
-bash scripts/evaluate.sh outputs/milo_synthetic/milo_synthetic_outputs.npz
+bash scripts/method.sh "$@"

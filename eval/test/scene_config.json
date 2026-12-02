@@ -1,0 +1,13 @@
+{
+  "note": "Held-out scene recipe. ModelNet40 test-split objects; yaw, anisotropic scale and seeds are private to the hidden test.",
+  "scenes": [
+    {"id": "test_00", "source": "ModelNet40/chair/test/chair_0890.off", "yaw": 1.13, "aniso": [0.93, 1.08, 1.02], "appearance_seed": 9301, "camera_seed": 9401},
+    {"id": "test_01", "source": "ModelNet40/lamp/test/lamp_0128.off", "yaw": 3.71, "aniso": [1.06, 0.97, 0.95], "appearance_seed": 9302, "camera_seed": 9402},
+    {"id": "test_02", "source": "ModelNet40/plant/test/plant_0242.off", "yaw": 0.37, "aniso": [1.02, 0.91, 1.07], "appearance_seed": 9303, "camera_seed": 9403},
+    {"id": "test_03", "source": "ModelNet40/stool/test/stool_0094.off", "yaw": 2.58, "aniso": [0.97, 1.04, 0.92], "appearance_seed": 9304, "camera_seed": 9404},
+    {"id": "test_04", "source": "ModelNet40/table/test/table_0396.off", "yaw": 4.42, "aniso": [1.09, 0.94, 1.0], "appearance_seed": 9305, "camera_seed": 9405},
+    {"id": "test_05", "source": "ModelNet40/chair/test/chair_0892.off", "yaw": 5.66, "aniso": [0.95, 0.98, 1.08], "appearance_seed": 9306, "camera_seed": 9406},
+    {"id": "test_06", "source": "ModelNet40/bench/test/bench_0178.off", "yaw": 0.91, "aniso": [1.03, 1.06, 0.94], "appearance_seed": 9307, "camera_seed": 9407},
+    {"id": "test_07", "source": "ModelNet40/airplane/test/airplane_0629.off", "yaw": 2.02, "aniso": [0.98, 1.02, 1.1], "appearance_seed": 9308, "camera_seed": 9408}
+  ]
+}

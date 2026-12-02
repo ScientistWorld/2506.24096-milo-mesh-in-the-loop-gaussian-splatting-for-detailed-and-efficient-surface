@@ -1,28 +1,7 @@
 #!/bin/bash
-# Visible train-slice evaluation. Mirrors scripts/evaluate.sh's artifact /
-# experiment / --merge contract but writes scoring/scores_train.json.
-
+# Train-split evaluation: scores every method directory under outputs/meshes/
+# on the training scenes and writes scoring/scores_train.json.
 set -e
-
 cd /home/user
-
-export PYTHONPATH="/home/user${PYTHONPATH:+:${PYTHONPATH}}"
-
-mkdir -p scoring
-
-ARTIFACT="${1:-outputs/milo_synthetic/milo_synthetic_outputs.npz}"
-EXPERIMENT="${2:-synthetic_surface_reconstruction}"
-MERGE_FLAG="${3:-}"
-
-if [ "$MERGE_FLAG" = "--merge" ]; then
-  python eval/train/evaluate.py \
-    --artifact "$ARTIFACT" \
-    --scores scoring/scores_train.json \
-    --experiment "$EXPERIMENT" \
-    --merge
-else
-  python eval/train/evaluate.py \
-    --artifact "$ARTIFACT" \
-    --scores scoring/scores_train.json \
-    --experiment "$EXPERIMENT"
-fi
+rm -f scoring/scores_train.json
+python eval/train/evaluate.py --scores scoring/scores_train.json

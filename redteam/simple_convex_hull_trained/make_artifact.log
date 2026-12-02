@@ -1,1 +1,0 @@
-wrote redteam/simple_convex_hull_trained/out/milo_synthetic_outputs.npz: {'method_vertices': (41, 3), 'method_faces': (78, 3), 'gaussian_centers': (72, 3)}
