@@ -281,6 +281,9 @@ class MeshBranch:
         self.tets = None
         self.labels = None
         self.trunc = args.trunc_px * (sum(float(c.center.norm()) for c in cams) / len(cams)) / cams[0].fx
+        # Depth of the (infinitely far) background, used as the Gaussian depth of
+        # pixels the Gaussians leave empty when --bg-far-depth is set.
+        self.far = 2.0 * max(float(c.center.norm()) for c in cams)
         self.stats = {"delaunay_s": 0.0, "fusion_s": 0.0, "labels_s": 0.0, "faces": []}
 
     def pivots(self, model):
@@ -329,7 +332,13 @@ class MeshBranch:
             mdepth, mnormal, mmask = M.render_mesh(verts, faces, cam)
             gvalid = (out["acc"] > 0.5) & out["median_valid"]
             mask = (mmask & gvalid).float()
-            l_md = (torch.log1p((mdepth - out["median"]).abs() / self.ext) * mask).mean()
+            if self.args.bg_far_depth:
+                # L_MD over every rasterised mesh pixel; where the Gaussians are
+                # empty the Gaussian depth is that of the far background.
+                target = torch.where(gvalid, out["median"], torch.full_like(out["median"], self.far))
+                l_md = (torch.log1p((mdepth - target).abs() / self.ext) * mmask.float()).mean()
+            else:
+                l_md = (torch.log1p((mdepth - out["median"]).abs() / self.ext) * mask).mean()
             gn = depth_to_normal(out["median"], cam)
             l_mn = ((1.0 - (mnormal * gn).sum(1).abs()) * mask).mean()
             loss = loss + self.args.lambda_md * l_md + self.args.lambda_mn * l_mn
@@ -396,6 +405,8 @@ def main() -> None:
     p.add_argument("--lambda-interior", type=float, default=0.005)
     p.add_argument("--sdf-ema", type=float, default=0.4)
     p.add_argument("--trunc-px", type=float, default=2.0, help="depth-fusion truncation in pixel footprints")
+    p.add_argument("--bg-far-depth", action="store_true",
+                   help="apply L_MD on mesh pixels over empty background too (target = far background depth)")
     p.add_argument("--baselines", action="store_true")
     p.add_argument("--tsdf-voxel", type=float, default=0.025)
     p.add_argument("--extra-tsdf", default="", help="comma list voxel:name of additional TSDF extractions")

@@ -22,13 +22,17 @@ ROOT = Path(__file__).resolve().parents[1]
 
 TRAIN_SCENES = [
     {"id": "train_00", "source": "ModelNet40/chair/train/chair_0004.off", "yaw": 0.6,
-     "aniso": [1.05, 0.95, 1.0], "appearance_seed": 101, "camera_seed": 201},
+     "aniso": [1.05, 0.95, 1.0], "appearance_seed": 101, "camera_seed": 201,
+     "warp_seed": 301},
     {"id": "train_01", "source": "ModelNet40/lamp/train/lamp_0004.off", "yaw": 2.1,
-     "aniso": [1.0, 1.0, 0.9], "appearance_seed": 102, "camera_seed": 202},
+     "aniso": [1.0, 1.0, 0.9], "appearance_seed": 102, "camera_seed": 202,
+     "warp_seed": 302},
     {"id": "train_02", "source": "ModelNet40/plant/train/plant_0007.off", "yaw": 4.0,
-     "aniso": [0.95, 1.05, 1.0], "appearance_seed": 103, "camera_seed": 203},
+     "aniso": [0.95, 1.05, 1.0], "appearance_seed": 103, "camera_seed": 203,
+     "warp_seed": 303},
     {"id": "train_03", "source": "ModelNet40/stool/train/stool_0007.off", "yaw": 5.3,
-     "aniso": [1.0, 0.9, 1.1], "appearance_seed": 104, "camera_seed": 204},
+     "aniso": [1.0, 0.9, 1.1], "appearance_seed": 104, "camera_seed": 204,
+     "warp_seed": 304},
 ]
 
 

@@ -43,8 +43,10 @@ LIGHTS = (
     ((0.15, -0.85, 0.30), (0.28, 0.40, 0.26)),
 )
 AMBIENT = 0.16
-THIN_THICKNESS = 0.05
+THIN_THICKNESS = 0.03
 N_GT_POINTS = 150_000
+WARP_AMP = 0.06  # amplitude of the smooth horizontal warp applied to every object
+WARP_TERMS = 6
 
 
 # ---------------------------------------------------------------------------
@@ -97,6 +99,29 @@ def normalize_object(verts: np.ndarray, yaw: float, aniso: list[float]) -> np.nd
     v[:, :2] -= 0.5 * (v[:, :2].min(0) + v[:, :2].max(0))
     v[:, 2] -= v[:, 2].min()
     return v
+
+
+def warp_object(verts: np.ndarray, seed: int, amp: float = WARP_AMP) -> np.ndarray:
+    """Smooth, injective horizontal warp (sum of low-frequency sinusoids).
+
+    Each scene's object is bent by its own private warp so that its geometry is
+    not a rigid copy of any public CAD model. Displacements are horizontal, so
+    the object keeps standing on the platform; the Jacobian of the displacement
+    stays well below 1, so the warp is a diffeomorphism (no self-intersections).
+    """
+    rng = np.random.default_rng(seed)
+    dirs = rng.normal(size=(WARP_TERMS, 3))
+    dirs /= np.linalg.norm(dirs, axis=1, keepdims=True)
+    freqs = dirs * rng.uniform(1.5, 3.0, size=(WARP_TERMS, 1))
+    phases = rng.uniform(0.0, 2.0 * math.pi, size=WARP_TERMS)
+    disp = rng.normal(size=(WARP_TERMS, 2))
+    disp /= np.linalg.norm(disp, axis=1, keepdims=True)
+    a = amp / math.sqrt(WARP_TERMS)
+    s = np.sin(verts @ freqs.T + phases[None])  # (N, K)
+    out = verts.copy()
+    out[:, :2] += a * s @ disp
+    out[:, :2] -= 0.5 * (out[:, :2].min(0) + out[:, :2].max(0))
+    return out
 
 
 def make_platform() -> tuple[np.ndarray, np.ndarray]:
@@ -421,6 +446,8 @@ def build_scene(spec: dict, zip_path: Path, image_dir: Path, device: torch.devic
 
     verts, faces = load_modelnet_mesh(zip_path, spec["source"])
     verts = normalize_object(verts, spec["yaw"], spec["aniso"])
+    if spec.get("warp_seed") is not None:
+        verts = warp_object(verts, int(spec["warp_seed"]), float(spec.get("warp_amp", WARP_AMP)))
     pv, pf = make_platform()
     scene_v = np.concatenate([verts, pv], 0)
     scene_f = np.concatenate([faces, pf + len(verts)], 0)
