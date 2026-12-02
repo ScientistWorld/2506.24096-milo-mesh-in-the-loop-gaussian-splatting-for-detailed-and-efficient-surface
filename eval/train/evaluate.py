@@ -8,23 +8,35 @@ in ``data/scenes/train/<scene_id>/``. The held-out test split is scored the
 same way by a separate evaluator.
 
 Everything on the other side of the comparison is fixed here: the ground-truth
-surface samples and thin-part labels (data/scenes/train/<id>/gt_points.ply),
-the crop region of each scene (crop.json), the distance thresholds, the vertex budget, the validity rules and the
-number of samples drawn on a mesh. Every scored number is recomputed from the
-raw mesh file; nothing a method writes besides its meshes is read.
+surface samples and thin-part labels (data/scenes/train/<id>/gt_points.ply and
+crop.json), the crop region of each
+scene, the evaluation camera rig, the distance thresholds, the vertex budget,
+the validity rules and the number of samples. Every scored number is
+recomputed from the raw mesh file; nothing a method writes besides its meshes
+is read.
 
-A scene whose mesh is missing, unreadable, non-finite, degenerate, a triangle
-soup, or over the vertex budget gets the worst value of every metric. The
-reported value of each metric is its mean over all test scenes.
+Measurement. The ground truth is the part of the object surface that the
+scanner rig sees. The submitted mesh is measured the same way: it is rendered
+with a z-buffer from a fixed rig of evaluation cameras around the scene, and
+the visible surface points inside the crop region are the predicted samples.
+Surfaces hidden behind other surfaces of the same mesh (duplicate or offset
+layers, interior faces) therefore neither help nor hurt; only the surface a
+viewer actually sees is scored.
+
+A scene whose mesh is missing, unreadable, non-finite, degenerate, a patch or
+triangle soup, or over the vertex budget gets the worst value of every
+metric. The reported value of each metric is its mean over all training scenes.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import math
 from pathlib import Path
 
 import numpy as np
+import torch
 from scipy.spatial import cKDTree
 
 HERE = Path(__file__).resolve().parent
@@ -33,22 +45,32 @@ SCENE_DIR = ROOT / "data/scenes/train"
 EXPERIMENT = "scene_reconstruction"
 SLICE = "train"
 
-TAU = 0.02  # primary F-score threshold (about 1.2 input pixels)
-TAU_TIGHT = 0.01
+TAU = 0.02  # about 1.2 input-image pixels at the object
+TAU_TIGHT = 0.01  # about 0.6 input-image pixels at the object
 CHAMFER_CLIP = 0.10
-VERTEX_BUDGET = 60_000  # vertices inside the crop region of one scene
+VERTEX_BUDGET = 40_000  # vertices inside the crop region of one scene (hard constraint)
 FACE_BUDGET = 3 * VERTEX_BUDGET
 MAX_BOUNDARY_EDGE_FRACTION = 0.1  # above this the "mesh" is a patch or triangle soup (real meshes: < 0.02)
 COORD_LIMIT = 50.0
+TOTAL_FACE_LIMIT = 2_000_000  # whole file, including faces outside the crop region
 N_SAMPLES = 200_000
 SAMPLE_SEED = 20250630
 
-METRICS = ("f_score_tau_0_02", "f_score_tau_0_01", "chamfer_distance", "thin_recall_tau_0_02", "vertex_count")
+# Evaluation camera rig (same distribution as the ground-truth scanner rig).
+EVAL_VIEWS = 64
+EVAL_SIZE = 384
+FOV_DEG = 40.0
+CAM_DIST = 3.0
+LOOK_AT_Z = 0.55
+ELEV_RANGE_DEG = (12.0, 60.0)
+NEAR = 0.05
+
+METRICS = ("f_score_tau_0_01", "f_score_tau_0_02", "chamfer_distance", "thin_recall_tau_0_01", "vertex_count")
 WORST = {
-    "f_score_tau_0_02": 0.0,
     "f_score_tau_0_01": 0.0,
+    "f_score_tau_0_02": 0.0,
     "chamfer_distance": CHAMFER_CLIP,
-    "thin_recall_tau_0_02": 0.0,
+    "thin_recall_tau_0_01": 0.0,
     "vertex_count": float(VERTEX_BUDGET),
 }
 
@@ -79,6 +101,114 @@ def boundary_edge_fraction(faces: np.ndarray) -> float:
     return float((counts == 1).sum() / max(len(counts), 1))
 
 
+# ---------------------------------------------------------------------------
+# Visible-surface sampling
+# ---------------------------------------------------------------------------
+
+
+def eval_cameras() -> list[tuple[np.ndarray, np.ndarray]]:
+    """Deterministic rig: stratified elevations, golden-angle azimuths."""
+    golden = math.pi * (3.0 - math.sqrt(5.0))
+    lo, hi = (math.sin(math.radians(a)) for a in ELEV_RANGE_DEG)
+    target = np.array([0.0, 0.0, LOOK_AT_Z])
+    cams = []
+    for i in range(EVAL_VIEWS):
+        elev = math.asin(lo + (hi - lo) * (i + 0.5) / EVAL_VIEWS)
+        azim = 0.37 + i * golden
+        pos = np.array([CAM_DIST * math.cos(elev) * math.cos(azim), CAM_DIST * math.cos(elev) * math.sin(azim),
+                        LOOK_AT_Z + CAM_DIST * math.sin(elev)])
+        f = target - pos
+        f /= np.linalg.norm(f)
+        r = np.cross(f, np.array([0.0, 0.0, 1.0]))
+        r /= np.linalg.norm(r)
+        d = np.cross(f, r)
+        rot = np.stack([r, d, f], 0)
+        cams.append((rot, -rot @ pos))
+    return cams
+
+
+@torch.no_grad()
+def zbuffer(vc: torch.Tensor, faces: torch.Tensor, size: int, f: float, c: float, max_pairs: int = 4_000_000):
+    """Per-pixel depth of the nearest face (inf where empty); pixel centres at +0.5."""
+    dev = vc.device
+    npix = size * size
+    zbuf = torch.full((npix,), float("inf"), device=dev, dtype=torch.float64)
+    z = vc[:, 2]
+    zs = z.clamp_min(1e-9)
+    u = f * vc[:, 0] / zs + c
+    v = f * vc[:, 1] / zs + c
+    keep = (z[faces] > NEAR).all(1)
+    ff = faces[keep]
+    if ff.numel() == 0:
+        return zbuf
+    fu, fv, fz = u[ff], v[ff], z[ff]
+    x0 = torch.ceil(fu.min(1).values - 0.5).long().clamp(0, size - 1)
+    x1 = torch.floor(fu.max(1).values - 0.5).long().clamp(-1, size - 1)
+    y0 = torch.ceil(fv.min(1).values - 0.5).long().clamp(0, size - 1)
+    y1 = torch.floor(fv.max(1).values - 0.5).long().clamp(-1, size - 1)
+    ok = (x1 >= x0) & (y1 >= y0)
+    fu, fv, fz, x0, x1, y0, y1 = fu[ok], fv[ok], fz[ok], x0[ok], x1[ok], y0[ok], y1[ok]
+    cw = x1 - x0 + 1
+    counts = cw * (y1 - y0 + 1)
+    if counts.numel() == 0:
+        return zbuf
+    cum = torch.cumsum(counts, 0)
+    start, nf = 0, counts.numel()
+    while start < nf:
+        base = int(cum[start - 1]) if start > 0 else 0
+        end = int(torch.searchsorted(cum, torch.tensor([base + max_pairs], device=dev), right=True)[0])
+        end = max(end, start + 1)
+        cnt = counts[start:end]
+        total = int(cnt.sum())
+        loc = torch.repeat_interleave(torch.arange(start, end, device=dev), cnt)
+        first = torch.cumsum(cnt, 0) - cnt
+        off = torch.arange(total, device=dev) - torch.repeat_interleave(first, cnt)
+        px = x0[loc] + off % cw[loc]
+        py = y0[loc] + torch.div(off, cw[loc], rounding_mode="floor")
+        pxc, pyc = px.double() + 0.5, py.double() + 0.5
+        u0, u1, u2 = fu[loc, 0], fu[loc, 1], fu[loc, 2]
+        v0, v1, v2 = fv[loc, 0], fv[loc, 1], fv[loc, 2]
+        area = (u1 - u0) * (v2 - v0) - (u2 - u0) * (v1 - v0)
+        safe = torch.where(area.abs() > 1e-12, area, torch.ones_like(area))
+        w0 = ((u1 - pxc) * (v2 - pyc) - (u2 - pxc) * (v1 - pyc)) / safe
+        w1 = ((u2 - pxc) * (v0 - pyc) - (u0 - pxc) * (v2 - pyc)) / safe
+        w2 = 1.0 - w0 - w1
+        inside = (w0 >= -1e-9) & (w1 >= -1e-9) & (w2 >= -1e-9) & (area.abs() > 1e-12)
+        if bool(inside.any()):
+            ii = torch.nonzero(inside).squeeze(1)
+            zz = fz[loc[ii]]
+            depth = 1.0 / (torch.stack([w0[ii], w1[ii], w2[ii]], 1) / zz).sum(1)
+            pid = py[ii] * size + px[ii]
+            zbuf.scatter_reduce_(0, pid, depth, reduce="amin", include_self=True)
+        start = end
+    return zbuf
+
+
+def visible_points(verts: np.ndarray, faces: np.ndarray, lo: np.ndarray, hi: np.ndarray) -> np.ndarray:
+    """Surface points of the mesh seen by the evaluation rig, inside the crop box."""
+    dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    v = torch.tensor(verts, dtype=torch.float64, device=dev)
+    fc = torch.tensor(faces, dtype=torch.long, device=dev)
+    f = 0.5 * EVAL_SIZE / math.tan(math.radians(FOV_DEG) / 2.0)
+    c = 0.5 * EVAL_SIZE
+    jj, ii = np.meshgrid(np.arange(EVAL_SIZE), np.arange(EVAL_SIZE), indexing="xy")
+    rays = torch.tensor(np.stack([(jj.reshape(-1) + 0.5 - c) / f, (ii.reshape(-1) + 0.5 - c) / f,
+                                  np.ones(EVAL_SIZE * EVAL_SIZE)], 1), dtype=torch.float64, device=dev)
+    lo_t = torch.tensor(lo, dtype=torch.float64, device=dev)
+    hi_t = torch.tensor(hi, dtype=torch.float64, device=dev)
+    out = []
+    for rot, t in eval_cameras():
+        R = torch.tensor(rot, dtype=torch.float64, device=dev)
+        T = torch.tensor(t, dtype=torch.float64, device=dev)
+        depth = zbuffer(v @ R.T + T, fc, EVAL_SIZE, f, c)
+        hit = torch.isfinite(depth)
+        pc = rays[hit] * depth[hit][:, None]
+        pw = (pc - T) @ R
+        inb = (pw >= lo_t).all(1) & (pw <= hi_t).all(1)
+        out.append(pw[inb].cpu().numpy())
+    return np.concatenate(out, 0) if out else np.zeros((0, 3))
+
+
 def score_mesh(verts: np.ndarray, faces: np.ndarray, gt: np.ndarray, thin: np.ndarray,
                lo: np.ndarray, hi: np.ndarray) -> tuple[dict, dict]:
     def fail(reason: str, **extra) -> tuple[dict, dict]:
@@ -92,6 +222,8 @@ def score_mesh(verts: np.ndarray, faces: np.ndarray, gt: np.ndarray, thin: np.nd
         return fail("non_finite_or_out_of_range_vertices")
     if faces.min() < 0 or faces.max() >= len(verts):
         return fail("face_index_out_of_range")
+    if len(faces) > TOTAL_FACE_LIMIT:
+        return fail("too_many_faces", face_count=int(len(faces)))
     tri = verts[faces]
     cen = tri.mean(1)
     inbox = np.all(cen >= lo, 1) & np.all(cen <= hi, 1)
@@ -109,15 +241,13 @@ def score_mesh(verts: np.ndarray, faces: np.ndarray, gt: np.ndarray, thin: np.nd
     total = float(area.sum())
     if not np.isfinite(total) or total <= 1e-10:
         return fail("zero_area")
+    pts = visible_points(verts, faces, lo, hi)
+    n_visible = int(len(pts))
+    if n_visible < 100:
+        return fail("no_visible_surface_in_crop", visible_samples=n_visible)
     rng = np.random.default_rng(SAMPLE_SEED)
-    fi = rng.choice(len(fc), size=N_SAMPLES, p=area / total)
-    r1 = np.sqrt(rng.random(N_SAMPLES))
-    r2 = rng.random(N_SAMPLES)
-    s = t[fi]
-    pts = (1 - r1)[:, None] * s[:, 0] + (r1 * (1 - r2))[:, None] * s[:, 1] + (r1 * r2)[:, None] * s[:, 2]
-    pts = pts[np.all(pts >= lo, 1) & np.all(pts <= hi, 1)]
-    if len(pts) == 0:
-        return fail("no_samples_in_crop")
+    if len(pts) > N_SAMPLES:
+        pts = pts[rng.choice(len(pts), N_SAMPLES, replace=False)]
     d_pred = cKDTree(gt).query(pts, k=1)[0]
     d_gt = cKDTree(pts).query(gt, k=1)[0]
 
@@ -129,16 +259,17 @@ def score_mesh(verts: np.ndarray, faces: np.ndarray, gt: np.ndarray, thin: np.nd
     f2, p2, r2_ = fscore(TAU)
     f1, p1, r1_ = fscore(TAU_TIGHT)
     chamfer = 0.5 * (float(np.minimum(d_pred, CHAMFER_CLIP).mean()) + float(np.minimum(d_gt, CHAMFER_CLIP).mean()))
-    thin_recall = float((d_gt[thin] < TAU).mean()) if thin.any() else float((d_gt < TAU).mean())
+    sel = thin if thin.any() else np.ones_like(thin)
     metrics = {
-        "f_score_tau_0_02": f2,
         "f_score_tau_0_01": f1,
+        "f_score_tau_0_02": f2,
         "chamfer_distance": chamfer,
-        "thin_recall_tau_0_02": thin_recall,
+        "thin_recall_tau_0_01": float((d_gt[sel] < TAU_TIGHT).mean()),
         "vertex_count": float(vcount),
     }
     info = {"status": "ok", "precision_tau_0_02": p2, "recall_tau_0_02": r2_, "precision_tau_0_01": p1,
-            "recall_tau_0_01": r1_, "boundary_edge_fraction": bfrac, "crop_faces": int(len(fc))}
+            "recall_tau_0_01": r1_, "thin_recall_tau_0_02": float((d_gt[sel] < TAU).mean()),
+            "boundary_edge_fraction": bfrac, "crop_faces": int(len(fc)), "visible_samples": n_visible}
     return metrics, info
 
 

@@ -408,6 +408,7 @@ def main() -> None:
     p.add_argument("--bg-far-depth", action="store_true",
                    help="apply L_MD on mesh pixels over empty background too (target = far background depth)")
     p.add_argument("--baselines", action="store_true")
+    p.add_argument("--fused-extra", default="", help="also write the post-hoc (depth-fused SDF) mesh of the final MILo Gaussians under this name")
     p.add_argument("--tsdf-voxel", type=float, default=0.025)
     p.add_argument("--extra-tsdf", default="", help="comma list voxel:name of additional TSDF extractions")
     p.add_argument("--log-every", type=int, default=250)
@@ -464,6 +465,10 @@ def main() -> None:
     log["final"] = {"vertices": int(verts.shape[0]), "faces": int(faces.shape[0]), "gaussians": model.n,
                     "pivot_gaussians": branch.k}
     save_gaussians(model, aux / "gaussians" / args.method_name / f"{sid}.npz")
+    if args.fused_extra:
+        # Variant output: the final MILo Gaussians meshed post hoc (fresh depth-fused SDF)
+        fv, ff = posthoc_delaunay_mesh(model, branch.pidx, branch.ratio, cams, bg, branch.trunc)
+        save_mesh(fv, ff, Path(args.out_root) / args.fused_extra / f"{sid}.ply")
 
     # ---- post-hoc baselines (no mesh in the loop) ---------------------
     if args.baselines:
