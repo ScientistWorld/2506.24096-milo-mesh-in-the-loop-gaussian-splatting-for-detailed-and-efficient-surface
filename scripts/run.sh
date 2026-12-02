@@ -1,38 +1,34 @@
 #!/bin/bash
-# Job B (test node, diagnostic on TRAIN scenes only): rebuild all scenes with
-# private warps, MILo ablations, TSDF resolution sweep, visual hull, shortcuts.
+# Job B2 (test node, diagnostic on TRAIN scenes only; resumes job B which was
+# preempted): scenes and the milo/baseline/TSDF-sweep/visual-hull meshes of
+# train_00/01 already exist. Runs the MILo ablations, shortcuts and scoring.
 cd /home/user
 export PYTHONPATH="/home/user${PYTHONPATH:+:${PYTHONPATH}}"
 L=tmp/jobB
 mkdir -p $L
-echo "nproc $(nproc)" > $L/env.txt
-nvidia-smi -L >> $L/env.txt 2>&1
+echo "nproc $(nproc)" > $L/env2.txt
+python -c "import torch; print(torch.cuda.device_count())" >> $L/env2.txt 2>&1
 
-# 1. scenes (train visible, test inputs visible / test GT in eval/test/gt)
-rm -rf data/scenes/train data/scenes/test eval/test/gt
-( time python data/build_train_scenes.py ) > $L/build_train.log 2>&1
-( time python eval/test/build_test_scenes.py ) > $L/build_test.log 2>&1
-rm -rf outputs/meshes outputs/aux outputs/shortcuts
-
-run() {  # name scene extra-args...
+cat > $L/tasks.txt <<'EOF'
+abl_bgfar train_00 --bg-far-depth
+abl_bgfar train_01 --bg-far-depth
+abl_no_erosion train_00 --lambda-erosion 0
+abl_no_erosion train_01 --lambda-erosion 0
+var_dense train_00 --dense
+var_dense train_01 --dense
+EOF
+run_task() {
   local name=$1 scene=$2; shift 2
+  [ -f outputs/meshes/$name/$scene.ply ] && return 0
   ( time python method/milo_core/run_milo.py --scene-dir data/scenes/train/$scene --method-name $name --seed 0 "$@" ) \
-    > $L/run_${name}_${scene}.log 2>&1
+    > tmp/jobB/run_${name}_${scene}.log 2>&1
 }
-for scene in train_00 train_01; do
-  run milo $scene --baselines --extra-tsdf 0.012:tsdf_012,0.016:tsdf_016,0.02:tsdf_020,0.03:tsdf_030,0.04:tsdf_040
-done
-python baseline/visual_hull.py --split train > $L/visual_hull.log 2>&1
-for scene in train_00 train_01; do
-  run abl_bgfar $scene --bg-far-depth
-  run abl_no_erosion $scene --lambda-erosion 0
-done
+export -f run_task
+export PYTHONPATH
+xargs -P 3 -L 1 bash -c 'run_task "$@"' _ < $L/tasks.txt
+
 python notes/hardening/make_shortcuts.py --scenes train_00 train_01 > $L/shortcuts.log 2>&1
 python notes/hardening/score_unbudgeted.py --evaluator eval/train/evaluate.py --meshes outputs/meshes --out $L/unbudgeted_meshes.json > $L/unbudgeted_meshes.log 2>&1
 python notes/hardening/score_unbudgeted.py --evaluator eval/train/evaluate.py --meshes outputs/shortcuts --out $L/unbudgeted_shortcuts.json > $L/unbudgeted_shortcuts.log 2>&1
 python eval/train/evaluate.py --meshes outputs/shortcuts --scores $L/scores_shortcuts.json --details $L/details_shortcuts.json > $L/eval_shortcuts.log 2>&1
-for scene in train_00 train_01; do
-  run var_dense $scene --dense
-done
-python notes/hardening/score_unbudgeted.py --evaluator eval/train/evaluate.py --meshes outputs/meshes --out $L/unbudgeted_meshes.json > $L/unbudgeted_meshes.log 2>&1
 echo done > $L/finished.txt
