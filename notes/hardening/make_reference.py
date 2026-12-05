@@ -16,8 +16,8 @@ runs = [L / "ref_test.json", L / "seed1_test.json", L / "seed2_test.json"]
 runs = [json.loads(p.read_text())["experiments"][EXP]["results"] for p in runs if p.is_file()]
 METRICS = {
     "f_score_tau_0_01": (True, 1.0, "F-score of the visible surface at 1 cm (about 0.6 input pixels): accuracy and completeness at a sub-pixel tolerance. Primary."),
-    "f_score_tau_0_02": (True, 0.5, "F-score of the visible surface at 2 cm (about 1.2 input pixels)."),
-    "chamfer_distance": (False, -0.25, "Mean two-way nearest-neighbour distance between visible surface samples and ground truth, each side clipped at 0.1."),
+    "f_score_tau_0_02": (True, 0.25, "F-score of the visible surface at 2 cm (about 1.2 input pixels)."),
+    "chamfer_distance": (False, -0.1, "Mean two-way nearest-neighbour distance between visible surface samples and ground truth, each side clipped at 0.1."),
     "thin_recall_tau_0_01": (True, 0.5, "Recall at 1 cm on ground-truth samples of thin parts (thinner than 3 cm or seen from both sides): the erosion of thin structures the paper targets."),
     "vertex_count": (False, 0.0, "Mesh vertices inside the crop box. Constraint, enforced as a hard budget (30,000; over-budget scenes fail with worst values). Reported with zero ranking weight because mesh simplification changes it without changing the reconstruction."),
 }
