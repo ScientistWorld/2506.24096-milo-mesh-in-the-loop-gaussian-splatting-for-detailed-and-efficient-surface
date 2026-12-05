@@ -1,24 +1,26 @@
 # Constraints
 
-Future methods must use the same synthetic target generation, target sample
-counts, fixed seeds, and evaluation scripts when reporting the scored
-experiment. They may change the method implementation, but must write the same
-artifact format consumed by `scripts/evaluate.sh`.
+What a method may not change:
 
-Resource scaling is constrained by the reported complexity metrics. Increasing
-the Gaussian primitive count or producing a denser mesh is allowed only when the
-resulting `gaussian_count`, `vertex_count`, and `face_count` remain visible to
-the evaluator and are scored.
+- The scenes: inputs are exactly `data/scenes/<split>/<id>/cameras.json` and
+  `images/*.png`. Do not use ground truth, the hidden test configuration, or
+  any external 3D model (in particular, do not retrieve or fit ModelNet40 CAD
+  models; the scenes were built from it).
+- The evaluators (`eval/train/`, `eval/test/`), their crop boxes, thresholds,
+  evaluation camera rig, sample counts, budget and validity rules.
+- The output contract: one PLY triangle mesh per scene at
+  `outputs/meshes/<method_name>/<scene_id>.ply`, for every test scene. Missing
+  scenes score the worst value.
 
-For the default experiment, the benchmark seed, target sample count, and
-initial primitive budget configured by the reproduction scripts must remain
-fixed unless the changed primitive budget is reported through `gaussian_count`.
+What a method may change: everything inside the reconstruction, including the
+scene representation, optimisation, schedule, number of primitives, surface
+extraction and any post-processing of its own mesh, as long as each test mesh
+respects the budget (at most 30,000 vertices / 90,000 faces in the crop box,
+2,000,000 faces in the file) and is a real surface mesh.
 
-## Compliance Checklist
+Compliance checklist:
 
-- [ ] The artifact is evaluated by `scripts/evaluate.sh` without modifying eval
-  code.
-- [ ] The target surface generator in `data/synthetic_milo/surface.py` is
-  unchanged.
-- [ ] Any change to primitive budget is visible in `gaussian_count`.
-- [ ] Any denser mesh is visible in `vertex_count` and `face_count`.
+- [ ] Meshes are produced from the scene images and cameras only.
+- [ ] `bash scripts/evaluate_train.sh` and the hidden `scripts/evaluate_test.sh`
+      run unmodified.
+- [ ] Every test scene has a mesh within the budget.

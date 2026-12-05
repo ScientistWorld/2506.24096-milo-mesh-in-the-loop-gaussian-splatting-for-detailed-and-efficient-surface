@@ -1,9 +1,9 @@
 #!/bin/bash
-# Job F (final): reference MILo (seed 0) + post-hoc baselines + brute-force TSDF
-# sweep on all 14 scenes, visual hull, shortcuts, hidden-test scoring; then, on
-# the test scenes: seed 1, dense-model and long-schedule variants (better
-# candidates), the official reset schedule and a short schedule (weaker
-# candidates), seed 2. Resumable: every step skips outputs that already exist.
+# Job F (final; resumed after a worker-node loss): reference MILo (seed 0) +
+# post-hoc baselines + brute-force TSDF sweep on all 14 scenes, visual hull,
+# shortcuts, hidden-test scoring; then, on the test scenes: seed 1, the
+# long-schedule variant (better candidate), the official reset schedule
+# (weaker candidate), seed 2, the dense model and a short schedule. Resumable: every step skips outputs that already exist.
 # Sequential on purpose (one CPU per job); no wall-clock limit anywhere.
 cd /home/user
 export PYTHONPATH="/home/user${PYTHONPATH:+:${PYTHONPATH}}"
@@ -59,9 +59,9 @@ run_set() {  # name seed extra-args...   (test scenes; meshes under outputs/runs
   echo $name >> $L/stage.txt
 }
 run_set seed1 1 --baselines
-run_set var_dense 0 --dense
 run_set var_long 0 --schedule-scale 0.5
 run_set abl_official_reset 0 --official-reset-stop
-run_set var_short 0 --schedule-scale 0.125
 run_set seed2 2 --baselines
+run_set var_dense 0 --dense
+run_set var_short 0 --schedule-scale 0.125
 echo done >> $L/stage.txt

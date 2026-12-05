@@ -30,9 +30,9 @@ Metrics (means over the scenes of the split):
 | `vertex_count` | lower | vertices of the faces inside the crop box (reported; compactness is enforced by the budget below, not ranked). |
 
 **Validity rules (a failed scene gets the worst value of every metric:**
-F-scores and thin recall 0, Chamfer 0.1, vertex count 40000):
+F-scores and thin recall 0, Chamfer 0.1, vertex count 30000):
 missing or unreadable file; non-finite or out-of-range coordinates; no faces
-or zero area in the crop box; more than 40,000 vertices or 120,000 faces in the
+or zero area in the crop box; more than 30,000 vertices or 90,000 faces in the
 crop box (hard compactness budget); more than 2,000,000 faces in the file; a
 boundary-edge fraction above 0.1 in the crop box (a patch or triangle soup
 rather than a surface mesh); fewer than 100 visible samples.
