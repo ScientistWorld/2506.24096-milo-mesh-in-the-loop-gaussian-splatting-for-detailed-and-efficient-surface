@@ -16,8 +16,11 @@ Per scene (posed RGB views in data/scenes/<split>/<id>/):
    Delaunay tetrahedralisation (updated periodically) with learnable per-pivot
    SDF values extracts a mesh, and L = L_vol + 0.05 L_MD + 0.05 L_MN
    + 0.005 L_erosion + 0.005 L_interior is back-propagated to Gaussians and
-   SDFs. SDFs are (re)initialised by depth fusion with EMA resets during the
-   first half, occupancy labels for L_interior are refreshed periodically.
+   SDFs. SDFs are (re)initialised by depth fusion with periodic EMA resets
+   (official code: until 13001/18000 of the schedule; here until the end, see
+   --official-reset-stop); occupancy labels for L_interior are refreshed
+   periodically. The large-edge filter caps the pivot scale it uses
+   (--max-pivot-scale-frac).
 5. The final mesh is extracted from the final Gaussians and learned SDFs.
 
 With --baselines the same run also produces the post-hoc baselines from a
@@ -408,8 +411,9 @@ def main() -> None:
     p.add_argument("--trunc-px", type=float, default=2.0, help="depth-fusion truncation in pixel footprints")
     p.add_argument("--max-pivot-scale-frac", type=float, default=0.02,
                    help="cap on the pivot scale used by the large-edge filter, as a fraction of the camera extent (0 = no cap)")
-    p.add_argument("--sdf-reset-until-end", action="store_true",
-                   help="keep the periodic EMA depth-fusion SDF resets until the last iteration")
+    p.add_argument("--official-reset-stop", action="store_true",
+                   help="stop the periodic EMA depth-fusion SDF resets at 13001/18000 of the schedule (official "
+                        "MILo); by default they continue until the last iteration")
     p.add_argument("--bg-far-depth", action="store_true",
                    help="apply L_MD on mesh pixels over empty background too (target = far background depth)")
     p.add_argument("--baselines", action="store_true")
@@ -429,7 +433,10 @@ def main() -> None:
     centers = torch.stack([c.center for c in cams])
     ext = 1.1 * float((centers - centers.mean(0)).norm(dim=1).max())
     sched = Schedule(args.schedule_scale)
-    if args.sdf_reset_until_end:
+    if not args.official_reset_stop:
+        # Deviation from the official schedule (resets stop at 13001/18000): at
+        # this Gaussian count the free SDF phase lets Adam drift the learned
+        # SDFs into spurious surface layers, so the EMA resets continue to the end.
         sched.sdf_reset_stop = sched.total
     log = {"scene": sid, "method": args.method_name, "args": vars(args), "schedule": vars(sched), "ext": ext,
            "timings": {}}
