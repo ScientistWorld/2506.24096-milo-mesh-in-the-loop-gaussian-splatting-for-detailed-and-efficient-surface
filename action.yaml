@@ -1,5 +1,3 @@
-action: submit
-gpus: 1
-test: false
+action: done
 milestone: core_claim
-notes: "Job F resumed after worker-node loss: rescore reference with the final evaluator (30k budget), then seed 1, long-schedule variant, official-reset ablation, seed 2, dense, short on test"
+notes: "Gym rebuilt and hardened: hidden 10-scene multi-view test, visible-surface scoring under a 30k-vertex budget, 3-seed MILo anchor (F@1cm 0.539+-0.010) beats post-hoc baselines on every seed; long-schedule variant +7 seed std; all shortcuts below the reference (HARDENING.md)."
