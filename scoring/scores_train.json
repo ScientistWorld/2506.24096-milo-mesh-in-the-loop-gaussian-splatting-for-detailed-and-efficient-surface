@@ -1,30 +1,36 @@
 {
   "experiments": {
-    "synthetic_surface_reconstruction": {
+    "scene_reconstruction": {
       "_slice": "train",
-      "_artifact": "outputs/milo_synthetic/milo_synthetic_outputs.npz",
+      "_n_scenes": 4,
       "results": {
-        "posthoc_sdf_baseline": {
-          "chamfer_distance": 0.08930662057540673,
-          "f_score_tau_0_05": 0.23517786561264822,
-          "f_score_tau_0_03": 0.06294736842105264,
-          "hausdorff_p95": 0.2344059018409667,
-          "sphere_recall_tau_0_05": 0.3802083333333333,
-          "tube_recall_tau_0_05": 0.27232142857142855,
-          "vertex_count": 925,
-          "face_count": 1603,
-          "gaussian_count": 72
+        "milo": {
+          "f_score_tau_0_01": 0.6068793792128264,
+          "f_score_tau_0_02": 0.7067527807597582,
+          "chamfer_distance": 0.019669423119256516,
+          "thin_recall_tau_0_01": 0.7469813001434196,
+          "vertex_count": 10384.5
         },
-        "milo_core": {
-          "chamfer_distance": 0.10757141932399039,
-          "f_score_tau_0_05": 0.2548995363214838,
-          "f_score_tau_0_03": 0.09516393442622952,
-          "hausdorff_p95": 0.2694532047159637,
-          "sphere_recall_tau_0_05": 0.21354166666666666,
-          "tube_recall_tau_0_05": 0.6383928571428571,
-          "vertex_count": 906,
-          "face_count": 1056,
-          "gaussian_count": 72
+        "posthoc_delaunay": {
+          "f_score_tau_0_01": 0.5982379584459553,
+          "f_score_tau_0_02": 0.8631432225163389,
+          "chamfer_distance": 0.01495155909058006,
+          "thin_recall_tau_0_01": 0.5049242399689475,
+          "vertex_count": 7377.25
+        },
+        "posthoc_tsdf": {
+          "f_score_tau_0_01": 0.653175046286038,
+          "f_score_tau_0_02": 0.8615499582720222,
+          "chamfer_distance": 0.013719675959503382,
+          "thin_recall_tau_0_01": 0.5238798304838764,
+          "vertex_count": 9719.25
+        },
+        "visual_hull": {
+          "f_score_tau_0_01": 0.29966780309933627,
+          "f_score_tau_0_02": 0.36920495756467175,
+          "chamfer_distance": 0.05592521172500142,
+          "thin_recall_tau_0_01": 0.40323730086118537,
+          "vertex_count": 26985.5
         }
       }
     }

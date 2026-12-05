@@ -1,5 +1,5 @@
 action: submit
 gpus: 1
-test: true
+test: false
 milestone: core_claim
-notes: "Job B2 (resume of preempted diagnostic B, train scenes only): MILo ablations bg-far-depth / no-erosion / dense, shortcuts, unbudgeted scoring"
+notes: "Job D: full rerun with capped large-edge filter: reference seed 0 + baselines + TSDF sweep (14 scenes), visual hull, shortcuts, scoring; seed 1, long-schedule variant, no-regularisation ablation, seed 2 on test"
