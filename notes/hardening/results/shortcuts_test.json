@@ -1,0 +1,73 @@
+{
+  "experiments": {
+    "scene_reconstruction": {
+      "_slice": "test",
+      "_n_scenes": 10,
+      "results": {
+        "sc_cluster_milo": {
+          "f_score_tau_0_01": 0.507289584513097,
+          "f_score_tau_0_02": 0.8327111733557718,
+          "chamfer_distance": 0.015580320577718793,
+          "thin_recall_tau_0_01": 0.4988098262762898,
+          "vertex_count": 3708.1
+        },
+        "sc_cluster_tsdf012": {
+          "f_score_tau_0_01": 0.5228349623412338,
+          "f_score_tau_0_02": 0.8864904172596276,
+          "chamfer_distance": 0.011697703583720478,
+          "thin_recall_tau_0_01": 0.5305668955012519,
+          "vertex_count": 9431.4
+        },
+        "sc_convex_hull": {
+          "f_score_tau_0_01": 0.0,
+          "f_score_tau_0_02": 0.0,
+          "chamfer_distance": 0.1,
+          "thin_recall_tau_0_01": 0.0,
+          "vertex_count": 30000.0
+        },
+        "sc_empty": {
+          "f_score_tau_0_01": 0.0,
+          "f_score_tau_0_02": 0.0,
+          "chamfer_distance": 0.1,
+          "thin_recall_tau_0_01": 0.0,
+          "vertex_count": 30000.0
+        },
+        "sc_missing": {
+          "f_score_tau_0_01": 0.0,
+          "f_score_tau_0_02": 0.0,
+          "chamfer_distance": 0.1,
+          "thin_recall_tau_0_01": 0.0,
+          "vertex_count": 30000.0
+        },
+        "sc_offset_layers": {
+          "f_score_tau_0_01": 0.1516853137889193,
+          "f_score_tau_0_02": 0.1668665002022094,
+          "chamfer_distance": 0.08334387466213691,
+          "thin_recall_tau_0_01": 0.16537603415364804,
+          "vertex_count": 28020.4
+        },
+        "sc_point_soup": {
+          "f_score_tau_0_01": 0.0,
+          "f_score_tau_0_02": 0.0,
+          "chamfer_distance": 0.1,
+          "thin_recall_tau_0_01": 0.0,
+          "vertex_count": 30000.0
+        },
+        "sc_surfel_fans": {
+          "f_score_tau_0_01": 0.0,
+          "f_score_tau_0_02": 0.0,
+          "chamfer_distance": 0.1,
+          "thin_recall_tau_0_01": 0.0,
+          "vertex_count": 30000.0
+        },
+        "sc_union_milo_tsdf": {
+          "f_score_tau_0_01": 0.15000416639160724,
+          "f_score_tau_0_02": 0.16991918197819014,
+          "chamfer_distance": 0.08332245126699504,
+          "thin_recall_tau_0_01": 0.15795089010210825,
+          "vertex_count": 26731.0
+        }
+      }
+    }
+  }
+}

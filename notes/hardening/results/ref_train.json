@@ -1,0 +1,38 @@
+{
+  "experiments": {
+    "scene_reconstruction": {
+      "_slice": "train",
+      "_n_scenes": 4,
+      "results": {
+        "milo": {
+          "f_score_tau_0_01": 0.7069641440227419,
+          "f_score_tau_0_02": 0.8593350441708897,
+          "chamfer_distance": 0.014996189829909357,
+          "thin_recall_tau_0_01": 0.6524349471078581,
+          "vertex_count": 8700.25
+        },
+        "posthoc_delaunay": {
+          "f_score_tau_0_01": 0.6160860956492216,
+          "f_score_tau_0_02": 0.878079616311,
+          "chamfer_distance": 0.013646212948675879,
+          "thin_recall_tau_0_01": 0.5044989759687171,
+          "vertex_count": 7166.25
+        },
+        "posthoc_tsdf": {
+          "f_score_tau_0_01": 0.6632417452879081,
+          "f_score_tau_0_02": 0.861007776133273,
+          "chamfer_distance": 0.013691264252440377,
+          "thin_recall_tau_0_01": 0.5318500687017763,
+          "vertex_count": 9748.75
+        },
+        "visual_hull": {
+          "f_score_tau_0_01": 0.3296384755172691,
+          "f_score_tau_0_02": 0.4592260089840935,
+          "chamfer_distance": 0.042268585626824146,
+          "thin_recall_tau_0_01": 0.46633594356502783,
+          "vertex_count": 11539.75
+        }
+      }
+    }
+  }
+}

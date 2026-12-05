@@ -53,3 +53,16 @@
 
 ## Stop Justification
 - Completed at milestone `core_claim`.
+
+### [2026-12-05] - core_claim (final hardening iteration)
+- Gym rebuilt: 14 calibrated multi-view scenes of privately warped ModelNet40
+  objects (4 train, 10 hidden test). The reference is a pure-PyTorch MILo
+  (mesh in the loop) with post-hoc Delaunay/TSDF baselines from the same runs
+  and a visual-hull baseline. The hidden evaluator scores the visible surface
+  under a 30k-vertex budget.
+- Hidden test, 3-seed mean, F@1cm: MILo 0.539 ± 0.010 vs post-hoc Delaunay
+  (same Gaussians and pivots) 0.459, post-hoc TSDF 0.475, visual hull 0.232.
+- Thin-part recall: MILo 0.561 vs 0.444 / 0.465. The paper's direction holds
+  on every seed.
+- A 2x longer schedule scores 0.614 (+7 seed stds); weaker variants score
+  lower; all shortcuts score below the reference. See HARDENING.md.

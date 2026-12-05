@@ -1,0 +1,17 @@
+{
+  "experiments": {
+    "scene_reconstruction": {
+      "_slice": "test",
+      "_n_scenes": 10,
+      "results": {
+        "milo": {
+          "f_score_tau_0_01": 0.47403394072182137,
+          "f_score_tau_0_02": 0.6336717169688806,
+          "chamfer_distance": 0.02745476055579534,
+          "thin_recall_tau_0_01": 0.6482271125740521,
+          "vertex_count": 16046.4
+        }
+      }
+    }
+  }
+}

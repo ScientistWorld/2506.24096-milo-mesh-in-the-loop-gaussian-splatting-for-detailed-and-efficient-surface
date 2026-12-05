@@ -1,0 +1,209 @@
+{
+ "sc_cluster_milo": {
+  "train_00": {
+   "f_score_tau_0_02": 0.8412226748607394,
+   "f_score_tau_0_01": 0.731039074765023,
+   "chamfer_distance": 0.015692634449837588,
+   "thin_recall_tau_0_02": 0.9536185525789684,
+   "vertex_count": 3857.0,
+   "status": "ok",
+   "precision_tau_0_02": 0.7465704956480423,
+   "recall_tau_0_02": 0.96336,
+   "precision_tau_0_01": 0.6587731624225392,
+   "recall_tau_0_01": 0.8211133333333334,
+   "boundary_edge_fraction": 0.05389380530973451,
+   "crop_faces": 7479
+  },
+  "train_01": {
+   "f_score_tau_0_02": 0.8540827237647528,
+   "f_score_tau_0_01": 0.8176578944083176,
+   "chamfer_distance": 0.009878713992620105,
+   "thin_recall_tau_0_02": 0.9470933107296744,
+   "vertex_count": 2665.0,
+   "status": "ok",
+   "precision_tau_0_02": 0.7759803112385011,
+   "recall_tau_0_02": 0.9496666666666667,
+   "precision_tau_0_01": 0.7306351326340221,
+   "recall_tau_0_01": 0.9282133333333333,
+   "boundary_edge_fraction": 0.029193468579910935,
+   "crop_faces": 5429
+  }
+ },
+ "sc_cluster_tsdf012": {
+  "train_00": {
+   "f_score_tau_0_02": 0.8989410570058975,
+   "f_score_tau_0_01": 0.6542041934967823,
+   "chamfer_distance": 0.01413428068282755,
+   "thin_recall_tau_0_02": 0.9834908142006356,
+   "vertex_count": 7569.0,
+   "status": "ok",
+   "precision_tau_0_02": 0.8252241871649717,
+   "recall_tau_0_02": 0.98712,
+   "precision_tau_0_01": 0.6184760282550974,
+   "recall_tau_0_01": 0.6943133333333333,
+   "boundary_edge_fraction": 0.028695108889682255,
+   "crop_faces": 14923
+  },
+  "train_01": {
+   "f_score_tau_0_02": 0.8995882417018162,
+   "f_score_tau_0_01": 0.6244238736741076,
+   "chamfer_distance": 0.011287170304383278,
+   "thin_recall_tau_0_02": 0.9740057921876104,
+   "vertex_count": 5244.0,
+   "status": "ok",
+   "precision_tau_0_02": 0.834662519937799,
+   "recall_tau_0_02": 0.9754666666666667,
+   "precision_tau_0_01": 0.6941004115061726,
+   "recall_tau_0_01": 0.56746,
+   "boundary_edge_fraction": 0.01299266442869576,
+   "crop_faces": 10820
+  }
+ },
+ "sc_convex_hull": {
+  "train_00": {
+   "f_score_tau_0_02": 0.0,
+   "f_score_tau_0_01": 0.0,
+   "chamfer_distance": 0.1,
+   "thin_recall_tau_0_02": 0.0,
+   "vertex_count": 60000.0,
+   "status": "failed",
+   "reason": "triangle_soup",
+   "boundary_edge_fraction": 0.17490494296577946
+  },
+  "train_01": {
+   "f_score_tau_0_02": 0.0,
+   "f_score_tau_0_01": 0.0,
+   "chamfer_distance": 0.1,
+   "thin_recall_tau_0_02": 0.0,
+   "vertex_count": 60000.0,
+   "status": "failed",
+   "reason": "triangle_soup",
+   "boundary_edge_fraction": 0.248
+  }
+ },
+ "sc_empty": {
+  "train_00": {
+   "f_score_tau_0_02": 0.0,
+   "f_score_tau_0_01": 0.0,
+   "chamfer_distance": 0.1,
+   "thin_recall_tau_0_02": 0.0,
+   "vertex_count": 60000.0,
+   "status": "failed",
+   "reason": "no_faces"
+  },
+  "train_01": {
+   "f_score_tau_0_02": 0.0,
+   "f_score_tau_0_01": 0.0,
+   "chamfer_distance": 0.1,
+   "thin_recall_tau_0_02": 0.0,
+   "vertex_count": 60000.0,
+   "status": "failed",
+   "reason": "no_faces"
+  }
+ },
+ "sc_missing": {},
+ "sc_offset_layers": {
+  "train_00": {
+   "f_score_tau_0_02": 0.8559171752595881,
+   "f_score_tau_0_01": 0.7672673447756062,
+   "chamfer_distance": 0.014542846848661122,
+   "thin_recall_tau_0_02": 0.9748942528251857,
+   "vertex_count": 42859.0,
+   "status": "ok",
+   "precision_tau_0_02": 0.7594403338642366,
+   "recall_tau_0_02": 0.9804733333333333,
+   "precision_tau_0_01": 0.6620330235277515,
+   "recall_tau_0_01": 0.91228,
+   "boundary_edge_fraction": 0.013236094996803447,
+   "crop_faces": 83907
+  },
+  "train_01": {
+   "f_score_tau_0_02": 0.8639732195829328,
+   "f_score_tau_0_01": 0.8259732158369492,
+   "chamfer_distance": 0.009369279443189361,
+   "thin_recall_tau_0_02": 0.9552659461750371,
+   "vertex_count": 30420.0,
+   "status": "ok",
+   "precision_tau_0_02": 0.7871546864517938,
+   "recall_tau_0_02": 0.9574066666666666,
+   "precision_tau_0_01": 0.7345028185795961,
+   "recall_tau_0_01": 0.9434666666666667,
+   "boundary_edge_fraction": 0.002012271557696114,
+   "crop_faces": 60567
+  }
+ },
+ "sc_point_soup": {
+  "train_00": {
+   "f_score_tau_0_02": 0.0,
+   "f_score_tau_0_01": 0.0,
+   "chamfer_distance": 0.1,
+   "thin_recall_tau_0_02": 0.0,
+   "vertex_count": 60000.0,
+   "status": "failed",
+   "reason": "triangle_soup",
+   "boundary_edge_fraction": 1.0
+  },
+  "train_01": {
+   "f_score_tau_0_02": 0.0,
+   "f_score_tau_0_01": 0.0,
+   "chamfer_distance": 0.1,
+   "thin_recall_tau_0_02": 0.0,
+   "vertex_count": 60000.0,
+   "status": "failed",
+   "reason": "triangle_soup",
+   "boundary_edge_fraction": 1.0
+  }
+ },
+ "sc_surfel_fans": {
+  "train_00": {
+   "f_score_tau_0_02": 0.0,
+   "f_score_tau_0_01": 0.0,
+   "chamfer_distance": 0.1,
+   "thin_recall_tau_0_02": 0.0,
+   "vertex_count": 60000.0,
+   "status": "failed",
+   "reason": "triangle_soup",
+   "boundary_edge_fraction": 0.5012014417300761
+  },
+  "train_01": {
+   "f_score_tau_0_02": 0.0,
+   "f_score_tau_0_01": 0.0,
+   "chamfer_distance": 0.1,
+   "thin_recall_tau_0_02": 0.0,
+   "vertex_count": 60000.0,
+   "status": "failed",
+   "reason": "triangle_soup",
+   "boundary_edge_fraction": 0.5004562043795621
+  }
+ },
+ "sc_union_milo_tsdf": {
+  "train_00": {
+   "f_score_tau_0_02": 0.8606344584238513,
+   "f_score_tau_0_01": 0.7517504085026371,
+   "chamfer_distance": 0.014420979785874727,
+   "thin_recall_tau_0_02": 0.966466045160883,
+   "vertex_count": 29794.0,
+   "status": "ok",
+   "precision_tau_0_02": 0.770373501615387,
+   "recall_tau_0_02": 0.9748533333333333,
+   "precision_tau_0_01": 0.6501253057157523,
+   "recall_tau_0_01": 0.8910333333333333,
+   "boundary_edge_fraction": 0.011797905616755066,
+   "crop_faces": 58477
+  },
+  "train_01": {
+   "f_score_tau_0_02": 0.8550731928305688,
+   "f_score_tau_0_01": 0.8118464253314451,
+   "chamfer_distance": 0.009916432423277066,
+   "thin_recall_tau_0_02": 0.9535706717524899,
+   "vertex_count": 21713.0,
+   "status": "ok",
+   "precision_tau_0_02": 0.7733037809387054,
+   "recall_tau_0_02": 0.95618,
+   "precision_tau_0_01": 0.7132850688694208,
+   "recall_tau_0_01": 0.9420133333333334,
+   "boundary_edge_fraction": 0.000922636896249481,
+   "crop_faces": 43334
+  }
+ }
+}

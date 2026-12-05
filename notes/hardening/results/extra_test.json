@@ -1,0 +1,38 @@
+{
+  "experiments": {
+    "scene_reconstruction": {
+      "_slice": "test",
+      "_n_scenes": 10,
+      "results": {
+        "milo_fused": {
+          "f_score_tau_0_01": 0.46327986381592157,
+          "f_score_tau_0_02": 0.8599704202164601,
+          "chamfer_distance": 0.012840052527949328,
+          "thin_recall_tau_0_01": 0.4471992636956367,
+          "vertex_count": 12650.0
+        },
+        "tsdf_012": {
+          "f_score_tau_0_01": 0.03754191443321593,
+          "f_score_tau_0_02": 0.09283620538849559,
+          "chamfer_distance": 0.091510277584373,
+          "thin_recall_tau_0_01": 0.03925802803852914,
+          "vertex_count": 29355.2
+        },
+        "tsdf_016": {
+          "f_score_tau_0_01": 0.12550136459555228,
+          "f_score_tau_0_02": 0.18784128623994273,
+          "chamfer_distance": 0.08218624913461714,
+          "thin_recall_tau_0_01": 0.11867447526100645,
+          "vertex_count": 27452.4
+        },
+        "tsdf_020": {
+          "f_score_tau_0_01": 0.2970954396970044,
+          "f_score_tau_0_02": 0.4497800632585248,
+          "chamfer_distance": 0.05577409525460947,
+          "thin_recall_tau_0_01": 0.3221123059828159,
+          "vertex_count": 25783.8
+        }
+      }
+    }
+  }
+}

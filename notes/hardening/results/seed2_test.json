@@ -1,0 +1,31 @@
+{
+  "experiments": {
+    "scene_reconstruction": {
+      "_slice": "test",
+      "_n_scenes": 10,
+      "results": {
+        "milo": {
+          "f_score_tau_0_01": 0.5421823939726205,
+          "f_score_tau_0_02": 0.8290165823253993,
+          "chamfer_distance": 0.015793896692386063,
+          "thin_recall_tau_0_01": 0.5544007791309815,
+          "vertex_count": 13343.4
+        },
+        "posthoc_delaunay": {
+          "f_score_tau_0_01": 0.45479884300324336,
+          "f_score_tau_0_02": 0.8415323124633873,
+          "chamfer_distance": 0.01408892984489799,
+          "thin_recall_tau_0_01": 0.4379248246192174,
+          "vertex_count": 11901.9
+        },
+        "posthoc_tsdf": {
+          "f_score_tau_0_01": 0.47386407003075437,
+          "f_score_tau_0_02": 0.6924505034155792,
+          "chamfer_distance": 0.030098098231808666,
+          "thin_recall_tau_0_01": 0.4635973888544066,
+          "vertex_count": 19256.6
+        }
+      }
+    }
+  }
+}

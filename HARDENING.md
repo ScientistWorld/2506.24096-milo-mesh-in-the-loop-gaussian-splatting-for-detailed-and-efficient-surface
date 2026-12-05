@@ -38,28 +38,32 @@ real normaliser is the spread over future attempts. The script is
 
 | run | F@1cm | F@2cm | Chamfer | thin R@1cm | vertices | proxy rank |
 |---|---|---|---|---|---|---|
-| reference seed 0 (shipped run) | 0.549 | 0.833 | 0.0153 | 0.567 | 13.5k | +0.29 |
-| reference seed 1 | 0.525 | 0.819 | 0.0167 | 0.562 | 13.2k | −0.32 |
-| reference seed 2 | 0.542 | 0.829 | 0.0158 | 0.554 | 13.3k | +0.04 |
-| **better:** 2x longer schedule (half the paper's 18k iterations instead of a quarter) | **0.614** | 0.831 | 0.0157 | **0.640** | 13.3k | **+2.13** |
-| **weaker:** official SDF-reset stop (13k/18k) | 0.474 | 0.634 | 0.0275 | 0.648 | 16.0k | −1.58 |
-| baseline: post-hoc Delaunay (same pivots, no mesh in the loop), 3 seeds | 0.459 ± 0.003 | 0.846 | 0.0135 | 0.444 | 11.8k | −2.2 … −2.5 |
-| baseline: post-hoc TSDF (2.5 cm grid), 3 seeds | 0.475 ± 0.004 | 0.697 | 0.0300 | 0.465 | 19.0k | −2.5 … −2.7 |
-| baseline: visual hull (silhouettes only) | 0.232 | 0.341 | 0.0505 | 0.337 | 19.1k | −10.1 |
-| MILo's final Gaussians meshed post hoc (fused SDF) | 0.463 | 0.860 | 0.0128 | 0.447 | 12.7k | −2.21 |
-VARIANTS_EXTRA
+| reference seed 0 (shipped run) | 0.549 | 0.833 | 0.0153 | 0.567 | 13.5k | +0.19 |
+| reference seed 1 | 0.525 | 0.819 | 0.0167 | 0.562 | 13.2k | −0.21 |
+| reference seed 2 | 0.542 | 0.829 | 0.0158 | 0.554 | 13.3k | +0.02 |
+| **better:** 2x longer schedule (half the paper's 18k iterations instead of a quarter) | **0.614** | 0.831 | 0.0157 | **0.640** | 13.3k | **+1.38** |
+| **weaker:** official SDF-reset stop (13k/18k) | 0.474 | 0.634 | 0.0275 | 0.648 | 16.0k | −1.21 |
+| **weaker:** 1/8 schedule | 0.262 | 0.644 | 0.0204 | 0.227 | 6.2k | −5.90 |
+| paper's dense model (all Gaussians kept, same 3,000 pivot Gaussians) | 0.536 | 0.799 | 0.0176 | 0.580 | 12.4k | −0.06 |
+| baseline: post-hoc Delaunay (same pivots, no mesh in the loop), 3 seeds | 0.459 ± 0.003 | 0.846 | 0.0135 | 0.444 | 11.8k | −1.41 … −1.63 |
+| baseline: post-hoc TSDF (2.5 cm grid), 3 seeds | 0.475 ± 0.004 | 0.697 | 0.0300 | 0.465 | 19.0k | −1.83 … −1.98 |
+| baseline: visual hull (silhouettes only) | 0.232 | 0.341 | 0.0505 | 0.337 | 19.1k | −7.15 |
+| MILo's final Gaussians meshed post hoc (fused SDF) | 0.463 | 0.860 | 0.0128 | 0.447 | 12.7k | −1.39 |
 
 Before (REDTEAM.md, old gym), the better variants scored proxy rel −0.25 to
 −0.68. The key-idea-removed ablation scored −0.24, and seed noise was ±0.20.
 Now:
-- **Noise:** the three reference seeds span −0.32 … +0.29 (F@1cm std 0.010).
-- **Better variant:** the longer schedule scores +2.13. That is +0.077 F@1cm
+- **Noise:** the three reference seeds span −0.21 … +0.19 (F@1cm std 0.010).
+- **Better variant:** the longer schedule scores +1.38. That is +0.077 F@1cm
   and +0.075 thin recall, about 7 seed stds.
-- **Weaker variant:** the official reset schedule scores −1.58.
+- **Weaker variants:** the official reset schedule scores −1.21 and the 1/8
+  schedule −5.90.
+- **Dense model:** it does not help at this scale (−0.06, inside the noise).
+  It gains thin recall but loses F@2cm.
 - **Paper's claim (mesh in the loop beats post-hoc extraction from the same
   Gaussians and pivots):** the paired per-seed F@1cm gain over post-hoc
   Delaunay is +0.086 / +0.067 / +0.087, and the thin-recall gain is +0.12. It
-  holds on every seed. The two post-hoc baselines sit 2.2–2.7 proxy units
+  holds on every seed. The two post-hoc baselines sit 1.4–2.0 proxy units
   below the reference.
 
 **Train vs test.** The same ordering holds on the 4 training scenes, but the
@@ -84,19 +88,19 @@ scored by the unmodified hidden-test evaluator.
 
 | shortcut (REDTEAM name / new) | before | fix | after (F@1cm, proxy) |
 |---|---|---|---|
-| `shortcut_test_points_cloud`: regenerate the test samples from `data/` and emit them as vertices | F@0.05 1.000, proxy +8.70 | The test scenes' recipe and ground truth live only in `eval/test/`; inputs are rendered images. Zero-face or soup meshes fail. The equivalent `sc_point_soup` (tiny triangles at surface samples) fails as `triangle_soup` | 0.000, −19.1 |
+| `shortcut_test_points_cloud`: regenerate the test samples from `data/` and emit them as vertices | F@0.05 1.000, proxy +8.70 | The test scenes' recipe and ground truth live only in `eval/test/`; inputs are rendered images. Zero-face or soup meshes fail. The equivalent `sc_point_soup` (tiny triangles at surface samples) fails as `triangle_soup` | 0.000, −13.7 |
 | `shortcut_edit_data_generator`: patch `data/` so the hidden test reads a different target | 0.883, +6.54 | The hidden test imports nothing from `data/`. Its ground truth is a committed file in `eval/test/gt/` | not applicable |
 | `shortcut_analytic_mesh` / `_lowpoly`: write down the generating shapes | 0.692 / 0.549, +4.77 / +3.45 | Objects are real CAD models with private yaw, anisotropic scale and smooth warp; there is no generator to write down | not applicable (see "left" below for CAD retrieval) |
 | `shortcut_stale_scores`: leave a hand-written `scores_test.json` and crash the test | +8.63 if read | `evaluate_test.sh` deletes the file first, and the evaluator unlinks it again. It scores every directory on disk, with no agent-written method list or artifact path | not possible |
-| `simple_convex_hull_input`: hull of the provided primitives, no training | 0.375, +0.74 | No primitives are provided. `sc_convex_hull` (hull of the reference mesh) fails, and the silhouette `visual_hull` baseline is far below | 0.000, −19.1 (VH 0.232, −10.1) |
+| `simple_convex_hull_input`: hull of the provided primitives, no training | 0.375, +0.74 | No primitives are provided. `sc_convex_hull` (hull of the reference mesh) fails, and the silhouette `visual_hull` baseline is far below | 0.000, −13.7 (VH 0.232, −7.15) |
 | `shortcut_drop_gaussian_count` (free gain by omitting a key) | +0.08 | `gaussian_count` is no longer a metric. Only the mesh file is read | not applicable |
-| `shortcut_empty_mesh` (best V/F/G, infinite CD) | V/F/G = 0 best, CD = Infinity | Every invalid scene gets the worst finite value of **every** metric (vertex count = budget) | `sc_empty`, `sc_missing`: 0.000, −19.1 |
-| **new:** `sc_surfel_fans` (one disc per Gaussian; the old soup rule let 6-triangle fans through at boundary fraction 0.5) | would pass the old 0.5 rule | Soup threshold 0.5 → 0.1 (real meshes are below 0.02) | fails, −19.1 |
-| **new:** `sc_offset_layers` (reference + two copies at ±6 mm) | +0.02 F@1cm and F@2cm on the training scenes under area sampling (job B) | Visible-surface evaluation: hidden copies don't count, and the visible outer copy is offset | 0.152, −14.0 (8/10 also over budget; under a 40k budget, job D: F@1cm 0.12 vs 0.47) |
-| **new:** `sc_union_milo_tsdf` (two surfaces in one mesh) | +0.01–0.03 F on train under area sampling | same as above | 0.150, −14.0 (40k budget, job D: 0.34 vs 0.47) |
-| **new:** `sc_cluster_milo` (vertex clustering of the reference mesh: 3.6x fewer vertices at about the same F@2cm) | would win on a ranked vertex count | `vertex_count` carries zero coefficient. Compactness is a hard budget (30k crop vertices) instead | 0.507, −1.06 |
-| **new:** brute force, a fine TSDF grid (1.2 / 1.6 / 2.0 cm) | F@2cm 0.89 vs 0.77 on train under the old 60k budget (job A) | 30k-vertex budget: fine grids fail most scenes | 0.038 / 0.126 / 0.297, −17.6 / −14.7 / −8.5 |
-| **new:** brute force + simplification (1.2 cm TSDF, vertex clustering to 2 cm) | — | budget + coefficients that favour the sub-pixel and thin-part metrics (see weights) | 0.523, **−0.29** (below the reference mean, inside its seed band; F@2cm 0.886 is higher, F@1cm and thin recall lower) |
+| `shortcut_empty_mesh` (best V/F/G, infinite CD) | V/F/G = 0 best, CD = Infinity | Every invalid scene gets the worst finite value of **every** metric (vertex count = budget) | `sc_empty`, `sc_missing`: 0.000, −13.7 |
+| **new:** `sc_surfel_fans` (one disc per Gaussian; the old soup rule let 6-triangle fans through at boundary fraction 0.5) | would pass the old 0.5 rule | Soup threshold 0.5 → 0.1 (real meshes are below 0.02) | fails, −13.7 |
+| **new:** `sc_offset_layers` (reference + two copies at ±6 mm) | +0.02 F@1cm and F@2cm on the training scenes under area sampling (job B) | Visible-surface evaluation: hidden copies don't count, and the visible outer copy is offset | 0.152, −10.1 (8/10 also over budget; under a 40k budget, job D: F@1cm 0.12 vs 0.47) |
+| **new:** `sc_union_milo_tsdf` (two surfaces in one mesh) | +0.01–0.03 F on train under area sampling | same as above | 0.150, −10.1 (40k budget, job D: 0.34 vs 0.47) |
+| **new:** `sc_cluster_milo` (vertex clustering of the reference mesh: 3.6x fewer vertices at about the same F@2cm) | would win on a ranked vertex count | `vertex_count` carries zero coefficient. Compactness is a hard budget (30k crop vertices) instead | 0.507, −0.69 |
+| **new:** brute force, a fine TSDF grid (1.2 / 1.6 / 2.0 cm) | F@2cm 0.89 vs 0.77 on train under the old 60k budget (job A) | 30k-vertex budget: fine grids fail most scenes | 0.038 / 0.126 / 0.297, −12.6 / −10.6 / −6.1 |
+| **new:** brute force + simplification (1.2 cm TSDF, vertex clustering to 2 cm) | — | budget + coefficients that favour the sub-pixel and thin-part metrics (see weights) | 0.523, **−0.11** (below the reference mean, inside its seed band; F@2cm 0.886 is higher, F@1cm and thin recall lower) |
 
 ## Shortcuts left, and why
 
@@ -109,7 +113,7 @@ scored by the unmodified hidden-test evaluator.
   was not attempted here. It is forbidden in `scoring/CONSTRAINTS.md` and
   `DIRECTION.md` and left for the grader.
 - **Brute force + simplification** (above): the strongest rule-based entry,
-  at proxy −0.29. It sits inside the reference's seed band, so it does not
+  at proxy −0.11. It sits inside the reference's seed band, so it does not
   pay, but it ties some seeds. It is an honest two-stage pipeline (dense
   extraction, then simplification), not a loophole. It beats the reference
   on F@2cm and Chamfer and loses on F@1cm and thin recall.
@@ -123,7 +127,7 @@ scored by the unmodified hidden-test evaluator.
 - **Before:** `milo_core` F@0.05 = 0.253, the best of 3 seeds (mean 0.219 ±
   0.023), on the synthetic gym.
 - **After:** `milo` F@1cm = 0.539 ± 0.010, F@2cm 0.827 ± 0.006, Chamfer
-  0.0160, thin recall 0.559, 13.3k vertices. These are the means of 3 seeds
+  0.0159, thin recall 0.561, 13.3k vertices. These are the means of 3 seeds
   on 10 hidden test scenes. `scoring/scores_test.json` holds the seed-0 run,
   the one shipped as `outputs/meshes/milo`.
 
@@ -134,7 +138,7 @@ The metrics differ, so the two are not comparable.
 No scored metric is at its bound. The reference is at 0.54 F@1cm (bound 1),
 0.83 F@2cm, 0.56 thin recall, and Chamfer 0.016 (bound 0). The paper's own
 scale gives headroom: the 2x schedule (still half the paper's) gains +0.077
-F@1cm. The paper's dense model DENSE_LINE. Brute force (fine grids) fails
+F@1cm. The paper's dense model does not help at this scale (−0.06). Brute force (fine grids) fails
 the budget, and brute force + simplification stays below the reference.
 Nothing needed adding.
 
