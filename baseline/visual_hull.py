@@ -117,7 +117,7 @@ def visual_hull(scene_dir: Path, voxel: float, thresh: float, device):
 def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("--split", default="train")
-    p.add_argument("--voxel", type=float, default=0.02)
+    p.add_argument("--voxel", type=float, default=0.03)
     p.add_argument("--thresh", type=float, default=0.04)
     p.add_argument("--name", default="visual_hull")
     p.add_argument("--out-root", default=str(ROOT / "outputs/meshes"))

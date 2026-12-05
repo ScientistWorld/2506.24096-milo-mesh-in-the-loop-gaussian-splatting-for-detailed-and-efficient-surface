@@ -284,6 +284,7 @@ class MeshBranch:
         # Depth of the (infinitely far) background, used as the Gaussian depth of
         # pixels the Gaussians leave empty when --bg-far-depth is set.
         self.far = 2.0 * max(float(c.center.norm()) for c in cams)
+        self.max_pscale = args.max_pivot_scale_frac * ext if args.max_pivot_scale_frac > 0 else None
         self.stats = {"delaunay_s": 0.0, "fusion_s": 0.0, "labels_s": 0.0, "faces": []}
 
     def pivots(self, model):
@@ -320,7 +321,7 @@ class MeshBranch:
             self.reset_sdf(model, pivots, first=(j == 0))
         sdf = self.sdf()
         verts, faces, ep, es = M.marching_tets(pivots, self.tets, sdf, pscale)
-        faces = M.filter_large_edges(faces, ep, es)
+        faces = M.filter_large_edges(faces, ep, es, self.max_pscale)
         if self.labels is None or j % self.sched.labels_every == 0:
             t0 = time.time()
             self.labels = M.mesh_occupancy_labels(pivots.detach(), verts.detach(), faces, self.cams)
@@ -360,18 +361,18 @@ class MeshBranch:
         pivots, pscale = self.pivots(model)
         tets = M.delaunay(pivots)
         verts, faces, ep, es = M.marching_tets(pivots, tets, self.sdf(), pscale)
-        faces = M.filter_large_edges(faces, ep, es)
+        faces = M.filter_large_edges(faces, ep, es, self.max_pscale)
         return M.compact(verts, faces)
 
 
 @torch.no_grad()
-def posthoc_delaunay_mesh(model, pidx, ratio, cams, bg, trunc):
+def posthoc_delaunay_mesh(model, pidx, ratio, cams, bg, trunc, max_pscale=None):
     pivots, pscale = M.extract_pivots(model.means[pidx], model.scales()[pidx], model.rotations()[pidx], ratio)
     depths, valids = depth_maps(model, cams, bg)
     sdf = M.depth_fusion_sdf(pivots, cams, depths, valids, trunc)
     tets = M.delaunay(pivots)
     verts, faces, ep, es = M.marching_tets(pivots, tets, sdf, pscale)
-    faces = M.filter_large_edges(faces, ep, es)
+    faces = M.filter_large_edges(faces, ep, es, max_pscale)
     return M.compact(verts, faces)
 
 
@@ -405,6 +406,8 @@ def main() -> None:
     p.add_argument("--lambda-interior", type=float, default=0.005)
     p.add_argument("--sdf-ema", type=float, default=0.4)
     p.add_argument("--trunc-px", type=float, default=2.0, help="depth-fusion truncation in pixel footprints")
+    p.add_argument("--max-pivot-scale-frac", type=float, default=0.02,
+                   help="cap on the pivot scale used by the large-edge filter, as a fraction of the camera extent (0 = no cap)")
     p.add_argument("--bg-far-depth", action="store_true",
                    help="apply L_MD on mesh pixels over empty background too (target = far background depth)")
     p.add_argument("--baselines", action="store_true")
@@ -467,7 +470,7 @@ def main() -> None:
     save_gaussians(model, aux / "gaussians" / args.method_name / f"{sid}.npz")
     if args.fused_extra:
         # Variant output: the final MILo Gaussians meshed post hoc (fresh depth-fused SDF)
-        fv, ff = posthoc_delaunay_mesh(model, branch.pidx, branch.ratio, cams, bg, branch.trunc)
+        fv, ff = posthoc_delaunay_mesh(model, branch.pidx, branch.ratio, cams, bg, branch.trunc, branch.max_pscale)
         save_mesh(fv, ff, Path(args.out_root) / args.fused_extra / f"{sid}.ply")
 
     # ---- post-hoc baselines (no mesh in the loop) ---------------------
@@ -479,7 +482,7 @@ def main() -> None:
         rng_b = np.random.default_rng(args.seed + 1)
         gaussian_phase(model, cams, imgs, bg, sched, args, ext, gen, rng_b, log.setdefault("baseline_log", {}),
                        sched.mesh_start, sched.total, densify_on=False, mesh_branch=None)
-        bv, bf = posthoc_delaunay_mesh(model, pidx_b, ratio_b, cams, bg, branch.trunc)
+        bv, bf = posthoc_delaunay_mesh(model, pidx_b, ratio_b, cams, bg, branch.trunc, branch.max_pscale)
         save_mesh(bv, bf, Path(args.out_root) / "posthoc_delaunay" / f"{sid}.ply")
         save_preview(bv, bf, cams, imgs, aux / "previews" / "posthoc_delaunay" / f"{sid}.png")
         depths, valids = depth_maps(model, cams, bg)

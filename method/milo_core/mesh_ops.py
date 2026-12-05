@@ -117,12 +117,19 @@ def marching_tets(vertices, tets, sdf, scales):
     return verts, faces, end_points, end_scales
 
 
-def filter_large_edges(faces, end_points, end_scales):
-    """Drop faces whose vertices lie on Delaunay edges longer than the summed pivot scales."""
+def filter_large_edges(faces, end_points, end_scales, max_scale: float | None = None):
+    """Drop faces whose vertices lie on Delaunay edges longer than the summed pivot scales.
+
+    max_scale caps the per-pivot scale used by the test. With few Gaussians
+    some grow very large (they fill the holes left by importance pruning), and
+    the uncapped GOF/MILo rule would then accept edges spanning a large part of
+    the scene, producing large spurious shards wherever an SDF sign changes.
+    """
     if faces.numel() == 0:
         return faces
     dist = (end_points[:, 0] - end_points[:, 1]).norm(dim=-1)
-    ok = dist <= end_scales.sum(1)
+    sc = end_scales if max_scale is None else end_scales.clamp(max=max_scale)
+    ok = dist <= sc.sum(1)
     return faces[ok[faces].all(1)]
 
 
