@@ -5,18 +5,18 @@
       "_n_scenes": 10,
       "results": {
         "milo": {
-          "f_score_tau_0_01": 0.5683772395895724,
-          "f_score_tau_0_02": 0.7564380517181591,
-          "chamfer_distance": 0.018207199471090396,
-          "thin_recall_tau_0_01": 0.6630376159479068,
-          "vertex_count": 14449.8
+          "f_score_tau_0_01": 0.47403394072182137,
+          "f_score_tau_0_02": 0.6336717169688806,
+          "chamfer_distance": 0.02745476055579534,
+          "thin_recall_tau_0_01": 0.6482271125740521,
+          "vertex_count": 16046.4
         },
         "posthoc_delaunay": {
-          "f_score_tau_0_01": 0.46245811404362014,
-          "f_score_tau_0_02": 0.8534880814006811,
-          "chamfer_distance": 0.0130391107522902,
-          "thin_recall_tau_0_01": 0.4474672018930314,
-          "vertex_count": 11937.8
+          "f_score_tau_0_01": 0.46331926106445687,
+          "f_score_tau_0_02": 0.8569207241864902,
+          "chamfer_distance": 0.012898713020114768,
+          "thin_recall_tau_0_01": 0.4457661246284597,
+          "vertex_count": 11819.6
         },
         "posthoc_tsdf": {
           "f_score_tau_0_01": 0.5848829479616933,
@@ -26,11 +26,11 @@
           "vertex_count": 19690.1
         },
         "visual_hull": {
-          "f_score_tau_0_01": 0.09008421960543966,
-          "f_score_tau_0_02": 0.11946548788719843,
-          "chamfer_distance": 0.08405731490410524,
-          "thin_recall_tau_0_01": 0.12386194677194615,
-          "vertex_count": 35591.9
+          "f_score_tau_0_01": 0.2702067783567939,
+          "f_score_tau_0_02": 0.39361855163375836,
+          "chamfer_distance": 0.044828005938777685,
+          "thin_recall_tau_0_01": 0.40344512443098957,
+          "vertex_count": 19659.5
         }
       }
     }

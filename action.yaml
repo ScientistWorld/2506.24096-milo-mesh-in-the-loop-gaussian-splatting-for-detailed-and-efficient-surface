@@ -1,5 +1,5 @@
 action: submit
 gpus: 1
-test: false
+test: true
 milestone: core_claim
-notes: "Job D: full rerun with capped large-edge filter: reference seed 0 + baselines + TSDF sweep (14 scenes), visual hull, shortcuts, scoring; seed 1, long-schedule variant, no-regularisation ablation, seed 2 on test"
+notes: "Job E (test node): diagnostic sweep of MILo variants on train_00/train_02 to find the source of spurious horizontal layers"
