@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim
-notes: "Job F (final): reference MILo (continued SDF resets) + baselines + TSDF sweep on 14 scenes, visual hull, shortcuts, hidden-test scoring; seeds 1-2, dense/long/official-reset/short variants on test"
+notes: "Job F resumed after worker-node loss: rescore reference with the final evaluator (30k budget), then seed 1, long-schedule variant, official-reset ablation, seed 2, dense, short on test"

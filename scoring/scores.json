@@ -5,11 +5,11 @@
       "_n_scenes": 4,
       "results": {
         "milo": {
-          "f_score_tau_0_01": 0.5173786743053921,
-          "f_score_tau_0_02": 0.6085653094146752,
-          "chamfer_distance": 0.028471912487390845,
-          "thin_recall_tau_0_01": 0.7013212778177835,
-          "vertex_count": 11375.75
+          "f_score_tau_0_01": 0.7069641440227419,
+          "f_score_tau_0_02": 0.8593350441708897,
+          "chamfer_distance": 0.014996189829909357,
+          "thin_recall_tau_0_01": 0.6524349471078581,
+          "vertex_count": 8700.25
         },
         "posthoc_delaunay": {
           "f_score_tau_0_01": 0.6160860956492216,
