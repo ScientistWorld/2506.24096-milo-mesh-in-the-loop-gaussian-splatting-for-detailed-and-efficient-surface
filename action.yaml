@@ -1,5 +1,5 @@
 action: submit
 gpus: 1
-test: true
+test: false
 milestone: core_claim
-notes: "Job E (test node): diagnostic sweep of MILo variants on train_00/train_02 to find the source of spurious horizontal layers"
+notes: "Job F (final): reference MILo (continued SDF resets) + baselines + TSDF sweep on 14 scenes, visual hull, shortcuts, hidden-test scoring; seeds 1-2, dense/long/official-reset/short variants on test"
