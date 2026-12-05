@@ -1,183 +1,127 @@
 {
   "experiments": {
-    "synthetic_surface_reconstruction": {
-      "description": "Scaled thin-detail surface reconstruction benchmark measuring geometry quality and mesh compactness.",
-      "notes": "Runnable scaled replacement benchmark. The result anchors are train/test averages from the real split run, not published paper table values; the paper-reported T&T mean result is recorded separately in tanks_temples_paper_mean.",
-      "reference_value_source": "synthetic_calibration",
-      "paper_value_status": "not_directly_reported_for_this_scaled_synthetic_benchmark",
-      "weight": 0.999999,
-      "primary_metric": "f_score_tau_0_05",
+    "scene_reconstruction": {
+      "description": "Multi-view surface reconstruction of warped ModelNet40 objects (10 hidden test scenes, 40 calibrated 128x128 views each) under a 30,000-vertex mesh budget; visible-surface F-scores, Chamfer and thin-part recall.",
+      "notes": "Scaled benchmark: values are hidden-test means over 2 seeds of the reference run (seed 0 is the shipped reference run; seeds 1-2 rerun the same code). visual_hull is deterministic. Baselines posthoc_delaunay / posthoc_tsdf come from the same runs (shared Gaussian training up to the mesh phase, then post-hoc extraction). posthoc_tsdf exceeds the vertex budget on 2 of 10 test scenes, which score worst values. Paper numbers (Tanks and Temples F1, DTU Chamfer, vertex counts) are under _paper_reported and are not on this scale.",
+      "weight": 1.0,
+      "primary_metric": "f_score_tau_0_01",
       "metrics": {
-        "chamfer_distance": {
-          "higher_is_better": false,
-          "coefficient": -0.45,
-          "description": "Bidirectional mean surface distance to the held-out synthetic target samples; retained as a secondary DTU-style geometry check."
-        },
-        "f_score_tau_0_05": {
+        "f_score_tau_0_01": {
           "higher_is_better": true,
           "coefficient": 1.0,
-          "description": "Surface precision/recall at the paper-style Tanks & Temples reconstruction tolerance."
+          "description": "F-score of the visible surface at 1 cm (about 0.6 input pixels): accuracy and completeness at a sub-pixel tolerance. Primary."
         },
-        "f_score_tau_0_03": {
+        "f_score_tau_0_02": {
           "higher_is_better": true,
-          "coefficient": 0.35,
-          "description": "Tighter tolerance surface precision/recall that catches coarse meshes tuned only for the headline threshold."
+          "coefficient": 0.5,
+          "description": "F-score of the visible surface at 2 cm (about 1.2 input pixels)."
         },
-        "hausdorff_p95": {
+        "chamfer_distance": {
           "higher_is_better": false,
-          "coefficient": -0.45,
-          "description": "Robust worst-region surface distance that catches localized holes or outlier geometry."
+          "coefficient": -0.25,
+          "description": "Mean two-way nearest-neighbour distance between visible surface samples and ground truth, each side clipped at 0.1."
         },
-        "sphere_recall_tau_0_05": {
+        "thin_recall_tau_0_01": {
           "higher_is_better": true,
-          "coefficient": 0.25,
-          "description": "Target-side recall on the smooth majority surface, preventing thin-detail gains from hiding a collapse on the main body."
-        },
-        "tube_recall_tau_0_05": {
-          "higher_is_better": true,
-          "coefficient": 0.45,
-          "description": "Target-side recall on the thin tubular structure, catching methods that game global surface metrics by ignoring the paper-relevant thin detail."
+          "coefficient": 0.5,
+          "description": "Recall at 1 cm on ground-truth samples of thin parts (thinner than 3 cm or seen from both sides): the erosion of thin structures the paper targets."
         },
         "vertex_count": {
           "higher_is_better": false,
-          "coefficient": -0.25,
-          "description": "Mesh compactness constraint: fewer vertices are preferred when geometry quality is maintained."
-        },
-        "face_count": {
-          "higher_is_better": false,
-          "coefficient": -0.15,
-          "description": "Mesh compactness constraint: fewer faces are preferred when geometry quality is maintained."
-        },
-        "gaussian_count": {
-          "higher_is_better": false,
-          "coefficient": -0.1,
-          "description": "Input primitive budget constraint for Gaussian-based methods."
+          "coefficient": 0.0,
+          "description": "Mesh vertices inside the crop box. Constraint, enforced as a hard budget (30,000; over-budget scenes fail with worst values). Reported with zero ranking weight because mesh simplification changes it without changing the reconstruction."
         }
       },
       "results": {
-        "posthoc_sdf_baseline": {
-          "type": "baseline",
-          "chamfer_distance": 0.09046023165439261,
-          "f_score_tau_0_05": 0.2263357521447465,
-          "f_score_tau_0_03": 0.0634837344617826,
-          "hausdorff_p95": 0.23319905507519714,
-          "sphere_recall_tau_0_05": 0.3706597222222222,
-          "tube_recall_tau_0_05": 0.2589285714285714,
-          "vertex_count": 925,
-          "face_count": 1603,
-          "gaussian_count": 72
-        },
-        "milo_core": {
+        "milo": {
           "type": "proposed",
-          "chamfer_distance": 0.10607938775321349,
-          "f_score_tau_0_05": 0.2530801518725665,
-          "f_score_tau_0_03": 0.09096738387978143,
-          "hausdorff_p95": 0.26319039832093905,
-          "sphere_recall_tau_0_05": 0.21961805555555555,
-          "tube_recall_tau_0_05": 0.6160714285714286,
-          "vertex_count": 906,
-          "face_count": 1056,
-          "gaussian_count": 72
-        }
-      }
-    },
-    "tanks_temples_paper_mean": {
-      "description": "Paper-reported mean Tanks & Temples surface reconstruction and mesh compactness results from Tables 1 and 2.",
-      "notes": "Reference-only context from the paper. The runnable reproduction uses synthetic_surface_reconstruction because full Tanks & Temples training/evaluation exceeds the remaining budget.",
-      "weight": 0.000001,
-      "primary_metric": "f_score",
-      "metrics": {
-        "f_score": {
-          "higher_is_better": true,
-          "coefficient": 0.0,
-          "description": "Mean F1-score on the six Tanks & Temples scenes reported in Table 2."
+          "f_score_tau_0_01": 0.5370787183816801,
+          "f_score_tau_0_02": 0.8258466190744933,
+          "chamfer_distance": 0.01601152130250086,
+          "thin_recall_tau_0_01": 0.5645857918748505,
+          "vertex_count": 13331.2
         },
-        "gaussian_count_M": {
-          "higher_is_better": false,
-          "coefficient": 0.0,
-          "description": "Mean Gaussian primitive count in millions from Table 1."
+        "posthoc_delaunay": {
+          "type": "baseline",
+          "f_score_tau_0_01": 0.4609009013359588,
+          "f_score_tau_0_02": 0.8536939228507371,
+          "chamfer_distance": 0.013184595871517015,
+          "thin_recall_tau_0_01": 0.4469779285947316,
+          "vertex_count": 11727.55
         },
-        "vertex_count_M": {
-          "higher_is_better": false,
-          "coefficient": 0.0,
-          "description": "Mean output mesh vertex count in millions from Table 1."
+        "posthoc_tsdf": {
+          "type": "baseline",
+          "f_score_tau_0_01": 0.4753059615448033,
+          "f_score_tau_0_02": 0.6986308211487073,
+          "chamfer_distance": 0.029596494987051372,
+          "thin_recall_tau_0_01": 0.46595565499353786,
+          "vertex_count": 18961.050000000003
         },
-        "triangle_count_M": {
-          "higher_is_better": false,
-          "coefficient": 0.0,
-          "description": "Mean output mesh triangle count in millions from Table 1."
-        },
-        "mesh_size_MB": {
-          "higher_is_better": false,
-          "coefficient": 0.0,
-          "description": "Mean output mesh storage size in MB from Table 1."
+        "visual_hull": {
+          "type": "baseline",
+          "f_score_tau_0_01": 0.23201898619396782,
+          "f_score_tau_0_02": 0.34107555703200515,
+          "chamfer_distance": 0.050499325792331004,
+          "thin_recall_tau_0_01": 0.3372823604364061,
+          "vertex_count": 19063.1
         }
       },
-      "results": {
-        "2dgs": {
-          "type": "baseline",
-          "f_score": 0.30,
-          "gaussian_count_M": 0.98,
-          "vertex_count_M": 16.39,
-          "triangle_count_M": 21.68,
-          "mesh_size_MB": 557.1
+      "_seed_std": {
+        "milo": {
+          "f_score_tau_0_01": 0.01194682374265893,
+          "f_score_tau_0_02": 0.0073691383823885626,
+          "chamfer_distance": 0.0007202718915217832,
+          "thin_recall_tau_0_01": 0.002446506648351443,
+          "vertex_count": 134.69999999999982
         },
-        "gof": {
-          "type": "baseline",
-          "f_score": 0.46,
-          "gaussian_count_M": 1.55,
-          "vertex_count_M": 16.49,
-          "triangle_count_M": 33.17,
-          "mesh_size_MB": 600.0
+        "posthoc_delaunay": {
+          "f_score_tau_0_01": 0.0024183597284980762,
+          "f_score_tau_0_02": 0.003226801335753149,
+          "chamfer_distance": 0.0002858828514022459,
+          "thin_recall_tau_0_01": 0.0012118039662718794,
+          "vertex_count": 92.05000000000018
         },
-        "rade_gs": {
-          "type": "baseline",
-          "f_score": 0.40,
-          "gaussian_count_M": 1.56,
-          "vertex_count_M": 14.75,
-          "triangle_count_M": 29.59,
-          "mesh_size_MB": 592.0
-        },
-        "ours_base": {
-          "type": "proposed",
-          "f_score": 0.49,
-          "gaussian_count_M": 0.28,
-          "vertex_count_M": 4.36,
-          "triangle_count_M": 8.97,
-          "mesh_size_MB": 179.6
-        },
-        "ours_dense": {
-          "type": "proposed",
-          "f_score": 0.49,
-          "gaussian_count_M": 2.11,
-          "vertex_count_M": 6.89,
-          "triangle_count_M": 13.79,
-          "mesh_size_MB": 276.1
+        "posthoc_tsdf": {
+          "f_score_tau_0_01": 0.0042271973865666,
+          "f_score_tau_0_02": 0.0024929391060745654,
+          "chamfer_distance": 0.0002910917269106309,
+          "thin_recall_tau_0_01": 0.0014609244085369844,
+          "vertex_count": 197.14999999999964
         }
-      }
+      },
+      "_n_seeds": 2
     }
   },
-  "_paper_reported_context": {
+  "_paper_reported": {
+    "note": "From the paper (Tables 1-5); real-data benchmarks, not comparable in scale to this gym.",
     "tanks_and_temples_mean_f1": {
       "2DGS": 0.3,
       "GOF": 0.46,
       "RaDe-GS": 0.4,
-      "OursRaDe-GS_base": 0.47,
-      "OursGOF_base": 0.49,
-      "OursRaDe-GS_dense": 0.49
+      "Ours_RaDe-GS_base": 0.47,
+      "Ours_GOF_base": 0.49,
+      "Ours_RaDe-GS_dense": 0.49
     },
-    "resource_table_mean": {
-      "2DGS_vertices_M": 16.39,
-      "GOF_vertices_M": 16.49,
-      "RaDeGS_vertices_M": 14.75,
-      "Ours_base_vertices_M": 4.36,
-      "Ours_dense_vertices_M": 6.89
+    "tanks_and_temples_mesh_vertices_M": {
+      "2DGS": 16.39,
+      "GOF": 16.49,
+      "RaDe-GS": 14.75,
+      "Ours_base": 4.36,
+      "Ours_dense": 6.89
     },
     "dtu_mean_chamfer": {
       "2DGS": 1.33,
       "GOF": 0.8,
-      "RaDeGS": 0.74,
+      "RaDe-GS": 0.74,
       "Ours_base": 0.68
+    },
+    "ablation_tnt_f1": {
+      "baseline_no_mesh": 0.41,
+      "+L_MD": 0.46,
+      "+L_mesh": 0.44,
+      "+L_mesh+L_erosion": 0.44,
+      "full": 0.47,
+      "full_GOF": 0.49
     }
   }
 }
