@@ -408,6 +408,8 @@ def main() -> None:
     p.add_argument("--trunc-px", type=float, default=2.0, help="depth-fusion truncation in pixel footprints")
     p.add_argument("--max-pivot-scale-frac", type=float, default=0.02,
                    help="cap on the pivot scale used by the large-edge filter, as a fraction of the camera extent (0 = no cap)")
+    p.add_argument("--sdf-reset-until-end", action="store_true",
+                   help="keep the periodic EMA depth-fusion SDF resets until the last iteration")
     p.add_argument("--bg-far-depth", action="store_true",
                    help="apply L_MD on mesh pixels over empty background too (target = far background depth)")
     p.add_argument("--baselines", action="store_true")
@@ -427,6 +429,8 @@ def main() -> None:
     centers = torch.stack([c.center for c in cams])
     ext = 1.1 * float((centers - centers.mean(0)).norm(dim=1).max())
     sched = Schedule(args.schedule_scale)
+    if args.sdf_reset_until_end:
+        sched.sdf_reset_stop = sched.total
     log = {"scene": sid, "method": args.method_name, "args": vars(args), "schedule": vars(sched), "ext": ext,
            "timings": {}}
     aux = Path(args.aux_root)
